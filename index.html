@@ -970,11 +970,11 @@
 
       <div class="summary-box">
         <div class="summary-row">
-          <span>ആകെ ഇനങ്ങൾ (Lines)</span>
+          <span>ആകെ ഇനങ്ങൾ</span>
           <span id="cartLineCount">0</span>
         </div>
         <div class="summary-row">
-          <span>ആകെ സാധനങ്ങളുടെ എണ്ണം (Qty)</span>
+          <span>ആകെ സാധനങ്ങളുടെ എണ്ണം</span>
           <span id="cartTotalQty">0</span>
         </div>
         <div class="bill-total">
@@ -1079,7 +1079,7 @@
       { id: '4', name: 'ഉള്ളിവട', packSize: '', category: 'tea_snack', type: 'packet', price: 10, barcode: '' },
       { id: '5', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '100g', category: 'bakery', type: 'packet', price: 10, barcode: '' },
       { id: '6', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '150g', category: 'bakery', type: 'packet', price: 20, barcode: '' },
-      { id: '7', name: 'Chocos', packSize: '100g', category: 'bakery', type: 'packet', price: 10, barcode: '8901499008169' },
+      { id: '7', name: 'Chocos', packSize: '21g', category: 'bakery', type: 'packet', price: 10, barcode: '8901499008169' },
       { id: '8', name: 'പഞ്ചസാര', packSize: '', category: 'grocery', type: 'weight', price: 44, barcode: '' },
       { id: '9', name: 'മട്ട അരി', packSize: '', category: 'grocery', type: 'weight', price: 52, barcode: '' },
       { id: '10', name: 'ചെറുപയർ', packSize: '', category: 'grocery', type: 'weight', price: 110, barcode: '' },
@@ -1139,7 +1139,14 @@
     }
 
     function formatItemLabel(item) {
-      return item.packSize ? `${item.name} (${item.packSize})` : item.name;
+      return item.packSize ? `${item.name} ${item.packSize}` : item.name;
+    }
+
+    function formatCleanItemText(label) {
+      return String(label || '')
+        .replace(/[()]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
     }
 
     function normalizePackSize(rawVal) {
@@ -1294,7 +1301,7 @@
       document.getElementById('newKgPrice').value = '';
 
       renderSavedItemsList();
-      alert(`${formatItemLabel(newItem)} സേവ് ചെയ്തു!`);
+      alert(`${formatCleanItemText(formatItemLabel(newItem))} സേവ് ചെയ്തു!`);
     }
 
     function renderSavedItemsList() {
@@ -1307,7 +1314,7 @@
       container.innerHTML = items.map(item => `
         <div class="saved-list-item">
           <div>
-            <div style="font-weight:700;">${escapeHtml(formatItemLabel(item))}</div>
+            <div style="font-weight:700;">${escapeHtml(formatCleanItemText(formatItemLabel(item)))}</div>
             <div style="font-size:0.82rem; color:#586b60;">
               ${CATEGORY_LABELS[item.category] || ''} • ₹${Number(item.price)} / ${item.type === 'weight' ? 'Kg' : 'എണ്ണം'}
               ${item.barcode ? ` • കോഡ്: ${escapeHtml(item.barcode)}` : ''}
@@ -1329,7 +1336,7 @@
       const item = items.find(i => i.id === itemId);
       if (!item) return;
 
-      const label = formatItemLabel(item);
+      const label = formatCleanItemText(formatItemLabel(item));
       const existing = cart.find(c => c.kind === 'packet' && c.itemId === item.id);
       if (existing) {
         existing.qty += 1;
@@ -1385,14 +1392,14 @@
       }
       const amount = Math.round((Number(activeWeightItem.price) / 1000) * selectedGrams * 100) / 100;
       const label = selectedGrams === 1000
-        ? `${activeWeightItem.name} (1 Kg)`
-        : `${activeWeightItem.name} (${selectedGrams}g)`;
+        ? `${activeWeightItem.name} 1 Kg`
+        : `${activeWeightItem.name} ${selectedGrams}g`;
 
       cart.push({
         cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
         kind: 'weight',
         itemId: activeWeightItem.id,
-        name: label,
+        name: formatCleanItemText(label),
         unitPrice: amount,
         qty: 1,
         total: amount
@@ -1418,7 +1425,7 @@
       cart.push({
         cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
         kind: 'open',
-        name: nameInput || 'പലഹാരം / മറ്റുള്ളവ',
+        name: formatCleanItemText(nameInput || 'പലഹാരം / മറ്റുള്ളവ'),
         unitPrice: priceVal,
         qty: 1,
         total: priceVal
@@ -1617,7 +1624,7 @@
         container.innerHTML = cart.map(row => `
           <div class="cart-row">
             <div>
-              <div style="font-weight:700;">${escapeHtml(row.name)}</div>
+              <div style="font-weight:700;">${escapeHtml(formatCleanItemText(row.name))}</div>
               <div style="font-size:0.82rem; color:#5b6e63;">₹${row.unitPrice} × ${row.qty} = <strong>₹${row.total}</strong></div>
             </div>
             <div class="qty-controls">
@@ -1678,15 +1685,18 @@
       const total = getCartTotal();
       const totalQty = getCartTotalQty();
 
-      const linesHtml = cart.map(row => `
-        <div class="bill-line">
-          <div>
-            <div>${escapeHtml(row.name)}</div>
-            <div style="font-size:0.8rem; color:#64776c;">${row.qty} × ₹${row.unitPrice}</div>
+      const linesHtml = cart.map(row => {
+        const cleanName = formatCleanItemText(row.name);
+        return `
+          <div class="bill-line">
+            <div>
+              <div>${escapeHtml(cleanName)} × ${row.qty}</div>
+              <div style="font-size:0.8rem; color:#64776c;">നിരക്ക്: ₹${row.unitPrice}</div>
+            </div>
+            <div style="font-weight:700;">= ₹${row.total}</div>
           </div>
-          <div style="font-weight:700;">₹${row.total}</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       document.getElementById('billTextBox').innerHTML = `
         <div class="bill-shop">${escapeHtml(shopInfo.name)}</div>
@@ -1694,8 +1704,8 @@
         <hr style="border:none; border-top:1px dashed #c4d0c9; margin:8px 0;" />
         ${linesHtml}
         <div class="bill-line" style="margin-top:10px; font-weight:700;">
-          <span>ആകെ സാധനങ്ങൾ (Qty)</span>
-          <span>${totalQty} എണ്ണം (${cart.length} ഇനം)</span>
+          <span>ആകെ സാധനങ്ങൾ</span>
+          <span>${totalQty} എണ്ണം</span>
         </div>
         <div class="bill-total">
           <span>ആകെ തുക</span>
@@ -1727,17 +1737,18 @@
 
       let y = 126;
       cart.forEach(row => {
+        const cleanName = formatCleanItemText(row.name);
         ctx.textAlign = 'left';
         ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(row.name, 16, y);
+        ctx.fillText(`${cleanName} × ${row.qty}`, 16, y);
 
         ctx.textAlign = 'right';
-        ctx.fillText(`₹${row.total}`, canvas.width - 16, y);
+        ctx.fillText(`= ₹${row.total}`, canvas.width - 16, y);
 
         y += 20;
         ctx.textAlign = 'left';
         ctx.font = '13px sans-serif';
-        ctx.fillText(`${row.qty} x ₹${row.unitPrice}`, 24, y);
+        ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, 24, y);
         y += 26;
       });
 
@@ -1875,7 +1886,7 @@
       const dateStr = getFormattedDate();
       const total = getCartTotal();
       const totalQty = getCartTotalQty();
-      const lines = cart.map(r => `• ${r.name} (${r.qty}) - ₹${r.total}`).join('\n');
+      const lines = cart.map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
       const msg = `*${shopInfo.name}*\nതീയതി: ${dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${totalQty} എണ്ണം*\n*ആകെ തുക: ₹${total}*\nനന്ദി! വീണ്ടും വരിക.`;
 
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
