@@ -827,7 +827,7 @@
 
   <div class="bottom-bar">
     <button class="cart-summary-btn" onclick="openCartModal()">
-      <span id="bottomItemCount">0 ഇനങ്ങൾ</span>
+      <span id="bottomItemCount">0 എണ്ണം</span>
       <span>ലിസ്റ്റ് കാണുക</span>
       <span id="bottomTotal">₹0</span>
     </button>
@@ -1018,6 +1018,8 @@
 
       <div class="bill-actions">
         <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
+        <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 ഇമേജ് ഷെയർ ചെയ്യുക (WhatsApp / Printer)</button>
+        <button type="button" class="btn-print" style="background:#1d4ed8; grid-column:span 2;" onclick="connectDirectBluetoothPrinter()">🔵 ബ്ലൂടൂത്ത് പ്രിന്റർ കണക്ട് (Chrome)</button>
         <button type="button" class="btn-print" onclick="printThermalCanvas()">🖨️ പ്രിന്റ് എടുക്കുക</button>
         <button type="button" class="btn-next" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
       </div>
@@ -1096,6 +1098,7 @@
     let html5QrCode = null;
     let activeWeightItem = null;
     let selectedGrams = 0;
+    let btPrinterCharacteristic = null;
 
     function getFormattedDate() {
       const now = new Date();
@@ -1467,7 +1470,7 @@
         () => {}
       ).then(() => {
         statusEl.textContent = 'ബാർകോഡ് അല്ലെങ്കിൽ QR കോഡ് ക്യാമറയ്ക്ക് നേരെ പിടിക്കുക.';
-      }).catch((err) => {
+      }).catch(() => {
         statusEl.textContent = 'ക്യാമറ തുറക്കാൻ കഴിഞ്ഞില്ല (പെർമിഷൻ അനുവദിച്ചിട്ടുണ്ടോ എന്ന് നോക്കുക). താഴെ ഫോട്ടോ എടുക്കുകയോ കോഡ് അടിക്കുകയോ ചെയ്യാം.';
       });
     }
@@ -1762,6 +1765,91 @@
       ctx.textAlign = 'center';
       ctx.font = '15px sans-serif';
       ctx.fillText('നന്ദി! വീണ്ടും വരിക', canvas.width / 2, y);
+    }
+
+    async function shareThermalImage() {
+      renderThermalCanvas();
+      const canvas = document.getElementById('thermalCanvas');
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          alert('ഇമേജ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
+          return;
+        }
+
+        const fileName = `bill-${getFormattedDate()}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `${shopInfo.name} - ബിൽ`,
+              text: `${shopInfo.name} (${getFormattedDate()})`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        alert('ഷെയർ മെനു ലഭ്യമല്ല; ബിൽ ഇമേജ് ഡൗൺലോഡ് ചെയ്തു. ഗാലറിയിൽ നിന്ന് പ്രിന്റർ ആപ്പിലോ വാട്‌സാപ്പിലോ അയക്കാം.');
+      }, 'image/png');
+    }
+
+    async function connectDirectBluetoothPrinter() {
+      if (!navigator.bluetooth) {
+        alert('ഈ ബ്രൗസറിൽ (അല്ലെങ്കിൽ iPhone-ൽ) Web Bluetooth പിന്തുണയില്ല. Android Google Chrome ഉപയോഗിക്കുക, അല്ലെങ്കിൽ RawBT / ഇമേജ് ഷെയർ ഉപയോഗിക്കുക.');
+        return;
+      }
+
+      try {
+        const device = await navigator.bluetooth.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            '000018f0-0000-1000-8000-00805f9b34fb',
+            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+            '49535343-fe7d-4ae5-8fa9-9fafd205e455'
+          ]
+        });
+
+        const server = await device.gatt.connect();
+        const services = await server.getPrimaryServices();
+        let writableChar = null;
+
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const ch of chars) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              writableChar = ch;
+              break;
+            }
+          }
+          if (writableChar) break;
+        }
+
+        if (!writableChar) {
+          alert(`${device.name || 'Printer'} കണക്ട് ആയി, പക്ഷേ നേരിട്ട് ഡാറ്റ അയക്കാനുള്ള സർവീസ് കണ്ടെത്തിയില്ല. RawBT ഉപയോഗിക്കുക.`);
+          return;
+        }
+
+        btPrinterCharacteristic = writableChar;
+        const encoder = new TextEncoder();
+        const testLine = `\n${shopInfo.name}\nTotal: Rs.${getCartTotal()}\n\n\n`;
+        await btPrinterCharacteristic.writeValue(encoder.encode(testLine));
+        alert(`${device.name || 'Printer'} കണക്ട് ആയി! ടെസ്റ്റ് ലൈൻ അയച്ചു.`);
+      } catch (err) {
+        if (err && err.name === 'NotFoundError') return;
+        alert('നേരിട്ട് ബ്ലൂടൂത്ത് കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല. പ്രിന്റർ ഓൺ ആണോ എന്ന് നോക്കുക; അല്ലെങ്കിൽ RawBT വഴി ഇമേജ് ഷെയർ ചെയ്യുക.');
+      }
     }
 
     function printThermalCanvas() {
