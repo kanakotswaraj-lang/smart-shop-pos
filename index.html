@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ POS</title>
-  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -548,6 +548,22 @@
       cursor: pointer;
     }
 
+    .summary-box {
+      background: #f4f8f5;
+      border: 1px solid #dbe6df;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
     .bill-box {
       border: 1px dashed #9eb3a7;
       border-radius: 12px;
@@ -653,8 +669,22 @@
 
     #scanner-box {
       width: 100%;
+      min-height: 180px;
       border-radius: 12px;
       overflow: hidden;
+      margin-bottom: 10px;
+      background: #f5f8f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scanner-status {
+      font-size: 0.84rem;
+      color: #3a4d42;
+      background: #eef4f0;
+      padding: 8px 10px;
+      border-radius: 8px;
       margin-bottom: 10px;
     }
 
@@ -739,7 +769,7 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label">ബാർകോഡ് നമ്പർ (നിർബന്ധമില്ല)</label>
+          <label class="field-label">ബാർകോഡ് / QR നമ്പർ (നിർബന്ധമില്ല)</label>
           <div style="display:flex; gap:8px;">
             <input type="text" id="newBarcode" class="input-box" placeholder="ഉദാ: 8901063010017" />
             <button type="button" class="btn-code" onclick="openScanner('newItem')">📷 സ്കാൻ</button>
@@ -856,27 +886,31 @@
     </div>
   </div>
 
-  <!-- Barcode / New Barcode Pricing Modal -->
+  <!-- Barcode / QR Scanner Modal -->
   <div class="modal-backdrop" id="barcodeModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title" id="barcodeModalTitle">ബാർകോഡ് സ്കാൻ</div>
+        <div class="modal-title" id="barcodeModalTitle">ബാർകോഡ് / QR സ്കാൻ</div>
         <button class="btn-close" onclick="closeScannerModal()">✕</button>
       </div>
 
       <div id="scannerSection">
+        <div class="scanner-status" id="scannerStatusMsg">ക്യാമറ തയ്യാറാക്കുന്നു...</div>
         <div id="scanner-box"></div>
-        <div style="font-size:0.84rem; color:#5b6e63; margin-bottom:10px;">
-          പാക്കറ്റിലെ ബാർകോഡ് ക്യാമറയ്ക്ക് നേരെ പിടിക്കുക. ക്യാമറ പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ താഴെ കോഡ് അടിക്കുക.
+
+        <div class="field-group">
+          <label class="field-label">അല്ലെങ്കിൽ ഫോട്ടോ എടുത്ത് സ്കാൻ ചെയ്യുക:</label>
+          <input type="file" id="scanFileInput" accept="image/*" capture="environment" class="input-box" onchange="handleImageFileScan(event)" />
         </div>
+
         <div style="display:flex; gap:8px;">
-          <input type="text" id="manualCodeInput" class="input-box" placeholder="ബാർകോഡ് നമ്പർ അടിക്കുക" />
+          <input type="text" id="manualCodeInput" class="input-box" placeholder="കോഡ് നമ്പർ അടിക്കുക" />
           <button type="button" class="btn-primary" style="width:auto; padding:0 16px;" onclick="handleBarcodeLookup(document.getElementById('manualCodeInput').value.trim())">കാണുക</button>
         </div>
       </div>
 
       <div id="newBarcodeForm" style="display:none;">
-        <span class="badge-new">പുതിയ ബാർകോഡ് കണ്ടെത്തി!</span>
+        <span class="badge-new">പുതിയ കോഡ് കണ്ടെത്തി!</span>
         <div class="modal-title" style="margin-bottom:4px;">വിലയും പേരും നൽകുക</div>
         <div style="font-size:0.88rem; color:#4f6257; margin-bottom:12px;">കോഡ്: <strong id="detectedBarcodeText"></strong></div>
 
@@ -933,10 +967,22 @@
         <button class="btn-close" onclick="closeModal('cartModal')">✕</button>
       </div>
       <div id="cartItemsContainer"></div>
-      <div class="bill-total">
-        <span>ആകെ തുക</span>
-        <span id="cartModalTotal">₹0</span>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span>ആകെ ഇനങ്ങൾ (Lines)</span>
+          <span id="cartLineCount">0</span>
+        </div>
+        <div class="summary-row">
+          <span>ആകെ സാധനങ്ങളുടെ എണ്ണം (Qty)</span>
+          <span id="cartTotalQty">0</span>
+        </div>
+        <div class="bill-total">
+          <span>ആകെ തുക</span>
+          <span id="cartModalTotal">₹0</span>
+        </div>
       </div>
+
       <button type="button" class="btn-primary" style="margin-top:14px;" onclick="closeModal('cartModal'); openBillModal();">ബിൽ തയ്യാറാക്കുക 📄</button>
     </div>
   </div>
@@ -1380,10 +1426,11 @@
 
     function openScanner(target = 'bill') {
       scannerTarget = target;
-      document.getElementById('barcodeModalTitle').textContent = target === 'newItem' ? 'ബാർകോഡ് സ്കാൻ ചെയ്യുക' : 'ബാർകോഡ് സ്കാൻ & ബിൽ';
+      document.getElementById('barcodeModalTitle').textContent = target === 'newItem' ? 'ബാർകോഡ് / QR സ്കാൻ ചെയ്യുക' : 'ബാർകോഡ് / QR സ്കാൻ & ബിൽ';
       document.getElementById('scannerSection').style.display = 'block';
       document.getElementById('newBarcodeForm').style.display = 'none';
       document.getElementById('manualCodeInput').value = '';
+      document.getElementById('scanFileInput').value = '';
       document.getElementById('barcodeModal').classList.add('show');
 
       startCameraScanner();
@@ -1396,28 +1443,64 @@
 
     function startCameraScanner() {
       stopCameraScanner();
-      if (!window.Html5Qrcode) return;
+      const statusEl = document.getElementById('scannerStatusMsg');
 
+      if (!window.Html5Qrcode) {
+        statusEl.textContent = 'ക്യാമറ സ്കാനർ ലൈബ്രറി ലോഡ് ആയില്ല. താഴെ ഫോട്ടോ എടുക്കുകയോ കോഡ് അടിക്കുകയോ ചെയ്യാം.';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        statusEl.textContent = 'ഈ ബ്രൗസറിൽ തത്സമയ ക്യാമറ ലഭ്യമല്ല. ഫോട്ടോ എടുത്ത് സ്കാൻ ചെയ്യാം.';
+        return;
+      }
+
+      statusEl.textContent = 'ക്യാമറ അനുവാദം (Allow) നൽകുക...';
       html5QrCode = new Html5Qrcode('scanner-box');
       html5QrCode.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 140 } },
+        { fps: 10, qrbox: { width: 240, height: 150 } },
         (decodedText) => {
           stopCameraScanner();
           handleBarcodeLookup(decodedText.trim());
         },
         () => {}
-      ).catch(() => {});
+      ).then(() => {
+        statusEl.textContent = 'ബാർകോഡ് അല്ലെങ്കിൽ QR കോഡ് ക്യാമറയ്ക്ക് നേരെ പിടിക്കുക.';
+      }).catch((err) => {
+        statusEl.textContent = 'ക്യാമറ തുറക്കാൻ കഴിഞ്ഞില്ല (പെർമിഷൻ അനുവദിച്ചിട്ടുണ്ടോ എന്ന് നോക്കുക). താഴെ ഫോട്ടോ എടുക്കുകയോ കോഡ് അടിക്കുകയോ ചെയ്യാം.';
+      });
+    }
+
+    function handleImageFileScan(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('scannerStatusMsg');
+
+      if (!window.Html5Qrcode) {
+        statusEl.textContent = 'ഫോട്ടോ വായിക്കാൻ സ്കാനർ ലൈബ്രറി ലഭ്യമല്ല.';
+        return;
+      }
+
+      const tempScanner = new Html5Qrcode('scanner-box');
+      tempScanner.scanFile(file, true)
+        .then(decodedText => {
+          tempScanner.clear().catch(() => {});
+          handleBarcodeLookup(decodedText.trim());
+        })
+        .catch(() => {
+          tempScanner.clear().catch(() => {});
+          statusEl.textContent = 'ഈ ഫോട്ടോയിൽ നിന്ന് കോഡ് വായിക്കാൻ കഴിഞ്ഞില്ല. വ്യക്തമായ ഫോട്ടോ എടുക്കുക അല്ലെങ്കിൽ കോഡ് അടിക്കുക.';
+        });
     }
 
     function stopCameraScanner() {
       if (html5QrCode) {
-        html5QrCode.stop().then(() => {
-          html5QrCode.clear();
-          html5QrCode = null;
-        }).catch(() => {
-          html5QrCode = null;
-        });
+        const instance = html5QrCode;
+        html5QrCode = null;
+        instance.stop().then(() => {
+          instance.clear();
+        }).catch(() => {});
       }
     }
 
@@ -1428,7 +1511,7 @@
 
     function handleBarcodeLookup(code) {
       if (!code) {
-        alert('ബാർകോഡ് നമ്പർ നൽകുക.');
+        alert('ബാർകോഡ് / QR നമ്പർ നൽകുക.');
         return;
       }
 
@@ -1507,10 +1590,14 @@
       return cart.reduce((sum, row) => sum + Number(row.total), 0);
     }
 
+    function getCartTotalQty() {
+      return cart.reduce((sum, row) => sum + Number(row.qty), 0);
+    }
+
     function updateBottomBar() {
-      const totalQty = cart.reduce((sum, row) => sum + Number(row.qty), 0);
+      const totalQty = getCartTotalQty();
       const totalAmt = getCartTotal();
-      document.getElementById('bottomItemCount').textContent = `${totalQty} ഇനങ്ങൾ`;
+      document.getElementById('bottomItemCount').textContent = `${totalQty} എണ്ണം`;
       document.getElementById('bottomTotal').textContent = `₹${totalAmt}`;
     }
 
@@ -1539,6 +1626,8 @@
           </div>
         `).join('');
       }
+      document.getElementById('cartLineCount').textContent = `${cart.length} ഇനങ്ങൾ`;
+      document.getElementById('cartTotalQty').textContent = `${getCartTotalQty()} എണ്ണം`;
       document.getElementById('cartModalTotal').textContent = `₹${getCartTotal()}`;
     }
 
@@ -1584,6 +1673,7 @@
       const dateStr = getFormattedDate();
       const timeStr = getFormattedTime();
       const total = getCartTotal();
+      const totalQty = getCartTotalQty();
 
       const linesHtml = cart.map(row => `
         <div class="bill-line">
@@ -1600,6 +1690,10 @@
         <div class="bill-meta">${escapeHtml(shopInfo.place)} • ഫോൺ: ${escapeHtml(shopInfo.phone)}<br/>തീയതി: ${dateStr} | സമയം: ${timeStr}</div>
         <hr style="border:none; border-top:1px dashed #c4d0c9; margin:8px 0;" />
         ${linesHtml}
+        <div class="bill-line" style="margin-top:10px; font-weight:700;">
+          <span>ആകെ സാധനങ്ങൾ (Qty)</span>
+          <span>${totalQty} എണ്ണം (${cart.length} ഇനം)</span>
+        </div>
         <div class="bill-total">
           <span>ആകെ തുക</span>
           <span>₹${total}</span>
@@ -1611,8 +1705,8 @@
     function renderThermalCanvas() {
       const canvas = document.getElementById('thermalCanvas');
       const ctx = canvas.getContext('2d');
-      const estimatedHeight = 210 + cart.length * 46;
-      canvas.height = Math.max(320, estimatedHeight);
+      const estimatedHeight = 240 + cart.length * 46;
+      canvas.height = Math.max(340, estimatedHeight);
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -1647,7 +1741,15 @@
       ctx.textAlign = 'center';
       ctx.font = '14px sans-serif';
       ctx.fillText('----------------------------------------', canvas.width / 2, y);
-      y += 26;
+      y += 24;
+
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('ആകെ സാധനങ്ങൾ:', 16, y);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, canvas.width - 16, y);
+      y += 28;
 
       ctx.textAlign = 'left';
       ctx.font = 'bold 20px sans-serif';
@@ -1684,8 +1786,9 @@
     function sendWhatsAppBill() {
       const dateStr = getFormattedDate();
       const total = getCartTotal();
+      const totalQty = getCartTotalQty();
       const lines = cart.map(r => `• ${r.name} (${r.qty}) - ₹${r.total}`).join('\n');
-      const msg = `*${shopInfo.name}*\nതീയതി: ${dateStr}\n\n${lines}\n\n*ആകെ തുക: ₹${total}*\nനന്ദി! വീണ്ടും വരിക.`;
+      const msg = `*${shopInfo.name}*\nതീയതി: ${dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${totalQty} എണ്ണം*\n*ആകെ തുക: ₹${total}*\nനന്ദി! വീണ്ടും വരിക.`;
 
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
