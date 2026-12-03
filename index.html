@@ -323,6 +323,7 @@
       font-size: 0.75rem;
       color: #6b7d72;
       margin-top: 2px;
+      word-break: break-all;
     }
 
     .item-bottom {
@@ -459,11 +460,29 @@
       border-bottom: none;
     }
 
+    .saved-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-edit {
+      background: #e6f4ec;
+      color: #0b6b3a;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .btn-delete {
       background: #ffe8e8;
       color: #b42318;
       border: none;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 8px;
       font-weight: 700;
       font-size: 0.82rem;
@@ -974,6 +993,63 @@
     <button class="btn-bill-open" onclick="openBillModal()">ബിൽ 📄</button>
   </div>
 
+  <!-- Edit Saved Item Modal -->
+  <div class="modal-backdrop" id="editItemModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">✏️ സാധനം എഡിറ്റ് ചെയ്യുക</div>
+        <button class="btn-close" onclick="closeModal('editItemModal')">✕</button>
+      </div>
+
+      <input type="hidden" id="editItemId" />
+
+      <div class="field-group">
+        <label class="field-label">വിഭാഗം *</label>
+        <select id="editCategory" class="select-box">
+          <option value="bakery">🥐 ബേക്കറി</option>
+          <option value="tea_snack">☕ ചായ & കടി</option>
+          <option value="grocery">⚖️ പലചരക്ക്</option>
+          <option value="vegetable">🥬 പച്ചക്കറി</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ബാർകോഡ് / QR നമ്പർ</label>
+        <input type="text" id="editBarcode" class="input-box" placeholder="ബാർകോഡ് / QR നമ്പർ" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">സാധനത്തിന്റെ പേര് *</label>
+        <input type="text" id="editName" class="input-box" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">അളവ് രീതി *</label>
+        <div class="type-toggle">
+          <button type="button" class="type-btn" id="editTypePacketBtn" onclick="setEditItemType('packet')">📦 പാക്കറ്റ് / എണ്ണം</button>
+          <button type="button" class="type-btn" id="editTypeWeightBtn" onclick="setEditItemType('weight')">⚖️ തൂക്കം (Kg വില)</button>
+        </div>
+      </div>
+
+      <div class="field-group" id="editPackSizeGroup">
+        <label class="field-label">പാക്കറ്റ് ഗ്രാം / അളവ്</label>
+        <input type="text" id="editPackSize" class="input-box" placeholder="ഉദാ: 100g, 150g" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="editPriceLabel">വില (₹) *</label>
+        <input type="number" id="editPrice" class="input-box" min="0" step="any" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" id="editStockLabel">നിലവിലെ സ്റ്റോക്ക്</label>
+        <input type="number" id="editStock" class="input-box" min="0" step="any" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="saveEditedItem()">💾 മാറ്റങ്ങൾ സേവ് ചെയ്യുക</button>
+    </div>
+  </div>
+
   <!-- Weight Modal -->
   <div class="modal-backdrop" id="weightModal">
     <div class="modal-sheet">
@@ -1045,7 +1121,7 @@
 
         <div style="display:flex; gap:8px;">
           <input type="text" id="manualCodeInput" class="input-box" placeholder="കോഡ് നമ്പർ അടിക്കുക" />
-          <button type="button" class="btn-primary" style="width:auto; padding:0 16px;" onclick="handleBarcodeLookup(document.getElementById('manualCodeInput').value.trim())">കാണുക</button>
+          <button type="button" class="btn-primary" style="width:auto; padding:0 16px;" onclick="handleBarcodeLookup(document.getElementById('manualCodeInput').value)">കാണുക</button>
         </div>
       </div>
 
@@ -1256,12 +1332,20 @@
     let currentTab = 'billing';
     let currentCategory = 'all';
     let newItemType = 'packet';
+    let editItemType = 'packet';
     let bcItemType = 'packet';
     let scannerTarget = 'bill';
     let html5QrCode = null;
     let activeWeightItem = null;
     let selectedGrams = 0;
     let btPrinterCharacteristic = null;
+
+    function normalizeCode(raw) {
+      return String(raw || '')
+        .replace(/[\r\n\t]+/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
 
     function sanitizeStoreId(raw) {
       const cleaned = String(raw || 'default_shop')
@@ -1401,6 +1485,7 @@
           if (Array.isArray(parsed) && parsed.length > 0) {
             return parsed.map(i => ({
               ...i,
+              barcode: normalizeCode(i.barcode),
               stock: i.stock === undefined || i.stock === null ? (i.type === 'weight' ? 5000 : 20) : Number(i.stock)
             }));
           }
@@ -1781,7 +1866,7 @@
 
     function saveNewItem() {
       const category = document.getElementById('newCategory').value;
-      const barcode = document.getElementById('newBarcode').value.trim();
+      const barcode = normalizeCode(document.getElementById('newBarcode').value);
       const name = document.getElementById('newName').value.trim();
       const packSize = newItemType === 'packet' ? normalizePackSize(document.getElementById('newPackSize').value) : '';
       const priceVal = newItemType === 'packet'
@@ -1838,19 +1923,83 @@
       }
       container.innerHTML = items.map(item => `
         <div class="saved-list-item">
-          <div>
+          <div style="min-width:0; flex:1;">
             <div style="font-weight:700;">${escapeHtml(formatCleanItemText(formatItemLabel(item)))}</div>
-            <div style="font-size:0.82rem; color:#586b60;">
+            <div style="font-size:0.82rem; color:#586b60; word-break:break-word;">
               ${CATEGORY_LABELS[item.category] || ''} • ₹${Number(item.price)} / ${item.type === 'weight' ? 'Kg' : 'എണ്ണം'} • ${formatStockDisplay(item)}
               ${item.barcode ? ` • കോഡ്: ${escapeHtml(item.barcode)}` : ''}
             </div>
           </div>
-          <button class="btn-delete" onclick="deleteSavedItem('${item.id}')">നീക്കം ചെയ്യുക</button>
+          <div class="saved-actions">
+            <button type="button" class="btn-edit" onclick="openEditItemModal('${item.id}')">✏️ എഡിറ്റ്</button>
+            <button type="button" class="btn-delete" onclick="deleteSavedItem('${item.id}')">🗑️ ഡിലീറ്റ്</button>
+          </div>
         </div>
       `).join('');
     }
 
+    function openEditItemModal(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editCategory').value = item.category || 'bakery';
+      document.getElementById('editBarcode').value = item.barcode || '';
+      document.getElementById('editName').value = item.name || '';
+      document.getElementById('editPackSize').value = item.packSize || '';
+      document.getElementById('editPrice').value = Number(item.price) || 0;
+      document.getElementById('editStock').value = Number(item.stock) || 0;
+
+      setEditItemType(item.type === 'weight' ? 'weight' : 'packet');
+      document.getElementById('editItemModal').classList.add('show');
+    }
+
+    function setEditItemType(type) {
+      editItemType = type;
+      document.getElementById('editTypePacketBtn').classList.toggle('active', type === 'packet');
+      document.getElementById('editTypeWeightBtn').classList.toggle('active', type === 'weight');
+      document.getElementById('editPackSizeGroup').style.display = type === 'packet' ? 'block' : 'none';
+      document.getElementById('editPriceLabel').textContent = type === 'weight' ? '1 കിലോ വില (₹ / Kg) *' : 'പാക്കറ്റ് / എണ്ണം വില (₹) *';
+      document.getElementById('editStockLabel').textContent = type === 'weight' ? 'നിലവിലെ സ്റ്റോക്ക് (ഗ്രാം)' : 'നിലവിലെ സ്റ്റോക്ക് (എണ്ണം)';
+    }
+
+    function saveEditedItem() {
+      const id = document.getElementById('editItemId').value;
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      const name = document.getElementById('editName').value.trim();
+      const priceVal = parseFloat(document.getElementById('editPrice').value);
+      const stockVal = parseFloat(document.getElementById('editStock').value);
+
+      if (!name) {
+        alert('സാധനത്തിന്റെ പേര് നൽകുക.');
+        return;
+      }
+      if (!priceVal || priceVal <= 0) {
+        alert('ശരിയായ വില നൽകുക.');
+        return;
+      }
+
+      item.category = document.getElementById('editCategory').value;
+      item.barcode = normalizeCode(document.getElementById('editBarcode').value);
+      item.name = name;
+      item.type = editItemType;
+      item.packSize = editItemType === 'packet' ? normalizePackSize(document.getElementById('editPackSize').value) : '';
+      item.price = priceVal;
+      item.stock = (!isNaN(stockVal) && stockVal >= 0) ? stockVal : 0;
+
+      persistItems();
+      closeModal('editItemModal');
+      renderSavedItemsList();
+      renderCurrentTab();
+    }
+
     function deleteSavedItem(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (!confirm(`"${formatCleanItemText(formatItemLabel(item))}" ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യണോ?`)) return;
+
       items = items.filter(i => i.id !== id);
       persistItems();
       renderSavedItemsList();
@@ -1865,7 +2014,7 @@
       const existing = cart.find(c => c.kind === 'packet' && c.itemId === item.id);
       if (existing) {
         existing.qty += 1;
-        existing.total = existing.qty * existing.unitPrice;
+        existing.total = Math.round(existing.qty * existing.unitPrice * 100) / 100;
       } else {
         cart.push({
           cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
@@ -2022,10 +2171,10 @@
       html5QrCode = new Html5Qrcode('scanner-box');
       html5QrCode.start(
         { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 150 } },
+        { fps: 12, qrbox: { width: 240, height: 180 } },
         (decodedText) => {
           stopCameraScanner();
-          handleBarcodeLookup(decodedText.trim());
+          handleBarcodeLookup(decodedText);
         },
         () => {}
       ).then(() => {
@@ -2049,7 +2198,7 @@
       tempScanner.scanFile(file, true)
         .then(decodedText => {
           tempScanner.clear().catch(() => {});
-          handleBarcodeLookup(decodedText.trim());
+          handleBarcodeLookup(decodedText);
         })
         .catch(() => {
           tempScanner.clear().catch(() => {});
@@ -2072,7 +2221,8 @@
       closeModal('barcodeModal');
     }
 
-    function handleBarcodeLookup(code) {
+    function handleBarcodeLookup(rawCode) {
+      const code = normalizeCode(rawCode);
       if (!code) {
         alert('ബാർകോഡ് / QR നമ്പർ നൽകുക.');
         return;
@@ -2084,13 +2234,14 @@
         return;
       }
 
-      const found = items.find(i => i.barcode && i.barcode.trim() === code);
+      const found = items.find(i => i.barcode && normalizeCode(i.barcode) === code);
       if (found) {
         closeScannerModal();
         if (found.type === 'weight') {
           openWeightModal(found.id);
         } else {
           addPacketItemToCart(found.id);
+          openCartModal();
         }
       } else {
         document.getElementById('scannerSection').style.display = 'none';
@@ -2112,7 +2263,7 @@
     }
 
     function saveAndAddScannedBarcode() {
-      const code = document.getElementById('detectedBarcodeText').textContent.trim();
+      const code = normalizeCode(document.getElementById('detectedBarcodeText').textContent);
       const category = document.getElementById('bcCategory').value;
       const name = document.getElementById('bcItemName').value.trim();
       const packSize = bcItemType === 'packet' ? normalizePackSize(document.getElementById('bcItemPack').value) : '';
@@ -2147,11 +2298,12 @@
         openWeightModal(newItem.id);
       } else {
         addPacketItemToCart(newItem.id);
+        openCartModal();
       }
     }
 
     function getCartTotal() {
-      return cart.reduce((sum, row) => sum + Number(row.total), 0);
+      return Math.round(cart.reduce((sum, row) => sum + Number(row.total), 0) * 100) / 100;
     }
 
     function getCartTotalQty() {
