@@ -1175,6 +1175,11 @@
       </div>
 
       <div class="field-group">
+        <label class="field-label">കടയുടെ ഐഡി (Store ID - ഓരോ കടയ്ക്കും പ്രത്യേകം)</label>
+        <input type="text" id="settingStoreId" class="input-box" placeholder="ഉദാ: shop_kannur_01" />
+      </div>
+
+      <div class="field-group">
         <label class="field-label">കടയുടെ പേര്</label>
         <input type="text" id="settingShopName" class="input-box" />
       </div>
@@ -1194,21 +1199,21 @@
   </div>
 
   <script>
-    // നിങ്ങളുടെ Firebase പ്രോജക്ട് വിവരങ്ങൾ താഴെ ചേർക്കാം (നൽകിയില്ലെങ്കിൽ ഓഫ്‌ലൈൻ മോഡിൽ പ്രവർത്തിക്കും)
     const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyD2lIKj-GOs7RfEPDdFUiaQz3QBqJXI5Yk",
+      authDomain: "smartshop-pos-b357a.firebaseapp.com",
+      projectId: "smartshop-pos-b357a",
+      storageBucket: "smartshop-pos-b357a.firebasestorage.app",
+      messagingSenderId: "724036419583",
+      appId: "1:724036419583:web:6e2b40fad384a7cdfbb1ca",
+      measurementId: "G-LT1K1D7RTC"
     };
 
     const STORAGE_KEYS = {
-      ITEMS: 'smart_pos_items_v4',
-      SHOP: 'smart_pos_shop_v4',
-      DAILY_SALES: 'smart_pos_daily_sales_v1',
-      PURCHASES: 'smart_pos_purchases_v1'
+      ITEMS: 'smart_pos_items_v5',
+      SHOP: 'smart_pos_shop_v5',
+      DAILY_SALES: 'smart_pos_daily_sales_v2',
+      PURCHASES: 'smart_pos_purchases_v2'
     };
 
     const CATEGORY_LABELS = {
@@ -1219,6 +1224,7 @@
     };
 
     const defaultShop = {
+      storeId: 'default_shop',
       name: 'സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ',
       place: 'കോഴിക്കോട്',
       phone: '98470 00000'
@@ -1257,6 +1263,22 @@
     let selectedGrams = 0;
     let btPrinterCharacteristic = null;
 
+    function sanitizeStoreId(raw) {
+      const cleaned = String(raw || 'default_shop')
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_-]/g, '_');
+      return cleaned || 'default_shop';
+    }
+
+    function getStoreId() {
+      return sanitizeStoreId(shopInfo && shopInfo.storeId ? shopInfo.storeId : 'default_shop');
+    }
+
+    function getStoreRef() {
+      return db.collection('pos_stores').doc(getStoreId());
+    }
+
     function isFirebaseConfigured() {
       return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     }
@@ -1284,23 +1306,18 @@
     async function syncFromFirebaseOnce() {
       if (!db || !firebaseConnected) return;
       try {
-        const shopDoc = await db.collection('pos_store').doc('shop_info').get();
+        const storeId = getStoreId();
+        const storeRef = getStoreRef();
+
+        const shopDoc = await storeRef.collection('meta').doc('shop_info').get();
         if (shopDoc.exists) {
-          shopInfo = { ...defaultShop, ...shopDoc.data() };
+          shopInfo = { ...defaultShop, ...shopDoc.data(), storeId };
           localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
           document.getElementById('displayShopName').textContent = shopInfo.name;
         }
 
-        const itemsSnap = await db.collection('pos_items').get();
-        if (!itemsSnap.empty) {
-          const cloudItems = [];
-          itemsSnap.forEach(doc => cloudItems.push({ id: doc.id, ...doc.data() }));
-          items = cloudItems;
-          persistItemsLocalOnly();
-        }
-
         const today = getFormattedDate();
-        const salesDoc = await db.collection('pos_daily_sales').doc(today).get();
+        const salesDoc = await storeRef.collection('daily_sales').doc(today).get();
         if (salesDoc.exists) {
           const data = salesDoc.data();
           dailySales = {
@@ -1311,48 +1328,44 @@
           persistDailySalesLocalOnly();
         }
 
-        renderCurrentTab();
         updateDailySummaryUI();
-      } catch (err) {}
-    }
-
-    async function pushItemToFirebase(item) {
-      if (!db || !firebaseConnected) return;
-      try {
-        await db.collection('pos_items').doc(String(item.id)).set(item, { merge: true });
-      } catch (err) {}
-    }
-
-    async function deleteItemFromFirebase(id) {
-      if (!db || !firebaseConnected) return;
-      try {
-        await db.collection('pos_items').doc(String(id)).delete();
       } catch (err) {}
     }
 
     async function pushShopToFirebase() {
       if (!db || !firebaseConnected) return;
       try {
-        await db.collection('pos_store').doc('shop_info').set(shopInfo, { merge: true });
+        const storeId = getStoreId();
+        await getStoreRef().collection('meta').doc('shop_info').set(
+          { ...shopInfo, storeId },
+          { merge: true }
+        );
       } catch (err) {}
     }
 
     async function pushDailySalesToFirebase() {
       if (!db || !firebaseConnected) return;
       try {
-        await db.collection('pos_daily_sales').doc(dailySales.date).set(dailySales, { merge: true });
+        const storeId = getStoreId();
+        await getStoreRef().collection('daily_sales').doc(dailySales.date).set(
+          { ...dailySales, storeId },
+          { merge: true }
+        );
       } catch (err) {}
     }
 
     async function pushPurchaseToFirebase(entry) {
       if (!db || !firebaseConnected) return;
       try {
-        await db.collection('pos_purchases').doc(String(entry.id)).set(entry);
+        const storeId = getStoreId();
+        await getStoreRef().collection('purchases').doc(String(entry.id)).set(
+          { ...entry, storeId }
+        );
       } catch (err) {}
     }
 
     function updateDateAndSyncLabel() {
-      const modeText = firebaseConnected ? 'Firebase ഓൺലൈൻ' : 'ഓഫ്‌ലൈൻ മോഡ്';
+      const modeText = firebaseConnected ? `Firebase (${getStoreId()})` : 'ഓഫ്‌ലൈൻ മോഡ്';
       document.getElementById('displayDate').textContent = `തീയതി: ${getFormattedDate()} • ${modeText}`;
     }
 
@@ -1372,7 +1385,9 @@
     function loadShop() {
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.SHOP);
-        return raw ? { ...defaultShop, ...JSON.parse(raw) } : { ...defaultShop };
+        const merged = raw ? { ...defaultShop, ...JSON.parse(raw) } : { ...defaultShop };
+        merged.storeId = sanitizeStoreId(merged.storeId);
+        return merged;
       } catch {
         return { ...defaultShop };
       }
@@ -1399,14 +1414,8 @@
       localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items));
     }
 
-    function persistItems(changedIds = []) {
+    function persistItems() {
       persistItemsLocalOnly();
-      if (Array.isArray(changedIds) && changedIds.length > 0) {
-        changedIds.forEach(id => {
-          const found = items.find(i => i.id === id);
-          if (found) pushItemToFirebase(found);
-        });
-      }
     }
 
     function loadPurchases() {
@@ -1476,7 +1485,7 @@
       const today = getFormattedDate();
       if (dailySales.date !== today) {
         dailySales = { date: today, billCount: 0, totalAmount: 0 };
-        persistDailySales();
+        persistDailySalesLocalOnly();
       }
       document.getElementById('dailySummaryHeading').textContent = `📊 ഇന്നത്തെ കച്ചവട കണക്ക് (${dailySales.date})`;
       document.getElementById('dailyBillCount').textContent = `${dailySales.billCount}`;
@@ -1702,7 +1711,7 @@
       }
 
       item.stock = Math.round(((Number(item.stock) || 0) + qtyVal) * 100) / 100;
-      persistItems([item.id]);
+      persistItems();
 
       const entry = {
         id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
@@ -1710,6 +1719,7 @@
         itemName: formatCleanItemText(formatItemLabel(item)),
         type: item.type,
         qty: qtyVal,
+        newStock: item.stock,
         cost: (!isNaN(costVal) && costVal >= 0) ? costVal : 0,
         date: getFormattedDate(),
         time: getFormattedTime()
@@ -1805,7 +1815,7 @@
       };
 
       items.unshift(newItem);
-      persistItems([newItem.id]);
+      persistItems();
 
       document.getElementById('newBarcode').value = '';
       document.getElementById('newName').value = '';
@@ -1842,8 +1852,7 @@
 
     function deleteSavedItem(id) {
       items = items.filter(i => i.id !== id);
-      persistItemsLocalOnly();
-      deleteItemFromFirebase(id);
+      persistItems();
       renderSavedItemsList();
       renderCurrentTab();
     }
@@ -1954,7 +1963,7 @@
     }
 
     function deductCartStockFromItems() {
-      const updatedItemIds = new Set();
+      let anyDeducted = false;
 
       cart.forEach(row => {
         if (!row.itemId) return;
@@ -1968,12 +1977,12 @@
         if (deductAmount > 0) {
           const currentStock = Number(item.stock) || 0;
           item.stock = Math.max(0, Math.round((currentStock - deductAmount) * 100) / 100);
-          updatedItemIds.add(item.id);
+          anyDeducted = true;
         }
       });
 
-      if (updatedItemIds.size > 0) {
-        persistItems(Array.from(updatedItemIds));
+      if (anyDeducted) {
+        persistItems();
         renderCurrentTab();
       }
     }
@@ -2130,7 +2139,7 @@
       };
 
       items.unshift(newItem);
-      persistItems([newItem.id]);
+      persistItems();
       renderCurrentTab();
       closeScannerModal();
 
@@ -2495,21 +2504,35 @@
     }
 
     function openSettingsModal() {
+      document.getElementById('settingStoreId').value = getStoreId();
       document.getElementById('settingShopName').value = shopInfo.name;
       document.getElementById('settingShopPlace').value = shopInfo.place;
       document.getElementById('settingShopPhone').value = shopInfo.phone;
       document.getElementById('settingsModal').classList.add('show');
     }
 
-    function saveShopSettings() {
+    async function saveShopSettings() {
+      const prevStoreId = getStoreId();
+      const nextStoreId = sanitizeStoreId(document.getElementById('settingStoreId').value);
+
       shopInfo = {
+        storeId: nextStoreId,
         name: document.getElementById('settingShopName').value.trim() || defaultShop.name,
         place: document.getElementById('settingShopPlace').value.trim() || defaultShop.place,
         phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone
       };
       localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
-      pushShopToFirebase();
       document.getElementById('displayShopName').textContent = shopInfo.name;
+      updateDateAndSyncLabel();
+
+      if (prevStoreId !== nextStoreId && firebaseConnected) {
+        dailySales = { date: getFormattedDate(), billCount: 0, totalAmount: 0 };
+        persistDailySalesLocalOnly();
+        await syncFromFirebaseOnce();
+      } else {
+        await pushShopToFirebase();
+      }
+
       closeModal('settingsModal');
     }
 
