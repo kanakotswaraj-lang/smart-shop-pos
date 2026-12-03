@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ POS</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Malayalam', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f2f5f3;
+      color: #16221b;
+      padding-bottom: 120px;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #0b6b3a, #128c4e);
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shop-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .shop-date {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-scan {
+      background: #ffbe0b;
+      color: #16221b;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .btn-gear {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .btn-code {
+      background: #064424;
+      color: #fff;
+      border: none;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: #fff;
+      border-bottom: 1px solid #dce5df;
+      position: sticky;
+      top: 126px;
+      z-index: 15;
+    }
+
+    .tab-btn {
+      padding: 12px 6px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #485b50;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: #0b6b3a;
+      border-bottom-color: #0b6b3a;
+      background: #f5fbf7;
+    }
+
+    .container {
+      padding: 14px;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .filter-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-chip {
+      background: #fff;
+      color: #26382d;
+      border: 1.5px solid #d4e0d8;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: #0b6b3a;
+      color: #fff;
+      border-color: #0b6b3a;
+    }
+
+    .open-card {
+      background: #fff8e6;
+      border: 1.5px solid #ffd166;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .open-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #5c3d00;
+    }
+
+    .open-sub {
+      font-size: 0.82rem;
+      color: #7a5409;
+      margin-top: 2px;
+    }
+
+    .btn-orange {
+      background: #f77f00;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .grid-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .item-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 14px;
+      border: 1px solid #e2eae5;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      transition: transform 0.08s ease;
+    }
+
+    .item-card:active {
+      transform: scale(0.98);
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1rem;
+      color: #16221b;
+    }
+
+    .item-pack {
+      display: inline-block;
+      background: #e6f4ec;
+      color: #0b6b3a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .item-cat {
+      display: inline-block;
+      font-size: 0.72rem;
+      color: #5b6e63;
+      margin-top: 3px;
+    }
+
+    .item-barcode {
+      font-size: 0.75rem;
+      color: #6b7d72;
+      margin-top: 2px;
+    }
+
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .item-price {
+      font-weight: 800;
+      color: #0b6b3a;
+      font-size: 1rem;
+    }
+
+    .item-tag {
+      font-size: 0.78rem;
+      background: #eef4f0;
+      color: #2b4536;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .form-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid #e2eae5;
+      margin-bottom: 16px;
+    }
+
+    .form-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .form-sub {
+      font-size: 0.84rem;
+      color: #5b6e63;
+      margin-bottom: 14px;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #1f3327;
+    }
+
+    .input-box, .select-box {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cfdcd4;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+      background: #fff;
+    }
+
+    .input-box:focus, .select-box:focus {
+      border-color: #0b6b3a;
+    }
+
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .type-btn {
+      padding: 12px 10px;
+      border: 1.5px solid #cfdcd4;
+      background: #fff;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: #26382d;
+    }
+
+    .type-btn.active {
+      border-color: #0b6b3a;
+      background: #e9f6ef;
+      color: #0b6b3a;
+    }
+
+    .quick-weights {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .qw-btn {
+      padding: 8px 4px;
+      border: 1px solid #c5d6cc;
+      background: #f7fbf9;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: #183525;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: #0b6b3a;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .saved-list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #edf2ef;
+      gap: 10px;
+    }
+
+    .saved-list-item:last-child {
+      border-bottom: none;
+    }
+
+    .btn-delete {
+      background: #ffe8e8;
+      color: #b42318;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #13261b;
+      color: #fff;
+      padding: 12px 14px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 -4px 14px rgba(0,0,0,0.18);
+    }
+
+    .cart-summary-btn {
+      flex: 1;
+      background: #ffbe0b;
+      color: #13261b;
+      border: none;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-bill-open {
+      background: #19a95c;
+      color: #fff;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px 42px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      background: #eef2ef;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .weight-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .preset-btn {
+      padding: 10px 6px;
+      border: 1.5px solid #c9d8cf;
+      background: #f5faf7;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #133622;
+    }
+
+    .preset-btn.selected {
+      background: #0b6b3a;
+      color: #fff;
+      border-color: #0b6b3a;
+    }
+
+    .calc-preview {
+      background: #eef8f2;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      color: #0b6b3a;
+      margin-top: 8px;
+      font-size: 1rem;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #edf2ef;
+      gap: 8px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #c5d4cb;
+      background: #f7faf8;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .bill-box {
+      border: 1px dashed #9eb3a7;
+      border-radius: 12px;
+      padding: 14px;
+      background: #fcfefd;
+      margin-bottom: 14px;
+    }
+
+    .bill-shop {
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .bill-meta {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #55685d;
+      margin: 4px 0 10px;
+    }
+
+    .bill-line {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 0.95rem;
+    }
+
+    .bill-total {
+      border-top: 1px solid #cfd8d2;
+      margin-top: 10px;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+
+    .bill-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-wa {
+      grid-column: span 2;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+
+    .btn-print {
+      background: #1b2a4a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-next {
+      background: #0b6b3a;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #eef3f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-weight: 700;
+      cursor: pointer;
+      color: #3a4d42;
+    }
+
+    .mode-btn.active {
+      background: #fff;
+      color: #0b6b3a;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    #scanner-box {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .badge-new {
+      display: inline-block;
+      background: #fff0c2;
+      color: #7a5200;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #677a6f;
+      padding: 24px 10px;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="shop-title" id="displayShopName">സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ</div>
+        <div class="shop-date" id="displayDate">തീയതി: --/--/----</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-gear" onclick="openSettingsModal()" title="കടയുടെ വിവരങ്ങൾ">⚙️</button>
+        <button class="btn-scan" onclick="openScanner()">📷 സ്കാൻ</button>
+      </div>
+    </div>
+
+    <div class="search-row">
+      <input type="text" id="searchInput" class="search-input" placeholder="🔍 പേര് / അക്ഷരം തിരയുക..." oninput="renderCurrentTab()" />
+      <button class="btn-code" onclick="openManualCodeModal()">കോഡ് ചേർക്കുക</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-billing" onclick="switchTab('billing')">🧾 ബില്ലിംഗ്</button>
+    <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ പുതിയ സാധനം</button>
+  </div>
+
+  <div class="container">
+    <div id="view-billing">
+      <div class="filter-bar" id="categoryFilterBar">
+        <button type="button" class="filter-chip active" data-cat="all" onclick="selectCategory('all', this)">എല്ലാം</button>
+        <button type="button" class="filter-chip" data-cat="tea_snack" onclick="selectCategory('tea_snack', this)">☕ ചായ & കടി</button>
+        <button type="button" class="filter-chip" data-cat="bakery" onclick="selectCategory('bakery', this)">🥐 ബേക്കറി</button>
+        <button type="button" class="filter-chip" data-cat="grocery" onclick="selectCategory('grocery', this)">⚖️ പലചരക്ക്</button>
+        <button type="button" class="filter-chip" data-cat="vegetable" onclick="selectCategory('vegetable', this)">🥬 പച്ചക്കറി</button>
+      </div>
+
+      <div class="open-card">
+        <div>
+          <div class="open-title">വില നിശ്ചയിക്കാത്ത പലഹാരം / മറ്റുള്ളവ</div>
+          <div class="open-sub">തുക അപ്പോൾ അടിച്ചു ചേർക്കാൻ</div>
+        </div>
+        <button class="btn-orange" onclick="openOpenItemModal()">+ വില ഇടുക</button>
+      </div>
+
+      <div class="grid-cards" id="itemsGrid"></div>
+    </div>
+
+    <div id="view-add" style="display:none;">
+      <div class="form-card">
+        <div class="form-title">പുതിയ സാധനം ലിസ്റ്റിൽ ചേർക്കുക</div>
+        <div class="form-sub">100g, 150g തുടങ്ങിയ പാക്കറ്റ് അളവുകളും വിഭാഗവും വിലയും ബാർകോഡും ചേർക്കാം</div>
+
+        <div class="field-group">
+          <label class="field-label">വിഭാഗം (Category) *</label>
+          <select id="newCategory" class="select-box" onchange="handleNewCategoryChange()">
+            <option value="bakery">🥐 ബേക്കറി</option>
+            <option value="tea_snack">☕ ചായ & കടി</option>
+            <option value="grocery">⚖️ പലചരക്ക്</option>
+            <option value="vegetable">🥬 പച്ചക്കറി</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">ബാർകോഡ് നമ്പർ (നിർബന്ധമില്ല)</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="newBarcode" class="input-box" placeholder="ഉദാ: 8901063010017" />
+            <button type="button" class="btn-code" onclick="openScanner('newItem')">📷 സ്കാൻ</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">സാധനത്തിന്റെ പേര് *</label>
+          <input type="text" id="newName" class="input-box" placeholder="ഉദാ: മിൽക്ക് ബിസ്ക്കറ്റ് / തക്കാളി" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">അളവ് രീതി *</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" id="typePacketBtn" onclick="setNewItemType('packet')">📦 പാക്കറ്റ് / എണ്ണം</button>
+            <button type="button" class="type-btn" id="typeWeightBtn" onclick="setNewItemType('weight')">⚖️ തൂക്കം (Kg വില)</button>
+          </div>
+        </div>
+
+        <div id="packetFields">
+          <div class="field-group">
+            <label class="field-label">പാക്കറ്റ് ഗ്രാം / അളവ് (ഉണ്ടെങ്കിൽ മാത്രം)</label>
+            <input type="text" id="newPackSize" class="input-box" placeholder="ഉദാ: 100g, 150g, 200g, 500ml" />
+            <div class="quick-weights">
+              <button type="button" class="qw-btn" onclick="setPackSize('50g')">50g</button>
+              <button type="button" class="qw-btn" onclick="setPackSize('100g')">100g</button>
+              <button type="button" class="qw-btn" onclick="setPackSize('150g')">150g</button>
+              <button type="button" class="qw-btn" onclick="setPackSize('200g')">200g</button>
+              <button type="button" class="qw-btn" onclick="setPackSize('500g')">500g</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">പാക്കറ്റ് / എണ്ണം വില (₹) *</label>
+            <input type="number" id="newPacketPrice" class="input-box" placeholder="വില അടിക്കുക" min="0" step="any" />
+          </div>
+        </div>
+
+        <div id="weightFields" style="display:none;">
+          <div class="field-group">
+            <label class="field-label">1 കിലോ വില (₹ / Kg) *</label>
+            <input type="number" id="newKgPrice" class="input-box" placeholder="1 കിലോയുടെ വില അടിക്കുക" min="0" step="any" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveNewItem()">💾 സാധനം സേവ് ചെയ്യുക</button>
+      </div>
+
+      <div class="form-card">
+        <div class="form-title" id="savedCountTitle">സേവ് ചെയ്ത സാധനങ്ങൾ (0)</div>
+        <div id="savedItemsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="cart-summary-btn" onclick="openCartModal()">
+      <span id="bottomItemCount">0 ഇനങ്ങൾ</span>
+      <span>ലിസ്റ്റ് കാണുക</span>
+      <span id="bottomTotal">₹0</span>
+    </button>
+    <button class="btn-bill-open" onclick="openBillModal()">ബിൽ 📄</button>
+  </div>
+
+  <!-- Weight Modal -->
+  <div class="modal-backdrop" id="weightModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="modal-title" id="weightItemName">സാധനം</div>
+          <div style="font-size:0.88rem; color:#0b6b3a; font-weight:700;" id="weightItemRate">1 കിലോ വില: ₹0</div>
+        </div>
+        <button class="btn-close" onclick="closeModal('weightModal')">✕</button>
+      </div>
+
+      <div style="font-size:0.88rem; font-weight:700;">പെട്ടെന്ന് തിരഞ്ഞെടുക്കാൻ തൊടുക:</div>
+      <div class="weight-presets">
+        <button type="button" class="preset-btn" onclick="selectPresetWeight(100, this)">100g</button>
+        <button type="button" class="preset-btn" onclick="selectPresetWeight(250, this)">250g</button>
+        <button type="button" class="preset-btn" onclick="selectPresetWeight(500, this)">500g</button>
+        <button type="button" class="preset-btn" onclick="selectPresetWeight(1000, this)">1 Kg</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">അല്ലെങ്കിൽ കൃത്യമായ ഗ്രാം അടിക്കുക:</label>
+        <input type="number" id="customGramsInput" class="input-box" placeholder="ഉദാ: 150, 350" oninput="updateWeightCalculation()" />
+      </div>
+
+      <div class="calc-preview" id="weightCalcPreview">തുക: ₹0</div>
+
+      <button type="button" class="btn-primary" style="margin-top:14px;" onclick="addWeightItemToCart()">ബില്ലിൽ ചേർക്കുക ✓</button>
+    </div>
+  </div>
+
+  <!-- Open Item Modal -->
+  <div class="modal-backdrop" id="openItemModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">വില നിശ്ചയിക്കാത്ത പലഹാരം / മറ്റുള്ളവ</div>
+        <button class="btn-close" onclick="closeModal('openItemModal')">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ഇനത്തിന്റെ പേര് (നിർബന്ധമില്ല)</label>
+        <input type="text" id="openItemName" class="input-box" placeholder="ഉദാ: പലഹാരം / കേക്ക് / മറ്റുള്ളവ" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">തുക (₹) *</label>
+        <input type="number" id="openItemPrice" class="input-box" placeholder="തുക അടിക്കുക" min="0" step="any" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="addOpenItemToCart()">ബില്ലിൽ ചേർക്കുക ✓</button>
+    </div>
+  </div>
+
+  <!-- Barcode / New Barcode Pricing Modal -->
+  <div class="modal-backdrop" id="barcodeModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="barcodeModalTitle">ബാർകോഡ് സ്കാൻ</div>
+        <button class="btn-close" onclick="closeScannerModal()">✕</button>
+      </div>
+
+      <div id="scannerSection">
+        <div id="scanner-box"></div>
+        <div style="font-size:0.84rem; color:#5b6e63; margin-bottom:10px;">
+          പാക്കറ്റിലെ ബാർകോഡ് ക്യാമറയ്ക്ക് നേരെ പിടിക്കുക. ക്യാമറ പ്രവർത്തിക്കുന്നില്ലെങ്കിൽ താഴെ കോഡ് അടിക്കുക.
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="manualCodeInput" class="input-box" placeholder="ബാർകോഡ് നമ്പർ അടിക്കുക" />
+          <button type="button" class="btn-primary" style="width:auto; padding:0 16px;" onclick="handleBarcodeLookup(document.getElementById('manualCodeInput').value.trim())">കാണുക</button>
+        </div>
+      </div>
+
+      <div id="newBarcodeForm" style="display:none;">
+        <span class="badge-new">പുതിയ ബാർകോഡ് കണ്ടെത്തി!</span>
+        <div class="modal-title" style="margin-bottom:4px;">വിലയും പേരും നൽകുക</div>
+        <div style="font-size:0.88rem; color:#4f6257; margin-bottom:12px;">കോഡ്: <strong id="detectedBarcodeText"></strong></div>
+
+        <div class="field-group">
+          <label class="field-label">വിഭാഗം *</label>
+          <select id="bcCategory" class="select-box">
+            <option value="bakery">🥐 ബേക്കറി</option>
+            <option value="tea_snack">☕ ചായ & കടി</option>
+            <option value="grocery">⚖️ പലചരക്ക്</option>
+            <option value="vegetable">🥬 പച്ചക്കറി</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">സാധനത്തിന്റെ പേര് *</label>
+          <input type="text" id="bcItemName" class="input-box" placeholder="ഉദാ: മിൽക്ക് ബിസ്ക്കറ്റ്" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">പാക്കറ്റ് ഗ്രാം / അളവ് (ഉണ്ടെങ്കിൽ മാത്രം)</label>
+          <input type="text" id="bcItemPack" class="input-box" placeholder="ഉദാ: 100g, 150g, 200g" />
+          <div class="quick-weights">
+            <button type="button" class="qw-btn" onclick="document.getElementById('bcItemPack').value='50g'">50g</button>
+            <button type="button" class="qw-btn" onclick="document.getElementById('bcItemPack').value='100g'">100g</button>
+            <button type="button" class="qw-btn" onclick="document.getElementById('bcItemPack').value='150g'">150g</button>
+            <button type="button" class="qw-btn" onclick="document.getElementById('bcItemPack').value='200g'">200g</button>
+            <button type="button" class="qw-btn" onclick="document.getElementById('bcItemPack').value='500g'">500g</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">അളവ് രീതി</label>
+          <div class="type-toggle">
+            <button type="button" class="type-btn active" id="bcTypePacket" onclick="setBarcodeItemType('packet')">📦 പാക്കറ്റ് / എണ്ണം</button>
+            <button type="button" class="type-btn" id="bcTypeWeight" onclick="setBarcodeItemType('weight')">⚖️ തൂക്കം (Kg വില)</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="bcPriceLabel">വില (₹) *</label>
+          <input type="number" id="bcItemPrice" class="input-box" placeholder="വില അടിക്കുക" min="0" step="any" />
+        </div>
+
+        <button type="button" class="btn-primary" onclick="saveAndAddScannedBarcode()">സേവ് ചെയ്ത് ബില്ലിൽ ചേർക്കുക ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart Modal -->
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">നിലവിലെ ബിൽ ലിസ്റ്റ്</div>
+        <button class="btn-close" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItemsContainer"></div>
+      <div class="bill-total">
+        <span>ആകെ തുക</span>
+        <span id="cartModalTotal">₹0</span>
+      </div>
+      <button type="button" class="btn-primary" style="margin-top:14px;" onclick="closeModal('cartModal'); openBillModal();">ബിൽ തയ്യാറാക്കുക 📄</button>
+    </div>
+  </div>
+
+  <!-- Bill & Thermal Image Preview Modal -->
+  <div class="modal-backdrop" id="billModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">മലയാളം ബിൽ പ്രിവ്യൂ</div>
+        <button class="btn-close" onclick="closeModal('billModal')">✕</button>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active" id="modeTextBtn" onclick="switchBillMode('text')">സാധാരണ ബിൽ</button>
+        <button type="button" class="mode-btn" id="modeImageBtn" onclick="switchBillMode('image')">🖨️ പ്രിന്റർ ഇമേജ് (മലയാളം)</button>
+      </div>
+
+      <div id="textBillView">
+        <div class="bill-box" id="billTextBox"></div>
+      </div>
+
+      <div id="imageBillView" style="display:none; text-align:center;">
+        <canvas id="thermalCanvas" width="384" height="500" style="width:100%; max-width:320px; border:1px solid #d5dfd9; border-radius:8px;"></canvas>
+        <div style="font-size:0.8rem; color:#5b6e63; margin-top:6px;">
+          തെർമൽ പ്രിന്ററിലേക്ക് അയക്കേണ്ട മലയാളം ചിത്രം (അക്ഷരങ്ങൾ തെറ്റില്ല)
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-top:10px;">
+        <label class="field-label">കസ്റ്റമർ വാട്സ്ആപ്പ് നമ്പർ (ഓപ്ഷണൽ)</label>
+        <input type="tel" id="customerPhone" class="input-box" placeholder="ഉദാ: 9847000000" />
+      </div>
+
+      <div class="bill-actions">
+        <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
+        <button type="button" class="btn-print" onclick="printThermalCanvas()">🖨️ പ്രിന്റ് എടുക്കുക</button>
+        <button type="button" class="btn-next" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">കടയുടെ വിവരങ്ങൾ</div>
+        <button class="btn-close" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">കടയുടെ പേര്</label>
+        <input type="text" id="settingShopName" class="input-box" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">സ്ഥലം / വിലാസം</label>
+        <input type="text" id="settingShopPlace" class="input-box" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">ഫോൺ നമ്പർ</label>
+        <input type="text" id="settingShopPhone" class="input-box" />
+      </div>
+
+      <button type="button" class="btn-primary" onclick="saveShopSettings()">സേവ് ചെയ്യുക</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      ITEMS: 'smart_pos_items_v3',
+      SHOP: 'smart_pos_shop_v3'
+    };
+
+    const CATEGORY_LABELS = {
+      tea_snack: '☕ ചായ & കടി',
+      bakery: '🥐 ബേക്കറി',
+      grocery: '⚖️ പലചരക്ക്',
+      vegetable: '🥬 പച്ചക്കറി'
+    };
+
+    const defaultShop = {
+      name: 'സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ',
+      place: 'കോഴിക്കോട്',
+      phone: '98470 00000'
+    };
+
+    const defaultItems = [
+      { id: '1', name: 'ചായ', packSize: '', category: 'tea_snack', type: 'packet', price: 12, barcode: '' },
+      { id: '2', name: 'കാപ്പി', packSize: '', category: 'tea_snack', type: 'packet', price: 15, barcode: '' },
+      { id: '3', name: 'പഴംപൊരി', packSize: '', category: 'tea_snack', type: 'packet', price: 12, barcode: '' },
+      { id: '4', name: 'ഉള്ളിവട', packSize: '', category: 'tea_snack', type: 'packet', price: 10, barcode: '' },
+      { id: '5', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '100g', category: 'bakery', type: 'packet', price: 10, barcode: '' },
+      { id: '6', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '150g', category: 'bakery', type: 'packet', price: 20, barcode: '' },
+      { id: '7', name: 'Chocos', packSize: '100g', category: 'bakery', type: 'packet', price: 10, barcode: '8901499008169' },
+      { id: '8', name: 'പഞ്ചസാര', packSize: '', category: 'grocery', type: 'weight', price: 44, barcode: '' },
+      { id: '9', name: 'മട്ട അരി', packSize: '', category: 'grocery', type: 'weight', price: 52, barcode: '' },
+      { id: '10', name: 'ചെറുപയർ', packSize: '', category: 'grocery', type: 'weight', price: 110, barcode: '' },
+      { id: '11', name: 'തക്കാളി', packSize: '', category: 'vegetable', type: 'weight', price: 38, barcode: '' },
+      { id: '12', name: 'സവാള', packSize: '', category: 'vegetable', type: 'weight', price: 45, barcode: '' }
+    ];
+
+    let shopInfo = loadShop();
+    let items = loadItems();
+    let cart = [];
+    let currentTab = 'billing';
+    let currentCategory = 'all';
+    let newItemType = 'packet';
+    let bcItemType = 'packet';
+    let scannerTarget = 'bill';
+    let html5QrCode = null;
+    let activeWeightItem = null;
+    let selectedGrams = 0;
+
+    function getFormattedDate() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function getFormattedTime() {
+      const now = new Date();
+      return now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+    }
+
+    function loadShop() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SHOP);
+        return raw ? { ...defaultShop, ...JSON.parse(raw) } : { ...defaultShop };
+      } catch {
+        return { ...defaultShop };
+      }
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(defaultItems));
+      return [...defaultItems];
+    }
+
+    function persistItems() {
+      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items));
+    }
+
+    function formatItemLabel(item) {
+      return item.packSize ? `${item.name} (${item.packSize})` : item.name;
+    }
+
+    function normalizePackSize(rawVal) {
+      const trimmed = (rawVal || '').trim();
+      if (!trimmed) return '';
+      if (/^\d+(\.\d+)?$/.test(trimmed)) {
+        return `${trimmed}g`;
+      }
+      return trimmed;
+    }
+
+    function initApp() {
+      document.getElementById('displayShopName').textContent = shopInfo.name;
+      document.getElementById('displayDate').textContent = `തീയതി: ${getFormattedDate()}`;
+      renderCurrentTab();
+      updateBottomBar();
+    }
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      document.getElementById('view-billing').style.display = tabName === 'billing' ? 'block' : 'none';
+      document.getElementById('view-add').style.display = tabName === 'add' ? 'block' : 'none';
+
+      renderCurrentTab();
+    }
+
+    function selectCategory(cat, chipEl) {
+      currentCategory = cat;
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      if (chipEl) chipEl.classList.add('active');
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (currentTab === 'billing') {
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+        let filtered = items.filter(item => {
+          const matchesCat = currentCategory === 'all' || item.category === currentCategory;
+          if (!matchesCat) return false;
+          if (!q) return true;
+
+          const nameMatch = item.name.toLowerCase().includes(q);
+          const packMatch = item.packSize && item.packSize.toLowerCase().includes(q);
+          const codeMatch = item.barcode && item.barcode.toLowerCase().includes(q);
+          return nameMatch || packMatch || codeMatch;
+        });
+
+        if (q) {
+          filtered = filtered.sort((a, b) => {
+            const aStarts = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+            const bStarts = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+            if (aStarts !== bStarts) return aStarts - bStarts;
+            return a.name.localeCompare(b.name, 'ml');
+          });
+        }
+
+        const grid = document.getElementById('itemsGrid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty-msg" style="grid-column:span 2;">സാധനങ്ങൾ ലഭ്യമല്ല. "+ പുതിയ സാധനം" ടാബിൽ ചേർക്കാം.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(item => {
+          const isWeight = item.type === 'weight';
+          const clickAction = isWeight ? `openWeightModal('${item.id}')` : `addPacketItemToCart('${item.id}')`;
+          const priceText = isWeight ? `₹${Number(item.price)}/Kg` : `₹${Number(item.price)}`;
+          const actionTag = isWeight ? '⚖️ തൂക്കം' : '+ ചേർക്കുക';
+          const catLabel = CATEGORY_LABELS[item.category] || '';
+
+          return `
+            <div class="item-card" onclick="${clickAction}">
+              <div>
+                <div class="item-name">
+                  ${escapeHtml(item.name)}
+                  ${item.packSize ? `<span class="item-pack">${escapeHtml(item.packSize)}</span>` : ''}
+                </div>
+                ${catLabel ? `<div class="item-cat">${catLabel}</div>` : ''}
+                ${item.barcode ? `<div class="item-barcode">കോഡ്: ${escapeHtml(item.barcode)}</div>` : ''}
+              </div>
+              <div class="item-bottom">
+                <span class="item-price">${priceText}</span>
+                <span class="item-tag">${actionTag}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (currentTab === 'add') {
+        renderSavedItemsList();
+      }
+    }
+
+    function handleNewCategoryChange() {
+      const cat = document.getElementById('newCategory').value;
+      if (cat === 'grocery' || cat === 'vegetable') {
+        setNewItemType('weight');
+      } else {
+        setNewItemType('packet');
+      }
+    }
+
+    function setNewItemType(type) {
+      newItemType = type;
+      document.getElementById('typePacketBtn').classList.toggle('active', type === 'packet');
+      document.getElementById('typeWeightBtn').classList.toggle('active', type === 'weight');
+      document.getElementById('packetFields').style.display = type === 'packet' ? 'block' : 'none';
+      document.getElementById('weightFields').style.display = type === 'weight' ? 'block' : 'none';
+    }
+
+    function setPackSize(size) {
+      document.getElementById('newPackSize').value = size;
+    }
+
+    function saveNewItem() {
+      const category = document.getElementById('newCategory').value;
+      const barcode = document.getElementById('newBarcode').value.trim();
+      const name = document.getElementById('newName').value.trim();
+      const packSize = newItemType === 'packet' ? normalizePackSize(document.getElementById('newPackSize').value) : '';
+      const priceVal = newItemType === 'packet'
+        ? parseFloat(document.getElementById('newPacketPrice').value)
+        : parseFloat(document.getElementById('newKgPrice').value);
+
+      if (!name) {
+        alert('സാധനത്തിന്റെ പേര് നൽകുക.');
+        return;
+      }
+      if (!priceVal || priceVal <= 0) {
+        alert('ശരിയായ വില നൽകുക.');
+        return;
+      }
+
+      const newItem = {
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        packSize,
+        category,
+        type: newItemType,
+        price: priceVal,
+        barcode
+      };
+
+      items.unshift(newItem);
+      persistItems();
+
+      document.getElementById('newBarcode').value = '';
+      document.getElementById('newName').value = '';
+      document.getElementById('newPackSize').value = '';
+      document.getElementById('newPacketPrice').value = '';
+      document.getElementById('newKgPrice').value = '';
+
+      renderSavedItemsList();
+      alert(`${formatItemLabel(newItem)} സേവ് ചെയ്തു!`);
+    }
+
+    function renderSavedItemsList() {
+      document.getElementById('savedCountTitle').textContent = `സേവ് ചെയ്ത സാധനങ്ങൾ (${items.length})`;
+      const container = document.getElementById('savedItemsList');
+      if (!items.length) {
+        container.innerHTML = `<div class="empty-msg">സാധനങ്ങളൊന്നും സേവ് ചെയ്തിട്ടില്ല.</div>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="saved-list-item">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(formatItemLabel(item))}</div>
+            <div style="font-size:0.82rem; color:#586b60;">
+              ${CATEGORY_LABELS[item.category] || ''} • ₹${Number(item.price)} / ${item.type === 'weight' ? 'Kg' : 'എണ്ണം'}
+              ${item.barcode ? ` • കോഡ്: ${escapeHtml(item.barcode)}` : ''}
+            </div>
+          </div>
+          <button class="btn-delete" onclick="deleteSavedItem('${item.id}')">നീക്കം ചെയ്യുക</button>
+        </div>
+      `).join('');
+    }
+
+    function deleteSavedItem(id) {
+      items = items.filter(i => i.id !== id);
+      persistItems();
+      renderSavedItemsList();
+      renderCurrentTab();
+    }
+
+    function addPacketItemToCart(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      const label = formatItemLabel(item);
+      const existing = cart.find(c => c.kind === 'packet' && c.itemId === item.id);
+      if (existing) {
+        existing.qty += 1;
+        existing.total = existing.qty * existing.unitPrice;
+      } else {
+        cart.push({
+          cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
+          kind: 'packet',
+          itemId: item.id,
+          name: label,
+          unitPrice: Number(item.price),
+          qty: 1,
+          total: Number(item.price)
+        });
+      }
+      updateBottomBar();
+    }
+
+    function openWeightModal(itemId) {
+      const item = items.find(i => i.id === itemId);
+      if (!item) return;
+
+      activeWeightItem = item;
+      selectedGrams = 0;
+      document.getElementById('weightItemName').textContent = item.name;
+      document.getElementById('weightItemRate').textContent = `1 കിലോ വില: ₹${Number(item.price)}`;
+      document.getElementById('customGramsInput').value = '';
+      document.getElementById('weightCalcPreview').textContent = 'തുക: ₹0';
+      document.querySelectorAll('#weightModal .preset-btn').forEach(b => b.classList.remove('selected'));
+      document.getElementById('weightModal').classList.add('show');
+    }
+
+    function selectPresetWeight(grams, btnEl) {
+      selectedGrams = grams;
+      document.getElementById('customGramsInput').value = grams;
+      document.querySelectorAll('#weightModal .preset-btn').forEach(b => b.classList.remove('selected'));
+      if (btnEl) btnEl.classList.add('selected');
+      updateWeightCalculation();
+    }
+
+    function updateWeightCalculation() {
+      if (!activeWeightItem) return;
+      const grams = parseFloat(document.getElementById('customGramsInput').value);
+      selectedGrams = (!isNaN(grams) && grams > 0) ? grams : 0;
+      const amount = Math.round((Number(activeWeightItem.price) / 1000) * selectedGrams * 100) / 100;
+      document.getElementById('weightCalcPreview').textContent = `${selectedGrams} ഗ്രാം = ₹${amount}`;
+    }
+
+    function addWeightItemToCart() {
+      if (!activeWeightItem || selectedGrams <= 0) {
+        alert('ഗ്രാം തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ അടിക്കുക.');
+        return;
+      }
+      const amount = Math.round((Number(activeWeightItem.price) / 1000) * selectedGrams * 100) / 100;
+      const label = selectedGrams === 1000
+        ? `${activeWeightItem.name} (1 Kg)`
+        : `${activeWeightItem.name} (${selectedGrams}g)`;
+
+      cart.push({
+        cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'weight',
+        itemId: activeWeightItem.id,
+        name: label,
+        unitPrice: amount,
+        qty: 1,
+        total: amount
+      });
+
+      closeModal('weightModal');
+      updateBottomBar();
+    }
+
+    function openOpenItemModal() {
+      document.getElementById('openItemName').value = '';
+      document.getElementById('openItemPrice').value = '';
+      document.getElementById('openItemModal').classList.add('show');
+    }
+
+    function addOpenItemToCart() {
+      const nameInput = document.getElementById('openItemName').value.trim();
+      const priceVal = parseFloat(document.getElementById('openItemPrice').value);
+      if (!priceVal || priceVal <= 0) {
+        alert('തുക അടിക്കുക.');
+        return;
+      }
+      cart.push({
+        cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
+        kind: 'open',
+        name: nameInput || 'പലഹാരം / മറ്റുള്ളവ',
+        unitPrice: priceVal,
+        qty: 1,
+        total: priceVal
+      });
+      closeModal('openItemModal');
+      updateBottomBar();
+    }
+
+    function openScanner(target = 'bill') {
+      scannerTarget = target;
+      document.getElementById('barcodeModalTitle').textContent = target === 'newItem' ? 'ബാർകോഡ് സ്കാൻ ചെയ്യുക' : 'ബാർകോഡ് സ്കാൻ & ബിൽ';
+      document.getElementById('scannerSection').style.display = 'block';
+      document.getElementById('newBarcodeForm').style.display = 'none';
+      document.getElementById('manualCodeInput').value = '';
+      document.getElementById('barcodeModal').classList.add('show');
+
+      startCameraScanner();
+    }
+
+    function openManualCodeModal() {
+      openScanner('bill');
+      setTimeout(() => document.getElementById('manualCodeInput').focus(), 200);
+    }
+
+    function startCameraScanner() {
+      stopCameraScanner();
+      if (!window.Html5Qrcode) return;
+
+      html5QrCode = new Html5Qrcode('scanner-box');
+      html5QrCode.start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 240, height: 140 } },
+        (decodedText) => {
+          stopCameraScanner();
+          handleBarcodeLookup(decodedText.trim());
+        },
+        () => {}
+      ).catch(() => {});
+    }
+
+    function stopCameraScanner() {
+      if (html5QrCode) {
+        html5QrCode.stop().then(() => {
+          html5QrCode.clear();
+          html5QrCode = null;
+        }).catch(() => {
+          html5QrCode = null;
+        });
+      }
+    }
+
+    function closeScannerModal() {
+      stopCameraScanner();
+      closeModal('barcodeModal');
+    }
+
+    function handleBarcodeLookup(code) {
+      if (!code) {
+        alert('ബാർകോഡ് നമ്പർ നൽകുക.');
+        return;
+      }
+
+      if (scannerTarget === 'newItem') {
+        document.getElementById('newBarcode').value = code;
+        closeScannerModal();
+        return;
+      }
+
+      const found = items.find(i => i.barcode && i.barcode.trim() === code);
+      if (found) {
+        closeScannerModal();
+        if (found.type === 'weight') {
+          openWeightModal(found.id);
+        } else {
+          addPacketItemToCart(found.id);
+        }
+      } else {
+        document.getElementById('scannerSection').style.display = 'none';
+        document.getElementById('newBarcodeForm').style.display = 'block';
+        document.getElementById('detectedBarcodeText').textContent = code;
+        document.getElementById('bcCategory').value = 'bakery';
+        document.getElementById('bcItemName').value = '';
+        document.getElementById('bcItemPack').value = '';
+        document.getElementById('bcItemPrice').value = '';
+        setBarcodeItemType('packet');
+      }
+    }
+
+    function setBarcodeItemType(type) {
+      bcItemType = type;
+      document.getElementById('bcTypePacket').classList.toggle('active', type === 'packet');
+      document.getElementById('bcTypeWeight').classList.toggle('active', type === 'weight');
+      document.getElementById('bcPriceLabel').textContent = type === 'weight' ? '1 കിലോ വില (₹ / Kg) *' : 'വില (₹) *';
+    }
+
+    function saveAndAddScannedBarcode() {
+      const code = document.getElementById('detectedBarcodeText').textContent.trim();
+      const category = document.getElementById('bcCategory').value;
+      const name = document.getElementById('bcItemName').value.trim();
+      const packSize = bcItemType === 'packet' ? normalizePackSize(document.getElementById('bcItemPack').value) : '';
+      const priceVal = parseFloat(document.getElementById('bcItemPrice').value);
+
+      if (!name) {
+        alert('സാധനത്തിന്റെ പേര് നൽകുക.');
+        return;
+      }
+      if (!priceVal || priceVal <= 0) {
+        alert('വില അടിക്കുക.');
+        return;
+      }
+
+      const newItem = {
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        packSize,
+        category,
+        type: bcItemType,
+        price: priceVal,
+        barcode: code
+      };
+
+      items.unshift(newItem);
+      persistItems();
+      renderCurrentTab();
+      closeScannerModal();
+
+      if (bcItemType === 'weight') {
+        openWeightModal(newItem.id);
+      } else {
+        addPacketItemToCart(newItem.id);
+      }
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, row) => sum + Number(row.total), 0);
+    }
+
+    function updateBottomBar() {
+      const totalQty = cart.reduce((sum, row) => sum + Number(row.qty), 0);
+      const totalAmt = getCartTotal();
+      document.getElementById('bottomItemCount').textContent = `${totalQty} ഇനങ്ങൾ`;
+      document.getElementById('bottomTotal').textContent = `₹${totalAmt}`;
+    }
+
+    function openCartModal() {
+      renderCartModal();
+      document.getElementById('cartModal').classList.add('show');
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById('cartItemsContainer');
+      if (!cart.length) {
+        container.innerHTML = `<div class="empty-msg">ബില്ലിൽ സാധനങ്ങളൊന്നും ചേർത്തിട്ടില്ല.</div>`;
+      } else {
+        container.innerHTML = cart.map(row => `
+          <div class="cart-row">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(row.name)}</div>
+              <div style="font-size:0.82rem; color:#5b6e63;">₹${row.unitPrice} × ${row.qty} = <strong>₹${row.total}</strong></div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeCartQty('${row.cartId}', -1)">-</button>
+              <span style="font-weight:700; min-width:20px; text-align:center;">${row.qty}</span>
+              <button class="qty-btn" onclick="changeCartQty('${row.cartId}', 1)">+</button>
+              <button class="btn-delete" onclick="removeCartRow('${row.cartId}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('cartModalTotal').textContent = `₹${getCartTotal()}`;
+    }
+
+    function changeCartQty(cartId, delta) {
+      const row = cart.find(c => c.cartId === cartId);
+      if (!row) return;
+      row.qty += delta;
+      if (row.qty <= 0) {
+        cart = cart.filter(c => c.cartId !== cartId);
+      } else {
+        row.total = Math.round(row.qty * row.unitPrice * 100) / 100;
+      }
+      updateBottomBar();
+      renderCartModal();
+    }
+
+    function removeCartRow(cartId) {
+      cart = cart.filter(c => c.cartId !== cartId);
+      updateBottomBar();
+      renderCartModal();
+    }
+
+    function openBillModal() {
+      if (!cart.length) {
+        alert('ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക.');
+        return;
+      }
+      switchBillMode('text');
+      renderTextBill();
+      renderThermalCanvas();
+      document.getElementById('billModal').classList.add('show');
+    }
+
+    function switchBillMode(mode) {
+      document.getElementById('modeTextBtn').classList.toggle('active', mode === 'text');
+      document.getElementById('modeImageBtn').classList.toggle('active', mode === 'image');
+      document.getElementById('textBillView').style.display = mode === 'text' ? 'block' : 'none';
+      document.getElementById('imageBillView').style.display = mode === 'image' ? 'block' : 'none';
+      if (mode === 'image') renderThermalCanvas();
+    }
+
+    function renderTextBill() {
+      const dateStr = getFormattedDate();
+      const timeStr = getFormattedTime();
+      const total = getCartTotal();
+
+      const linesHtml = cart.map(row => `
+        <div class="bill-line">
+          <div>
+            <div>${escapeHtml(row.name)}</div>
+            <div style="font-size:0.8rem; color:#64776c;">${row.qty} × ₹${row.unitPrice}</div>
+          </div>
+          <div style="font-weight:700;">₹${row.total}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('billTextBox').innerHTML = `
+        <div class="bill-shop">${escapeHtml(shopInfo.name)}</div>
+        <div class="bill-meta">${escapeHtml(shopInfo.place)} • ഫോൺ: ${escapeHtml(shopInfo.phone)}<br/>തീയതി: ${dateStr} | സമയം: ${timeStr}</div>
+        <hr style="border:none; border-top:1px dashed #c4d0c9; margin:8px 0;" />
+        ${linesHtml}
+        <div class="bill-total">
+          <span>ആകെ തുക</span>
+          <span>₹${total}</span>
+        </div>
+        <div style="text-align:center; font-size:0.85rem; color:#4f6257; margin-top:10px;">നന്ദി! വീണ്ടും വരിക 🙏</div>
+      `;
+    }
+
+    function renderThermalCanvas() {
+      const canvas = document.getElementById('thermalCanvas');
+      const ctx = canvas.getContext('2d');
+      const estimatedHeight = 210 + cart.length * 46;
+      canvas.height = Math.max(320, estimatedHeight);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 22px sans-serif';
+      ctx.fillText(shopInfo.name, canvas.width / 2, 34);
+
+      ctx.font = '14px sans-serif';
+      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, 58);
+      ctx.fillText(`തീയതി: ${getFormattedDate()} | ${getFormattedTime()}`, canvas.width / 2, 80);
+
+      ctx.fillText('----------------------------------------', canvas.width / 2, 100);
+
+      let y = 126;
+      cart.forEach(row => {
+        ctx.textAlign = 'left';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(row.name, 16, y);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(`₹${row.total}`, canvas.width - 16, y);
+
+        y += 20;
+        ctx.textAlign = 'left';
+        ctx.font = '13px sans-serif';
+        ctx.fillText(`${row.qty} x ₹${row.unitPrice}`, 24, y);
+        y += 26;
+      });
+
+      ctx.textAlign = 'center';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('----------------------------------------', canvas.width / 2, y);
+      y += 26;
+
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillText('ആകെ തുക:', 16, y);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`₹${getCartTotal()}`, canvas.width - 16, y);
+
+      y += 34;
+      ctx.textAlign = 'center';
+      ctx.font = '15px sans-serif';
+      ctx.fillText('നന്ദി! വീണ്ടും വരിക', canvas.width / 2, y);
+    }
+
+    function printThermalCanvas() {
+      renderThermalCanvas();
+      const dataUrl = document.getElementById('thermalCanvas').toDataURL('image/png');
+      const printWin = window.open('', '_blank');
+      if (printWin) {
+        printWin.document.write(`
+          <html>
+            <head><title>ബിൽ പ്രിന്റ്</title></head>
+            <body style="margin:0; display:flex; justify-content:center; align-items:flex-start;">
+              <img src="${dataUrl}" style="width:100%; max-width:320px;" onload="window.print(); window.close();" />
+            </body>
+          </html>
+        `);
+        printWin.document.close();
+      } else {
+        alert('പ്രിന്റ് വിൻഡോ തുറക്കാൻ കഴിഞ്ഞില്ല. ബ്രൗസറിലെ പോപ്പ്-അപ്പ് അനുവദിക്കുക.');
+      }
+    }
+
+    function sendWhatsAppBill() {
+      const dateStr = getFormattedDate();
+      const total = getCartTotal();
+      const lines = cart.map(r => `• ${r.name} (${r.qty}) - ₹${r.total}`).join('\n');
+      const msg = `*${shopInfo.name}*\nതീയതി: ${dateStr}\n\n${lines}\n\n*ആകെ തുക: ₹${total}*\nനന്ദി! വീണ്ടും വരിക.`;
+
+      let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
+    function startNextBill() {
+      cart = [];
+      document.getElementById('customerPhone').value = '';
+      updateBottomBar();
+      closeModal('billModal');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingShopName').value = shopInfo.name;
+      document.getElementById('settingShopPlace').value = shopInfo.place;
+      document.getElementById('settingShopPhone').value = shopInfo.phone;
+      document.getElementById('settingsModal').classList.add('show');
+    }
+
+    function saveShopSettings() {
+      shopInfo = {
+        name: document.getElementById('settingShopName').value.trim() || defaultShop.name,
+        place: document.getElementById('settingShopPlace').value.trim() || defaultShop.place,
+        phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone
+      };
+      localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
+      document.getElementById('displayShopName').textContent = shopInfo.name;
+      closeModal('settingsModal');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('show');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
