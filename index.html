@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ POS</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -42,7 +44,7 @@
     }
 
     .shop-date {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       opacity: 0.92;
       margin-top: 2px;
     }
@@ -103,7 +105,7 @@
 
     .tabs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       background: #fff;
       border-bottom: 1px solid #dce5df;
       position: sticky;
@@ -112,11 +114,11 @@
     }
 
     .tab-btn {
-      padding: 12px 6px;
+      padding: 12px 4px;
       background: transparent;
       border: none;
       border-bottom: 3px solid transparent;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #485b50;
       cursor: pointer;
@@ -132,6 +134,64 @@
       padding: 14px;
       max-width: 720px;
       margin: 0 auto;
+    }
+
+    .daily-card {
+      background: #ffffff;
+      border: 1.5px solid #cde0d4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .daily-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .daily-heading {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #0b6b3a;
+    }
+
+    .btn-reset-day {
+      background: #f3f6f4;
+      color: #485b50;
+      border: 1px solid #d2dfd7;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .daily-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: #f5fbf7;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: #4f6257;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #16221b;
+      margin-top: 2px;
     }
 
     .filter-bar {
@@ -246,6 +306,17 @@
       font-size: 0.72rem;
       color: #5b6e63;
       margin-top: 3px;
+    }
+
+    .item-stock {
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: #0b6b3a;
+    }
+
+    .item-stock.low {
+      color: #b42318;
     }
 
     .item-barcode {
@@ -713,7 +784,7 @@
     <div class="header-top">
       <div>
         <div class="shop-title" id="displayShopName">സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ</div>
-        <div class="shop-date" id="displayDate">തീയതി: --/--/----</div>
+        <div class="shop-date" id="displayDate">തീയതി: --/--/---- • ഓഫ്‌ലൈൻ മോഡ്</div>
       </div>
       <div class="header-actions">
         <button class="btn-gear" onclick="openSettingsModal()" title="കടയുടെ വിവരങ്ങൾ">⚙️</button>
@@ -729,11 +800,30 @@
 
   <div class="tabs">
     <button class="tab-btn active" id="tab-billing" onclick="switchTab('billing')">🧾 ബില്ലിംഗ്</button>
-    <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ പുതിയ സാധനം</button>
+    <button class="tab-btn" id="tab-purchase" onclick="switchTab('purchase')">📦 പർച്ചേസ്</button>
+    <button class="tab-btn" id="tab-add" onclick="switchTab('add')">+ സാധനം</button>
   </div>
 
   <div class="container">
+    <!-- Billing Tab -->
     <div id="view-billing">
+      <div class="daily-card">
+        <div class="daily-top">
+          <div class="daily-heading" id="dailySummaryHeading">📊 ഇന്നത്തെ കച്ചവട കണക്ക്</div>
+          <button type="button" class="btn-reset-day" onclick="resetDailySummary()">പുതുക്കുക</button>
+        </div>
+        <div class="daily-stats">
+          <div class="stat-box">
+            <div class="stat-label">ആകെ ബില്ലുകൾ</div>
+            <div class="stat-value" id="dailyBillCount">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ആകെ കച്ചവടം</div>
+            <div class="stat-value" id="dailyTotalAmount">₹0</div>
+          </div>
+        </div>
+      </div>
+
       <div class="filter-bar" id="categoryFilterBar">
         <button type="button" class="filter-chip active" data-cat="all" onclick="selectCategory('all', this)">എല്ലാം</button>
         <button type="button" class="filter-chip" data-cat="tea_snack" onclick="selectCategory('tea_snack', this)">☕ ചായ & കടി</button>
@@ -753,10 +843,50 @@
       <div class="grid-cards" id="itemsGrid"></div>
     </div>
 
+    <!-- Purchasing Tab -->
+    <div id="view-purchase" style="display:none;">
+      <div class="form-card">
+        <div class="form-title">പുതിയ പർച്ചേസ് ചേർക്കുക (സാധനങ്ങൾ വാങ്ങൽ)</div>
+        <div class="form-sub">വാങ്ങുന്ന സാധനവും അളവും/എണ്ണവും ചേർക്കുമ്പോൾ സ്റ്റോക്ക് താനേ കൂടും</div>
+
+        <div class="field-group">
+          <label class="field-label">സാധനം തിരഞ്ഞെടുക്കുക *</label>
+          <select id="purchaseItemSelect" class="select-box" onchange="handlePurchaseItemChange()"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" id="purchaseQtyLabel">വാങ്ങിയ എണ്ണം / ഗ്രാം *</label>
+          <input type="number" id="purchaseQtyInput" class="input-box" placeholder="ഉദാ: 20 (പാക്കറ്റ്) അല്ലെങ്കിൽ 5000 (ഗ്രാം)" min="0" step="any" oninput="updatePurchasePreview()" />
+          <div class="quick-weights" id="purchaseWeightPresets" style="display:none;">
+            <button type="button" class="qw-btn" onclick="setPurchaseQty(1000)">1Kg</button>
+            <button type="button" class="qw-btn" onclick="setPurchaseQty(2000)">2Kg</button>
+            <button type="button" class="qw-btn" onclick="setPurchaseQty(5000)">5Kg</button>
+            <button type="button" class="qw-btn" onclick="setPurchaseQty(10000)">10Kg</button>
+            <button type="button" class="qw-btn" onclick="setPurchaseQty(25000)">25Kg</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">ആകെ വാങ്ങിയ തുക (₹) (ഓപ്ഷണൽ)</label>
+          <input type="number" id="purchaseCostInput" class="input-box" placeholder="മൊത്തം വാങ്ങിയ വില" min="0" step="any" />
+        </div>
+
+        <div class="calc-preview" id="purchaseStockPreview">നിലവിലെ സ്റ്റോക്ക്: -</div>
+
+        <button type="button" class="btn-primary" style="margin-top:12px;" onclick="savePurchaseEntry()">✓ പർച്ചേസ് സേവ് ചെയ്ത് സ്റ്റോക്ക് കൂട്ടുക</button>
+      </div>
+
+      <div class="form-card">
+        <div class="form-title" id="purchaseHistoryTitle">പർച്ചേസ് ലിസ്റ്റ് (0)</div>
+        <div id="purchaseHistoryList"></div>
+      </div>
+    </div>
+
+    <!-- Add / Manage Items Tab -->
     <div id="view-add" style="display:none;">
       <div class="form-card">
         <div class="form-title">പുതിയ സാധനം ലിസ്റ്റിൽ ചേർക്കുക</div>
-        <div class="form-sub">100g, 150g തുടങ്ങിയ പാക്കറ്റ് അളവുകളും വിഭാഗവും വിലയും ബാർകോഡും ചേർക്കാം</div>
+        <div class="form-sub">100g, 150g തുടങ്ങിയ പാക്കറ്റ് അളവുകളും വിഭാഗവും വിലയും സ്റ്റോക്കും ബാർകോഡും ചേർക്കാം</div>
 
         <div class="field-group">
           <label class="field-label">വിഭാഗം (Category) *</label>
@@ -806,12 +936,22 @@
             <label class="field-label">പാക്കറ്റ് / എണ്ണം വില (₹) *</label>
             <input type="number" id="newPacketPrice" class="input-box" placeholder="വില അടിക്കുക" min="0" step="any" />
           </div>
+
+          <div class="field-group">
+            <label class="field-label">ആരംഭ സ്റ്റോക്ക് (എണ്ണം)</label>
+            <input type="number" id="newPacketStock" class="input-box" placeholder="ഉദാ: 25" min="0" step="any" />
+          </div>
         </div>
 
         <div id="weightFields" style="display:none;">
           <div class="field-group">
             <label class="field-label">1 കിലോ വില (₹ / Kg) *</label>
             <input type="number" id="newKgPrice" class="input-box" placeholder="1 കിലോയുടെ വില അടിക്കുക" min="0" step="any" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">ആരംഭ സ്റ്റോക്ക് (ഗ്രാം)</label>
+            <input type="number" id="newWeightStockGrams" class="input-box" placeholder="ഉദാ: 5000 (5 Kg-ന്)" min="0" step="any" />
           </div>
         </div>
 
@@ -1054,9 +1194,21 @@
   </div>
 
   <script>
+    // നിങ്ങളുടെ Firebase പ്രോജക്ട് വിവരങ്ങൾ താഴെ ചേർക്കാം (നൽകിയില്ലെങ്കിൽ ഓഫ്‌ലൈൻ മോഡിൽ പ്രവർത്തിക്കും)
+    const FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     const STORAGE_KEYS = {
-      ITEMS: 'smart_pos_items_v3',
-      SHOP: 'smart_pos_shop_v3'
+      ITEMS: 'smart_pos_items_v4',
+      SHOP: 'smart_pos_shop_v4',
+      DAILY_SALES: 'smart_pos_daily_sales_v1',
+      PURCHASES: 'smart_pos_purchases_v1'
     };
 
     const CATEGORY_LABELS = {
@@ -1073,22 +1225,27 @@
     };
 
     const defaultItems = [
-      { id: '1', name: 'ചായ', packSize: '', category: 'tea_snack', type: 'packet', price: 12, barcode: '' },
-      { id: '2', name: 'കാപ്പി', packSize: '', category: 'tea_snack', type: 'packet', price: 15, barcode: '' },
-      { id: '3', name: 'പഴംപൊരി', packSize: '', category: 'tea_snack', type: 'packet', price: 12, barcode: '' },
-      { id: '4', name: 'ഉള്ളിവട', packSize: '', category: 'tea_snack', type: 'packet', price: 10, barcode: '' },
-      { id: '5', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '100g', category: 'bakery', type: 'packet', price: 10, barcode: '' },
-      { id: '6', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '150g', category: 'bakery', type: 'packet', price: 20, barcode: '' },
-      { id: '7', name: 'Chocos', packSize: '21g', category: 'bakery', type: 'packet', price: 10, barcode: '8901499008169' },
-      { id: '8', name: 'പഞ്ചസാര', packSize: '', category: 'grocery', type: 'weight', price: 44, barcode: '' },
-      { id: '9', name: 'മട്ട അരി', packSize: '', category: 'grocery', type: 'weight', price: 52, barcode: '' },
-      { id: '10', name: 'ചെറുപയർ', packSize: '', category: 'grocery', type: 'weight', price: 110, barcode: '' },
-      { id: '11', name: 'തക്കാളി', packSize: '', category: 'vegetable', type: 'weight', price: 38, barcode: '' },
-      { id: '12', name: 'സവാള', packSize: '', category: 'vegetable', type: 'weight', price: 45, barcode: '' }
+      { id: '1', name: 'ചായ', packSize: '', category: 'tea_snack', type: 'packet', price: 12, stock: 50, barcode: '' },
+      { id: '2', name: 'കാപ്പി', packSize: '', category: 'tea_snack', type: 'packet', price: 15, stock: 50, barcode: '' },
+      { id: '3', name: 'പഴംപൊരി', packSize: '', category: 'tea_snack', type: 'packet', price: 12, stock: 30, barcode: '' },
+      { id: '4', name: 'ഉള്ളിവട', packSize: '', category: 'tea_snack', type: 'packet', price: 10, stock: 30, barcode: '' },
+      { id: '5', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '100g', category: 'bakery', type: 'packet', price: 10, stock: 25, barcode: '' },
+      { id: '6', name: 'മിൽക്ക് ബിസ്ക്കറ്റ്', packSize: '150g', category: 'bakery', type: 'packet', price: 20, stock: 20, barcode: '' },
+      { id: '7', name: 'Chocos', packSize: '21g', category: 'bakery', type: 'packet', price: 10, stock: 40, barcode: '8901499008169' },
+      { id: '8', name: 'പഞ്ചസാര', packSize: '', category: 'grocery', type: 'weight', price: 44, stock: 10000, barcode: '' },
+      { id: '9', name: 'മട്ട അരി', packSize: '', category: 'grocery', type: 'weight', price: 52, stock: 25000, barcode: '' },
+      { id: '10', name: 'ചെറുപയർ', packSize: '', category: 'grocery', type: 'weight', price: 110, stock: 5000, barcode: '' },
+      { id: '11', name: 'തക്കാളി', packSize: '', category: 'vegetable', type: 'weight', price: 38, stock: 8000, barcode: '' },
+      { id: '12', name: 'സവാള', packSize: '', category: 'vegetable', type: 'weight', price: 45, stock: 10000, barcode: '' }
     ];
+
+    let db = null;
+    let firebaseConnected = false;
 
     let shopInfo = loadShop();
     let items = loadItems();
+    let dailySales = loadDailySales();
+    let purchases = loadPurchases();
     let cart = [];
     let currentTab = 'billing';
     let currentCategory = 'all';
@@ -1099,6 +1256,105 @@
     let activeWeightItem = null;
     let selectedGrams = 0;
     let btPrinterCharacteristic = null;
+
+    function isFirebaseConfigured() {
+      return Boolean(FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+    }
+
+    async function initFirebase() {
+      if (!isFirebaseConfigured() || !window.firebase) {
+        updateDateAndSyncLabel();
+        return;
+      }
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(FIREBASE_CONFIG);
+        }
+        db = firebase.firestore();
+        firebaseConnected = true;
+        updateDateAndSyncLabel();
+        await syncFromFirebaseOnce();
+      } catch (err) {
+        firebaseConnected = false;
+        updateDateAndSyncLabel();
+      }
+    }
+
+    async function syncFromFirebaseOnce() {
+      if (!db || !firebaseConnected) return;
+      try {
+        const shopDoc = await db.collection('pos_store').doc('shop_info').get();
+        if (shopDoc.exists) {
+          shopInfo = { ...defaultShop, ...shopDoc.data() };
+          localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
+          document.getElementById('displayShopName').textContent = shopInfo.name;
+        }
+
+        const itemsSnap = await db.collection('pos_items').get();
+        if (!itemsSnap.empty) {
+          const cloudItems = [];
+          itemsSnap.forEach(doc => cloudItems.push({ id: doc.id, ...doc.data() }));
+          items = cloudItems;
+          persistItemsLocalOnly();
+        }
+
+        const today = getFormattedDate();
+        const salesDoc = await db.collection('pos_daily_sales').doc(today).get();
+        if (salesDoc.exists) {
+          const data = salesDoc.data();
+          dailySales = {
+            date: today,
+            billCount: Number(data.billCount) || 0,
+            totalAmount: Math.round((Number(data.totalAmount) || 0) * 100) / 100
+          };
+          persistDailySalesLocalOnly();
+        }
+
+        renderCurrentTab();
+        updateDailySummaryUI();
+      } catch (err) {}
+    }
+
+    async function pushItemToFirebase(item) {
+      if (!db || !firebaseConnected) return;
+      try {
+        await db.collection('pos_items').doc(String(item.id)).set(item, { merge: true });
+      } catch (err) {}
+    }
+
+    async function deleteItemFromFirebase(id) {
+      if (!db || !firebaseConnected) return;
+      try {
+        await db.collection('pos_items').doc(String(id)).delete();
+      } catch (err) {}
+    }
+
+    async function pushShopToFirebase() {
+      if (!db || !firebaseConnected) return;
+      try {
+        await db.collection('pos_store').doc('shop_info').set(shopInfo, { merge: true });
+      } catch (err) {}
+    }
+
+    async function pushDailySalesToFirebase() {
+      if (!db || !firebaseConnected) return;
+      try {
+        await db.collection('pos_daily_sales').doc(dailySales.date).set(dailySales, { merge: true });
+      } catch (err) {}
+    }
+
+    async function pushPurchaseToFirebase(entry) {
+      if (!db || !firebaseConnected) return;
+      try {
+        await db.collection('pos_purchases').doc(String(entry.id)).set(entry);
+      } catch (err) {}
+    }
+
+    function updateDateAndSyncLabel() {
+      const modeText = firebaseConnected ? 'Firebase ഓൺലൈൻ' : 'ഓഫ്‌ലൈൻ മോഡ്';
+      document.getElementById('displayDate').textContent = `തീയതി: ${getFormattedDate()} • ${modeText}`;
+    }
 
     function getFormattedDate() {
       const now = new Date();
@@ -1127,15 +1383,122 @@
         const raw = localStorage.getItem(STORAGE_KEYS.ITEMS);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(i => ({
+              ...i,
+              stock: i.stock === undefined || i.stock === null ? (i.type === 'weight' ? 5000 : 20) : Number(i.stock)
+            }));
+          }
         }
       } catch {}
       localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(defaultItems));
       return [...defaultItems];
     }
 
-    function persistItems() {
+    function persistItemsLocalOnly() {
       localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items));
+    }
+
+    function persistItems(changedIds = []) {
+      persistItemsLocalOnly();
+      if (Array.isArray(changedIds) && changedIds.length > 0) {
+        changedIds.forEach(id => {
+          const found = items.find(i => i.id === id);
+          if (found) pushItemToFirebase(found);
+        });
+      }
+    }
+
+    function loadPurchases() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PURCHASES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function persistPurchases(newEntry = null) {
+      localStorage.setItem(STORAGE_KEYS.PURCHASES, JSON.stringify(purchases));
+      if (newEntry) pushPurchaseToFirebase(newEntry);
+    }
+
+    function loadDailySales() {
+      const today = getFormattedDate();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.DAILY_SALES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.date === today) {
+            return {
+              date: today,
+              billCount: Number(parsed.billCount) || 0,
+              totalAmount: Math.round((Number(parsed.totalAmount) || 0) * 100) / 100
+            };
+          }
+        }
+      } catch {}
+      const fresh = { date: today, billCount: 0, totalAmount: 0 };
+      localStorage.setItem(STORAGE_KEYS.DAILY_SALES, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    function persistDailySalesLocalOnly() {
+      localStorage.setItem(STORAGE_KEYS.DAILY_SALES, JSON.stringify(dailySales));
+    }
+
+    function persistDailySales() {
+      persistDailySalesLocalOnly();
+      pushDailySalesToFirebase();
+    }
+
+    function recordCompletedBill(amount) {
+      const today = getFormattedDate();
+      if (dailySales.date !== today) {
+        dailySales = { date: today, billCount: 0, totalAmount: 0 };
+      }
+      dailySales.billCount += 1;
+      dailySales.totalAmount = Math.round((dailySales.totalAmount + Number(amount || 0)) * 100) / 100;
+      persistDailySales();
+      updateDailySummaryUI();
+    }
+
+    function resetDailySummary() {
+      if (!confirm('ഇന്നത്തെ ബില്ലുകളുടെയും കച്ചവട തുകയുടെയും കണക്ക് പൂജ്യമാക്കണോ?')) return;
+      dailySales = { date: getFormattedDate(), billCount: 0, totalAmount: 0 };
+      persistDailySales();
+      updateDailySummaryUI();
+    }
+
+    function updateDailySummaryUI() {
+      const today = getFormattedDate();
+      if (dailySales.date !== today) {
+        dailySales = { date: today, billCount: 0, totalAmount: 0 };
+        persistDailySales();
+      }
+      document.getElementById('dailySummaryHeading').textContent = `📊 ഇന്നത്തെ കച്ചവട കണക്ക് (${dailySales.date})`;
+      document.getElementById('dailyBillCount').textContent = `${dailySales.billCount}`;
+      document.getElementById('dailyTotalAmount').textContent = `₹${dailySales.totalAmount}`;
+    }
+
+    function formatStockDisplay(item) {
+      const s = Number(item.stock) || 0;
+      if (item.type === 'weight') {
+        if (s >= 1000) {
+          const kg = Math.round((s / 1000) * 100) / 100;
+          return `സ്റ്റോക്ക്: ${kg} Kg (${s}g)`;
+        }
+        return `സ്റ്റോക്ക്: ${s}g`;
+      }
+      return `സ്റ്റോക്ക്: ${s} എണ്ണം`;
+    }
+
+    function isLowStock(item) {
+      const s = Number(item.stock) || 0;
+      if (item.type === 'weight') return s <= 500;
+      return s <= 5;
     }
 
     function formatItemLabel(item) {
@@ -1160,9 +1523,11 @@
 
     function initApp() {
       document.getElementById('displayShopName').textContent = shopInfo.name;
-      document.getElementById('displayDate').textContent = `തീയതി: ${getFormattedDate()}`;
+      updateDateAndSyncLabel();
+      updateDailySummaryUI();
       renderCurrentTab();
       updateBottomBar();
+      initFirebase();
     }
 
     function switchTab(tabName) {
@@ -1171,6 +1536,7 @@
       document.getElementById(`tab-${tabName}`).classList.add('active');
 
       document.getElementById('view-billing').style.display = tabName === 'billing' ? 'block' : 'none';
+      document.getElementById('view-purchase').style.display = tabName === 'purchase' ? 'block' : 'none';
       document.getElementById('view-add').style.display = tabName === 'add' ? 'block' : 'none';
 
       renderCurrentTab();
@@ -1185,6 +1551,7 @@
 
     function renderCurrentTab() {
       if (currentTab === 'billing') {
+        updateDailySummaryUI();
         const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
 
         let filtered = items.filter(item => {
@@ -1209,7 +1576,7 @@
 
         const grid = document.getElementById('itemsGrid');
         if (!filtered.length) {
-          grid.innerHTML = `<div class="empty-msg" style="grid-column:span 2;">സാധനങ്ങൾ ലഭ്യമല്ല. "+ പുതിയ സാധനം" ടാബിൽ ചേർക്കാം.</div>`;
+          grid.innerHTML = `<div class="empty-msg" style="grid-column:span 2;">സാധനങ്ങൾ ലഭ്യമല്ല. "+ സാധനം" ടാബിൽ ചേർക്കാം.</div>`;
           return;
         }
 
@@ -1219,6 +1586,8 @@
           const priceText = isWeight ? `₹${Number(item.price)}/Kg` : `₹${Number(item.price)}`;
           const actionTag = isWeight ? '⚖️ തൂക്കം' : '+ ചേർക്കുക';
           const catLabel = CATEGORY_LABELS[item.category] || '';
+          const stockText = formatStockDisplay(item);
+          const stockClass = isLowStock(item) ? 'item-stock low' : 'item-stock';
 
           return `
             <div class="item-card" onclick="${clickAction}">
@@ -1228,6 +1597,7 @@
                   ${item.packSize ? `<span class="item-pack">${escapeHtml(item.packSize)}</span>` : ''}
                 </div>
                 ${catLabel ? `<div class="item-cat">${catLabel}</div>` : ''}
+                <div class="${stockClass}">${escapeHtml(stockText)}</div>
                 ${item.barcode ? `<div class="item-barcode">കോഡ്: ${escapeHtml(item.barcode)}</div>` : ''}
               </div>
               <div class="item-bottom">
@@ -1237,9 +1607,145 @@
             </div>
           `;
         }).join('');
+      } else if (currentTab === 'purchase') {
+        renderPurchaseTab();
       } else if (currentTab === 'add') {
         renderSavedItemsList();
       }
+    }
+
+    function renderPurchaseTab() {
+      const selectEl = document.getElementById('purchaseItemSelect');
+      const prevVal = selectEl.value;
+
+      if (!items.length) {
+        selectEl.innerHTML = `<option value="">സാധനങ്ങൾ ലഭ്യമല്ല</option>`;
+        document.getElementById('purchaseStockPreview').textContent = 'ആദ്യം "+ സാധനം" ടാബിൽ സാധനം ചേർക്കുക.';
+        return;
+      }
+
+      selectEl.innerHTML = items.map(item => {
+        const cleanLabel = formatCleanItemText(formatItemLabel(item));
+        const unitLabel = item.type === 'weight' ? 'Kg കണക്ക്' : 'എണ്ണം';
+        return `<option value="${item.id}">${escapeHtml(cleanLabel)} (${unitLabel})</option>`;
+      }).join('');
+
+      if (prevVal && items.some(i => i.id === prevVal)) {
+        selectEl.value = prevVal;
+      }
+
+      handlePurchaseItemChange();
+      renderPurchaseHistory();
+    }
+
+    function handlePurchaseItemChange() {
+      const itemId = document.getElementById('purchaseItemSelect').value;
+      const item = items.find(i => i.id === itemId);
+      const qtyLabel = document.getElementById('purchaseQtyLabel');
+      const qtyInput = document.getElementById('purchaseQtyInput');
+      const presets = document.getElementById('purchaseWeightPresets');
+
+      if (!item) {
+        document.getElementById('purchaseStockPreview').textContent = 'നിലവിലെ സ്റ്റോക്ക്: -';
+        return;
+      }
+
+      if (item.type === 'weight') {
+        qtyLabel.textContent = 'വാങ്ങിയ തൂക്കം (ഗ്രാമിൽ) *';
+        qtyInput.placeholder = 'ഉദാ: 1000 (1Kg), 5000 (5Kg)';
+        presets.style.display = 'grid';
+      } else {
+        qtyLabel.textContent = 'വാങ്ങിയ എണ്ണം (പാക്കറ്റ് / യൂണിറ്റ്) *';
+        qtyInput.placeholder = 'ഉദാ: 20';
+        presets.style.display = 'none';
+      }
+
+      updatePurchasePreview();
+    }
+
+    function setPurchaseQty(val) {
+      document.getElementById('purchaseQtyInput').value = val;
+      updatePurchasePreview();
+    }
+
+    function updatePurchasePreview() {
+      const itemId = document.getElementById('purchaseItemSelect').value;
+      const item = items.find(i => i.id === itemId);
+      const previewEl = document.getElementById('purchaseStockPreview');
+      if (!item) return;
+
+      const currentStock = Number(item.stock) || 0;
+      const added = parseFloat(document.getElementById('purchaseQtyInput').value);
+      const addVal = (!isNaN(added) && added > 0) ? added : 0;
+      const newStock = currentStock + addVal;
+
+      if (item.type === 'weight') {
+        previewEl.textContent = `നിലവിലെ സ്റ്റോക്ക്: ${currentStock}g → പുതിയ സ്റ്റോക്ക്: ${newStock}g (${Math.round((newStock / 1000) * 100) / 100} Kg)`;
+      } else {
+        previewEl.textContent = `നിലവിലെ സ്റ്റോക്ക്: ${currentStock} എണ്ണം → പുതിയ സ്റ്റോക്ക്: ${newStock} എണ്ണം`;
+      }
+    }
+
+    function savePurchaseEntry() {
+      const itemId = document.getElementById('purchaseItemSelect').value;
+      const item = items.find(i => i.id === itemId);
+      const qtyVal = parseFloat(document.getElementById('purchaseQtyInput').value);
+      const costVal = parseFloat(document.getElementById('purchaseCostInput').value);
+
+      if (!item) {
+        alert('സാധനം തിരഞ്ഞെടുക്കുക.');
+        return;
+      }
+      if (!qtyVal || qtyVal <= 0) {
+        alert('വാങ്ങിയ എണ്ണം അല്ലെങ്കിൽ ഗ്രാം നൽകുക.');
+        return;
+      }
+
+      item.stock = Math.round(((Number(item.stock) || 0) + qtyVal) * 100) / 100;
+      persistItems([item.id]);
+
+      const entry = {
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        itemId: item.id,
+        itemName: formatCleanItemText(formatItemLabel(item)),
+        type: item.type,
+        qty: qtyVal,
+        cost: (!isNaN(costVal) && costVal >= 0) ? costVal : 0,
+        date: getFormattedDate(),
+        time: getFormattedTime()
+      };
+
+      purchases.unshift(entry);
+      persistPurchases(entry);
+
+      document.getElementById('purchaseQtyInput').value = '';
+      document.getElementById('purchaseCostInput').value = '';
+      updatePurchasePreview();
+      renderPurchaseHistory();
+      alert(`${entry.itemName} സ്റ്റോക്ക് കൂടി! ഇപ്പോഴത്തെ ${formatStockDisplay(item)}`);
+    }
+
+    function renderPurchaseHistory() {
+      document.getElementById('purchaseHistoryTitle').textContent = `പർച്ചേസ് ലിസ്റ്റ് (${purchases.length})`;
+      const container = document.getElementById('purchaseHistoryList');
+      if (!purchases.length) {
+        container.innerHTML = `<div class="empty-msg">പർച്ചേസ് എൻട്രികൾ ഒന്നും രേഖപ്പെടുത്തിയിട്ടില്ല.</div>`;
+        return;
+      }
+
+      container.innerHTML = purchases.slice(0, 25).map(p => {
+        const qtyText = p.type === 'weight' ? `${p.qty}g` : `${p.qty} എണ്ണം`;
+        const costText = p.cost > 0 ? ` • തുക: ₹${p.cost}` : '';
+        return `
+          <div class="saved-list-item">
+            <div>
+              <div style="font-weight:700;">${escapeHtml(p.itemName)} (+${qtyText})</div>
+              <div style="font-size:0.82rem; color:#586b60;">${p.date} • ${p.time}${costText}</div>
+            </div>
+            <span class="item-tag">സ്റ്റോക്ക് ചേർത്തു</span>
+          </div>
+        `;
+      }).join('');
     }
 
     function handleNewCategoryChange() {
@@ -1272,6 +1778,12 @@
         ? parseFloat(document.getElementById('newPacketPrice').value)
         : parseFloat(document.getElementById('newKgPrice').value);
 
+      const rawStock = newItemType === 'packet'
+        ? parseFloat(document.getElementById('newPacketStock').value)
+        : parseFloat(document.getElementById('newWeightStockGrams').value);
+
+      const initialStock = (!isNaN(rawStock) && rawStock >= 0) ? rawStock : 0;
+
       if (!name) {
         alert('സാധനത്തിന്റെ പേര് നൽകുക.');
         return;
@@ -1288,17 +1800,20 @@
         category,
         type: newItemType,
         price: priceVal,
+        stock: initialStock,
         barcode
       };
 
       items.unshift(newItem);
-      persistItems();
+      persistItems([newItem.id]);
 
       document.getElementById('newBarcode').value = '';
       document.getElementById('newName').value = '';
       document.getElementById('newPackSize').value = '';
       document.getElementById('newPacketPrice').value = '';
+      document.getElementById('newPacketStock').value = '';
       document.getElementById('newKgPrice').value = '';
+      document.getElementById('newWeightStockGrams').value = '';
 
       renderSavedItemsList();
       alert(`${formatCleanItemText(formatItemLabel(newItem))} സേവ് ചെയ്തു!`);
@@ -1316,7 +1831,7 @@
           <div>
             <div style="font-weight:700;">${escapeHtml(formatCleanItemText(formatItemLabel(item)))}</div>
             <div style="font-size:0.82rem; color:#586b60;">
-              ${CATEGORY_LABELS[item.category] || ''} • ₹${Number(item.price)} / ${item.type === 'weight' ? 'Kg' : 'എണ്ണം'}
+              ${CATEGORY_LABELS[item.category] || ''} • ₹${Number(item.price)} / ${item.type === 'weight' ? 'Kg' : 'എണ്ണം'} • ${formatStockDisplay(item)}
               ${item.barcode ? ` • കോഡ്: ${escapeHtml(item.barcode)}` : ''}
             </div>
           </div>
@@ -1327,7 +1842,8 @@
 
     function deleteSavedItem(id) {
       items = items.filter(i => i.id !== id);
-      persistItems();
+      persistItemsLocalOnly();
+      deleteItemFromFirebase(id);
       renderSavedItemsList();
       renderCurrentTab();
     }
@@ -1349,6 +1865,7 @@
           name: label,
           unitPrice: Number(item.price),
           qty: 1,
+          stockDeductPerUnit: 1,
           total: Number(item.price)
         });
       }
@@ -1362,7 +1879,7 @@
       activeWeightItem = item;
       selectedGrams = 0;
       document.getElementById('weightItemName').textContent = item.name;
-      document.getElementById('weightItemRate').textContent = `1 കിലോ വില: ₹${Number(item.price)}`;
+      document.getElementById('weightItemRate').textContent = `1 കിലോ വില: ₹${Number(item.price)} (${formatStockDisplay(item)})`;
       document.getElementById('customGramsInput').value = '';
       document.getElementById('weightCalcPreview').textContent = 'തുക: ₹0';
       document.querySelectorAll('#weightModal .preset-btn').forEach(b => b.classList.remove('selected'));
@@ -1402,6 +1919,7 @@
         name: formatCleanItemText(label),
         unitPrice: amount,
         qty: 1,
+        stockDeductPerUnit: selectedGrams,
         total: amount
       });
 
@@ -1428,10 +1946,36 @@
         name: formatCleanItemText(nameInput || 'പലഹാരം / മറ്റുള്ളവ'),
         unitPrice: priceVal,
         qty: 1,
+        stockDeductPerUnit: 0,
         total: priceVal
       });
       closeModal('openItemModal');
       updateBottomBar();
+    }
+
+    function deductCartStockFromItems() {
+      const updatedItemIds = new Set();
+
+      cart.forEach(row => {
+        if (!row.itemId) return;
+        const item = items.find(i => i.id === row.itemId);
+        if (!item) return;
+
+        const deductAmount = row.kind === 'weight'
+          ? (Number(row.stockDeductPerUnit) || 0) * (Number(row.qty) || 1)
+          : (Number(row.qty) || 0);
+
+        if (deductAmount > 0) {
+          const currentStock = Number(item.stock) || 0;
+          item.stock = Math.max(0, Math.round((currentStock - deductAmount) * 100) / 100);
+          updatedItemIds.add(item.id);
+        }
+      });
+
+      if (updatedItemIds.size > 0) {
+        persistItems(Array.from(updatedItemIds));
+        renderCurrentTab();
+      }
     }
 
     function openScanner(target = 'bill') {
@@ -1581,11 +2125,12 @@
         category,
         type: bcItemType,
         price: priceVal,
+        stock: bcItemType === 'weight' ? 1000 : 10,
         barcode: code
       };
 
       items.unshift(newItem);
-      persistItems();
+      persistItems([newItem.id]);
       renderCurrentTab();
       closeScannerModal();
 
@@ -1816,6 +2361,16 @@
       }, 'image/png');
     }
 
+    function buildThermalEnglishLine(row, index) {
+      const englishOnly = String(row.name || '')
+        .replace(/[^\x20-\x7E]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      const label = englishOnly ? `${englishOnly} (#${index + 1})` : `Item #${index + 1}`;
+      return `${label} x ${row.qty} = Rs.${row.total}`;
+    }
+
     async function connectDirectBluetoothPrinter() {
       if (!navigator.bluetooth) {
         alert('ഈ ബ്രൗസറിൽ (അല്ലെങ്കിൽ iPhone-ൽ) Web Bluetooth പിന്തുണയില്ല. Android Google Chrome ഉപയോഗിക്കുക, അല്ലെങ്കിൽ RawBT / ഇമേജ് ഷെയർ ഉപയോഗിക്കുക.');
@@ -1853,10 +2408,39 @@
         }
 
         btPrinterCharacteristic = writableChar;
+
+        const shopEnglish = String(shopInfo.name || '')
+          .replace(/[^\x20-\x7E]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim() || 'STORE BILL';
+
+        const lines = cart.map((row, idx) => buildThermalEnglishLine(row, idx));
+
+        const receiptText = [
+          '',
+          shopEnglish,
+          `Date: ${getFormattedDate()}`,
+          '--------------------------------',
+          ...lines,
+          '--------------------------------',
+          `Total Items: ${getCartTotalQty()}`,
+          `Total Amount: Rs.${getCartTotal()}`,
+          'Thank you! Visit again',
+          '',
+          '',
+          ''
+        ].join('\n');
+
         const encoder = new TextEncoder();
-        const testLine = `\n${shopInfo.name}\nTotal: Rs.${getCartTotal()}\n\n\n`;
-        await btPrinterCharacteristic.writeValue(encoder.encode(testLine));
-        alert(`${device.name || 'Printer'} കണക്ട് ആയി! ടെസ്റ്റ് ലൈൻ അയച്ചു.`);
+        const encoded = encoder.encode(receiptText);
+
+        const chunkSize = 100;
+        for (let i = 0; i < encoded.length; i += chunkSize) {
+          const chunk = encoded.slice(i, i + chunkSize);
+          await btPrinterCharacteristic.writeValue(chunk);
+        }
+
+        alert(`${device.name || 'Printer'} കണക്ട് ആയി! ബിൽ പ്രിന്റിലേക്ക് അയച്ചു.`);
       } catch (err) {
         if (err && err.name === 'NotFoundError') return;
         alert('നേരിട്ട് ബ്ലൂടൂത്ത് കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല. പ്രിന്റർ ഓൺ ആണോ എന്ന് നോക്കുക; അല്ലെങ്കിൽ RawBT വഴി ഇമേജ് ഷെയർ ചെയ്യുക.');
@@ -1899,6 +2483,11 @@
     }
 
     function startNextBill() {
+      const billTotal = getCartTotal();
+      if (billTotal > 0) {
+        deductCartStockFromItems();
+        recordCompletedBill(billTotal);
+      }
       cart = [];
       document.getElementById('customerPhone').value = '';
       updateBottomBar();
@@ -1919,6 +2508,7 @@
         phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone
       };
       localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
+      pushShopToFirebase();
       document.getElementById('displayShopName').textContent = shopInfo.name;
       closeModal('settingsModal');
     }
