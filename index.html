@@ -2499,8 +2499,8 @@
     function renderThermalCanvas() {
       const canvas = document.getElementById('thermalCanvas');
       const ctx = canvas.getContext('2d');
-      const estimatedHeight = 290 + cart.length * 60;
-      canvas.height = Math.max(400, estimatedHeight);
+      const estimatedHeight = 320 + cart.length * 86;
+      canvas.height = Math.max(440, estimatedHeight);
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -2517,14 +2517,30 @@
       ctx.fillText('----------------------------------------', canvas.width / 2, 116);
 
       let y = 148;
+      const rightEdge = canvas.width - 14;
+      const maxSingleLineWidth = 240;
+
       cart.forEach(row => {
         const cleanName = formatCleanItemText(row.name);
+        const qtyAmountStr = `× ${row.qty}`;
+        const priceRightStr = `= ₹${row.total}`;
+
         ctx.textAlign = 'left';
         ctx.font = 'bold 20px sans-serif';
-        ctx.fillText(`${cleanName} × ${row.qty}`, 14, y);
+        const nameWidth = ctx.measureText(cleanName).width;
 
-        ctx.textAlign = 'right';
-        ctx.fillText(`= ₹${row.total}`, canvas.width - 14, y);
+        if (nameWidth > maxSingleLineWidth) {
+          ctx.fillText(cleanName, 14, y);
+          y += 26;
+          ctx.font = 'bold 19px sans-serif';
+          ctx.fillText(qtyAmountStr, 22, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(priceRightStr, rightEdge, y);
+        } else {
+          ctx.fillText(`${cleanName} ${qtyAmountStr}`, 14, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(priceRightStr, rightEdge, y);
+        }
 
         y += 24;
         ctx.textAlign = 'left';
@@ -2543,7 +2559,7 @@
       ctx.fillText('ആകെ സാധനങ്ങൾ:', 14, y);
 
       ctx.textAlign = 'right';
-      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, canvas.width - 14, y);
+      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, rightEdge, y);
       y += 34;
 
       ctx.textAlign = 'left';
@@ -2551,7 +2567,7 @@
       ctx.fillText('ആകെ തുക:', 14, y);
 
       ctx.textAlign = 'right';
-      ctx.fillText(`₹${getCartTotal()}`, canvas.width - 14, y);
+      ctx.fillText(`₹${getCartTotal()}`, rightEdge, y);
 
       y += 40;
       ctx.textAlign = 'center';
