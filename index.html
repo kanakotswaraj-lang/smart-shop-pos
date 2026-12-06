@@ -1221,7 +1221,7 @@
       </div>
 
       <div id="imageBillView" style="display:none; text-align:center;">
-        <canvas id="thermalCanvas" width="384" height="500" style="width:100%; max-width:320px; border:1px solid #d5dfd9; border-radius:8px;"></canvas>
+        <canvas id="thermalCanvas" width="384" height="500" style="width:100%; max-width:340px; border:1px solid #d5dfd9; border-radius:8px;"></canvas>
         <div style="font-size:0.8rem; color:#5b6e63; margin-top:6px;">
           തെർമൽ പ്രിന്ററിലേക്ക് അയക്കേണ്ട മലയാളം ചിത്രം (അക്ഷരങ്ങൾ തെറ്റില്ല)
         </div>
@@ -2499,63 +2499,63 @@
     function renderThermalCanvas() {
       const canvas = document.getElementById('thermalCanvas');
       const ctx = canvas.getContext('2d');
-      const estimatedHeight = 240 + cart.length * 46;
-      canvas.height = Math.max(340, estimatedHeight);
+      const estimatedHeight = 290 + cart.length * 60;
+      canvas.height = Math.max(400, estimatedHeight);
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       ctx.fillStyle = '#000000';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(shopInfo.name, canvas.width / 2, 34);
+      ctx.font = 'bold 26px sans-serif';
+      ctx.fillText(shopInfo.name, canvas.width / 2, 38);
 
-      ctx.font = '14px sans-serif';
-      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, 58);
-      ctx.fillText(`തീയതി: ${getFormattedDate()} | ${getFormattedTime()}`, canvas.width / 2, 80);
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, 66);
+      ctx.fillText(`തീയതി: ${getFormattedDate()} | ${getFormattedTime()}`, canvas.width / 2, 92);
 
-      ctx.fillText('----------------------------------------', canvas.width / 2, 100);
+      ctx.fillText('----------------------------------------', canvas.width / 2, 116);
 
-      let y = 126;
+      let y = 148;
       cart.forEach(row => {
         const cleanName = formatCleanItemText(row.name);
         ctx.textAlign = 'left';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`${cleanName} × ${row.qty}`, 16, y);
+        ctx.font = 'bold 20px sans-serif';
+        ctx.fillText(`${cleanName} × ${row.qty}`, 14, y);
 
         ctx.textAlign = 'right';
-        ctx.fillText(`= ₹${row.total}`, canvas.width - 16, y);
+        ctx.fillText(`= ₹${row.total}`, canvas.width - 14, y);
 
-        y += 20;
+        y += 24;
         ctx.textAlign = 'left';
-        ctx.font = '13px sans-serif';
-        ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, 24, y);
-        y += 26;
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, 22, y);
+        y += 34;
       });
 
       ctx.textAlign = 'center';
-      ctx.font = '14px sans-serif';
+      ctx.font = 'bold 17px sans-serif';
       ctx.fillText('----------------------------------------', canvas.width / 2, y);
-      y += 24;
-
-      ctx.textAlign = 'left';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('ആകെ സാധനങ്ങൾ:', 16, y);
-
-      ctx.textAlign = 'right';
-      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, canvas.width - 16, y);
       y += 28;
 
       ctx.textAlign = 'left';
       ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('ആകെ തുക:', 16, y);
+      ctx.fillText('ആകെ സാധനങ്ങൾ:', 14, y);
 
       ctx.textAlign = 'right';
-      ctx.fillText(`₹${getCartTotal()}`, canvas.width - 16, y);
-
+      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, canvas.width - 14, y);
       y += 34;
+
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('ആകെ തുക:', 14, y);
+
+      ctx.textAlign = 'right';
+      ctx.fillText(`₹${getCartTotal()}`, canvas.width - 14, y);
+
+      y += 40;
       ctx.textAlign = 'center';
-      ctx.font = '15px sans-serif';
+      ctx.font = 'bold 18px sans-serif';
       ctx.fillText('നന്ദി! വീണ്ടും വരിക', canvas.width / 2, y);
     }
 
@@ -2598,12 +2598,16 @@
     }
 
     function buildThermalEnglishLine(row, index) {
-      const englishOnly = String(row.name || '')
+      const cleanName = formatCleanItemText(row.name);
+      const englishOnly = String(cleanName || '')
         .replace(/[^\x20-\x7E]/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
 
-      const label = englishOnly ? `${englishOnly} (#${index + 1})` : `Item #${index + 1}`;
+      const label = englishOnly
+        ? `${englishOnly} (#${index + 1})`
+        : `Item #${index + 1}`;
+
       return `${label} x ${row.qty} = Rs.${row.total}`;
     }
 
@@ -2692,7 +2696,7 @@
           <html>
             <head><title>ബിൽ പ്രിന്റ്</title></head>
             <body style="margin:0; display:flex; justify-content:center; align-items:flex-start;">
-              <img src="${dataUrl}" style="width:100%; max-width:320px;" onload="window.print(); window.close();" />
+              <img src="${dataUrl}" style="width:100%; max-width:340px;" onload="window.print(); window.close();" />
             </body>
           </html>
         `);
