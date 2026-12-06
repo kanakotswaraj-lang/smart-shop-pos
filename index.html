@@ -150,12 +150,30 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
+      gap: 8px;
     }
 
     .daily-heading {
       font-size: 0.88rem;
       font-weight: 800;
       color: #0b6b3a;
+    }
+
+    .daily-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-history-open {
+      background: #e6f4ec;
+      color: #0b6b3a;
+      border: 1px solid #b8d8c5;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .btn-reset-day {
@@ -789,6 +807,79 @@
       margin-bottom: 8px;
     }
 
+    .section-divider {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #0b6b3a;
+      margin: 16px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid #e3ece6;
+    }
+
+    .history-card {
+      border: 1px solid #e0eae4;
+      background: #fafdfb;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .history-amt {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #0b6b3a;
+    }
+
+    .history-meta {
+      font-size: 0.8rem;
+      color: #56695e;
+      margin-bottom: 8px;
+    }
+
+    .history-items {
+      font-size: 0.85rem;
+      color: #25362c;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mini-print {
+      flex: 1;
+      background: #1b2a4a;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-mini-wa {
+      flex: 1;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
     .empty-msg {
       text-align: center;
       color: #677a6f;
@@ -806,7 +897,7 @@
         <div class="shop-date" id="displayDate">തീയതി: --/--/---- • ഓഫ്‌ലൈൻ മോഡ്</div>
       </div>
       <div class="header-actions">
-        <button class="btn-gear" onclick="openSettingsModal()" title="കടയുടെ വിവരങ്ങൾ">⚙️</button>
+        <button class="btn-gear" onclick="openSettingsModal()" title="കടയുടെയും പ്രിന്ററിന്റെയും വിവരങ്ങൾ">⚙️</button>
         <button class="btn-scan" onclick="openScanner()">📷 സ്കാൻ</button>
       </div>
     </div>
@@ -829,7 +920,10 @@
       <div class="daily-card">
         <div class="daily-top">
           <div class="daily-heading" id="dailySummaryHeading">📊 ഇന്നത്തെ കച്ചവട കണക്ക്</div>
-          <button type="button" class="btn-reset-day" onclick="resetDailySummary()">പുതുക്കുക</button>
+          <div class="daily-btns">
+            <button type="button" class="btn-history-open" onclick="openBillHistoryModal()">📜 ബിൽ ഹിസ്റ്ററി</button>
+            <button type="button" class="btn-reset-day" onclick="resetDailySummary()">പുതുക്കുക</button>
+          </div>
         </div>
         <div class="daily-stats">
           <div class="stat-box">
@@ -1207,7 +1301,10 @@
   <div class="modal-backdrop" id="billModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">മലയാളം ബിൽ പ്രിവ്യൂ</div>
+        <div>
+          <div class="modal-title" id="billModalTitle">മലയാളം ബിൽ പ്രിവ്യൂ</div>
+          <div style="font-size:0.78rem; color:#55685d;" id="billPrinterBadge">പ്രിന്റർ: 58mm • സാധാരണ</div>
+        </div>
         <button class="btn-close" onclick="closeModal('billModal')">✕</button>
       </div>
 
@@ -1237,16 +1334,27 @@
         <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 ഇമേജ് ഷെയർ ചെയ്യുക (WhatsApp / Printer)</button>
         <button type="button" class="btn-print" style="background:#1d4ed8; grid-column:span 2;" onclick="connectDirectBluetoothPrinter()">🔵 ബ്ലൂടൂത്ത് പ്രിന്റർ കണക്ട് (Chrome)</button>
         <button type="button" class="btn-print" onclick="printThermalCanvas()">🖨️ പ്രിന്റ് എടുക്കുക</button>
-        <button type="button" class="btn-next" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
+        <button type="button" class="btn-next" id="btnNextOrCloseBill" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
       </div>
     </div>
   </div>
 
-  <!-- Settings Modal -->
+  <!-- Bill History Modal -->
+  <div class="modal-backdrop" id="billHistoryModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title" id="billHistoryModalTitle">📜 ബിൽ ഹിസ്റ്ററി</div>
+        <button class="btn-close" onclick="closeModal('billHistoryModal')">✕</button>
+      </div>
+      <div id="billHistoryContainer"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Shop + Footer Note + Printer Settings) -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">കടയുടെ വിവരങ്ങൾ</div>
+        <div class="modal-title">കടയുടെയും പ്രിന്ററിന്റെയും വിവരങ്ങൾ</div>
         <button class="btn-close" onclick="closeModal('settingsModal')">✕</button>
       </div>
 
@@ -1270,6 +1378,29 @@
         <input type="text" id="settingShopPhone" class="input-box" />
       </div>
 
+      <div class="field-group">
+        <label class="field-label">ബില്ലിന്റെ താഴെ വരുന്ന നന്ദി വാചകം</label>
+        <input type="text" id="settingFooterNote" class="input-box" placeholder="ഉദാ: നന്ദി! വീണ്ടും വരിക" />
+      </div>
+
+      <div class="section-divider">🖨️ പ്രിന്റർ സെറ്റിംഗ്സ്</div>
+
+      <div class="field-group">
+        <label class="field-label">പേപ്പർ വീതി (Paper Width)</label>
+        <select id="settingPaperWidth" class="select-box">
+          <option value="58">58mm (സാധാരണ പോർട്ടബിൾ പ്രിന്റർ - 384px)</option>
+          <option value="80">80mm (വലിയ പ്രിന്റർ - 576px)</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">അക്ഷര വലിപ്പം (Font Size)</label>
+        <select id="settingFontSize" class="select-box">
+          <option value="normal">സാധാരണ (Normal)</option>
+          <option value="large">വലിയത് (Large)</option>
+        </select>
+      </div>
+
       <button type="button" class="btn-primary" onclick="saveShopSettings()">സേവ് ചെയ്യുക</button>
     </div>
   </div>
@@ -1289,7 +1420,8 @@
       ITEMS: 'smart_pos_items_v5',
       SHOP: 'smart_pos_shop_v5',
       DAILY_SALES: 'smart_pos_daily_sales_v2',
-      PURCHASES: 'smart_pos_purchases_v2'
+      PURCHASES: 'smart_pos_purchases_v2',
+      BILL_HISTORY: 'smart_pos_bill_history_v1'
     };
 
     const CATEGORY_LABELS = {
@@ -1303,7 +1435,10 @@
       storeId: 'default_shop',
       name: 'സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ',
       place: 'കോഴിക്കോട്',
-      phone: '98470 00000'
+      phone: '98470 00000',
+      footerNote: 'നന്ദി! വീണ്ടും വരിക',
+      paperWidth: 58,
+      fontSize: 'normal'
     };
 
     const defaultItems = [
@@ -1328,7 +1463,9 @@
     let items = loadItems();
     let dailySales = loadDailySales();
     let purchases = loadPurchases();
+    let billHistory = loadBillHistory();
     let cart = [];
+    let viewingBillSnapshot = null;
     let currentTab = 'billing';
     let currentCategory = 'all';
     let newItemType = 'packet';
@@ -1457,6 +1594,8 @@
         const shopDoc = await storeRef.collection('meta').doc('shop_info').get();
         if (shopDoc.exists) {
           shopInfo = { ...defaultShop, ...shopDoc.data(), storeId };
+          shopInfo.paperWidth = Number(shopInfo.paperWidth) === 80 ? 80 : 58;
+          shopInfo.fontSize = shopInfo.fontSize === 'large' ? 'large' : 'normal';
           localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
           document.getElementById('displayShopName').textContent = shopInfo.name;
         }
@@ -1532,6 +1671,9 @@
         const raw = localStorage.getItem(STORAGE_KEYS.SHOP);
         const merged = raw ? { ...defaultShop, ...JSON.parse(raw) } : { ...defaultShop };
         merged.storeId = sanitizeStoreId(merged.storeId);
+        merged.footerNote = String(merged.footerNote || defaultShop.footerNote).trim() || defaultShop.footerNote;
+        merged.paperWidth = Number(merged.paperWidth) === 80 ? 80 : 58;
+        merged.fontSize = merged.fontSize === 'large' ? 'large' : 'normal';
         return merged;
       } catch {
         return { ...defaultShop };
@@ -1578,6 +1720,40 @@
     function persistPurchases(newEntry = null) {
       localStorage.setItem(STORAGE_KEYS.PURCHASES, JSON.stringify(purchases));
       if (newEntry) pushPurchaseToFirebase(newEntry);
+    }
+
+    function loadBillHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.BILL_HISTORY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function persistBillHistory() {
+      localStorage.setItem(STORAGE_KEYS.BILL_HISTORY, JSON.stringify(billHistory.slice(0, 100)));
+    }
+
+    function saveCompletedBillToHistory(billRows, totalAmt, totalQty) {
+      const entry = {
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        date: getFormattedDate(),
+        time: getFormattedTime(),
+        rows: billRows.map(r => ({
+          name: formatCleanItemText(r.name),
+          unitPrice: Number(r.unitPrice),
+          qty: Number(r.qty),
+          total: Number(r.total)
+        })),
+        totalQty: Number(totalQty),
+        total: Math.round(Number(totalAmt || 0) * 100) / 100
+      };
+      billHistory.unshift(entry);
+      billHistory = billHistory.slice(0, 100);
+      persistBillHistory();
     }
 
     function loadDailySales() {
@@ -2440,16 +2616,54 @@
       renderCartModal();
     }
 
-    function openBillModal() {
-      if (!cart.length) {
-        alert('ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക.');
-        return;
+    function getActiveBillData() {
+      if (viewingBillSnapshot) {
+        return {
+          rows: viewingBillSnapshot.rows || [],
+          total: Number(viewingBillSnapshot.total) || 0,
+          totalQty: Number(viewingBillSnapshot.totalQty) || 0,
+          dateStr: viewingBillSnapshot.date || getFormattedDate(),
+          timeStr: viewingBillSnapshot.time || getFormattedTime(),
+          isHistory: true
+        };
       }
+      return {
+        rows: cart,
+        total: getCartTotal(),
+        totalQty: getCartTotalQty(),
+        dateStr: getFormattedDate(),
+        timeStr: getFormattedTime(),
+        isHistory: false
+      };
+    }
+
+    function updatePrinterBadge() {
+      const widthLabel = Number(shopInfo.paperWidth) === 80 ? '80mm' : '58mm';
+      const fontLabel = shopInfo.fontSize === 'large' ? 'വലിയത്' : 'സാധാരണ';
+      document.getElementById('billPrinterBadge').textContent = `പ്രിന്റർ: ${widthLabel} • അക്ഷരം: ${fontLabel}`;
+    }
+
+    function openBillModal(historyEntry = null) {
+      if (historyEntry) {
+        viewingBillSnapshot = historyEntry;
+        document.getElementById('billModalTitle').textContent = 'പഴയ ബിൽ പ്രിവ്യൂ (ഹിസ്റ്ററി)';
+        document.getElementById('btnNextOrCloseBill').textContent = '✓ അടയ്ക്കുക';
+      } else {
+        viewingBillSnapshot = null;
+        if (!cart.length) {
+          alert('ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക.');
+          return;
+        }
+        document.getElementById('billModalTitle').textContent = 'മലയാളം ബിൽ പ്രിവ്യൂ';
+        document.getElementById('btnNextOrCloseBill').textContent = '✓ അടുത്ത ബിൽ തുടങ്ങുക';
+      }
+
+      updatePrinterBadge();
       switchBillMode('text');
       renderTextBill();
       renderThermalCanvas();
       document.getElementById('billModal').classList.add('show');
-      pushNavState('modal_bill');
+      pushNavState(historyEntry ? 'modal_history_bill' : 'modal_bill');
     }
 
     function switchBillMode(mode) {
@@ -2461,12 +2675,10 @@
     }
 
     function renderTextBill() {
-      const dateStr = getFormattedDate();
-      const timeStr = getFormattedTime();
-      const total = getCartTotal();
-      const totalQty = getCartTotalQty();
+      const bill = getActiveBillData();
+      const footerText = shopInfo.footerNote || defaultShop.footerNote;
 
-      const linesHtml = cart.map(row => {
+      const linesHtml = bill.rows.map(row => {
         const cleanName = formatCleanItemText(row.name);
         return `
           <div class="bill-line">
@@ -2481,103 +2693,130 @@
 
       document.getElementById('billTextBox').innerHTML = `
         <div class="bill-shop">${escapeHtml(shopInfo.name)}</div>
-        <div class="bill-meta">${escapeHtml(shopInfo.place)} • ഫോൺ: ${escapeHtml(shopInfo.phone)}<br/>തീയതി: ${dateStr} | സമയം: ${timeStr}</div>
+        <div class="bill-meta">${escapeHtml(shopInfo.place)} • ഫോൺ: ${escapeHtml(shopInfo.phone)}<br/>തീയതി: ${bill.dateStr} | സമയം: ${bill.timeStr}</div>
         <hr style="border:none; border-top:1px dashed #c4d0c9; margin:8px 0;" />
         ${linesHtml}
         <div class="bill-line" style="margin-top:10px; font-weight:700;">
           <span>ആകെ സാധനങ്ങൾ</span>
-          <span>${totalQty} എണ്ണം</span>
+          <span>${bill.totalQty} എണ്ണം</span>
         </div>
         <div class="bill-total">
           <span>ആകെ തുക</span>
-          <span>₹${total}</span>
+          <span>₹${bill.total}</span>
         </div>
-        <div style="text-align:center; font-size:0.85rem; color:#4f6257; margin-top:10px;">നന്ദി! വീണ്ടും വരിക 🙏</div>
+        <div style="text-align:center; font-size:0.85rem; color:#4f6257; margin-top:10px;">${escapeHtml(footerText)} 🙏</div>
       `;
     }
 
     function renderThermalCanvas() {
       const canvas = document.getElementById('thermalCanvas');
       const ctx = canvas.getContext('2d');
-      const estimatedHeight = 320 + cart.length * 86;
-      canvas.height = Math.max(440, estimatedHeight);
+      const bill = getActiveBillData();
+
+      const is80mm = Number(shopInfo.paperWidth) === 80;
+      const isLarge = shopInfo.fontSize === 'large';
+
+      const targetWidth = is80mm ? 576 : 384;
+      const scale = is80mm ? 1.45 : 1;
+      const fontScale = isLarge ? 1.16 : 1;
+
+      const rowHeight = Math.round(86 * scale * (isLarge ? 1.08 : 1));
+      const estimatedHeight = Math.round(330 * scale) + bill.rows.length * rowHeight;
+
+      canvas.width = targetWidth;
+      canvas.height = Math.max(Math.round(440 * scale), estimatedHeight);
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+      const padX = Math.round(14 * scale);
+      const indentX = Math.round(22 * scale);
+      const rightEdge = canvas.width - padX;
+      const maxSingleLineWidth = Math.round(240 * scale);
+
+      const titleFont = Math.round(26 * scale * fontScale);
+      const metaFont = Math.round(17 * scale * fontScale);
+      const itemFont = Math.round(20 * scale * fontScale);
+      const subItemFont = Math.round(19 * scale * fontScale);
+      const rateFont = Math.round(16 * scale * fontScale);
+      const totalFont = Math.round(24 * scale * fontScale);
+      const footerFont = Math.round(18 * scale * fontScale);
+
       ctx.fillStyle = '#000000';
       ctx.textAlign = 'center';
-      ctx.font = 'bold 26px sans-serif';
-      ctx.fillText(shopInfo.name, canvas.width / 2, 38);
+      ctx.font = `bold ${titleFont}px sans-serif`;
+      ctx.fillText(shopInfo.name, canvas.width / 2, Math.round(38 * scale));
 
-      ctx.font = 'bold 17px sans-serif';
-      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, 66);
-      ctx.fillText(`തീയതി: ${getFormattedDate()} | ${getFormattedTime()}`, canvas.width / 2, 92);
+      ctx.font = `bold ${metaFont}px sans-serif`;
+      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, Math.round(66 * scale));
+      ctx.fillText(`തീയതി: ${bill.dateStr} | ${bill.timeStr}`, canvas.width / 2, Math.round(92 * scale));
 
-      ctx.fillText('----------------------------------------', canvas.width / 2, 116);
+      const dashLine = is80mm
+        ? '------------------------------------------------------------'
+        : '----------------------------------------';
+      ctx.fillText(dashLine, canvas.width / 2, Math.round(116 * scale));
 
-      let y = 148;
-      const rightEdge = canvas.width - 14;
-      const maxSingleLineWidth = 240;
+      let y = Math.round(148 * scale);
 
-      cart.forEach(row => {
+      bill.rows.forEach(row => {
         const cleanName = formatCleanItemText(row.name);
         const qtyAmountStr = `× ${row.qty}`;
         const priceRightStr = `= ₹${row.total}`;
 
         ctx.textAlign = 'left';
-        ctx.font = 'bold 20px sans-serif';
+        ctx.font = `bold ${itemFont}px sans-serif`;
         const nameWidth = ctx.measureText(cleanName).width;
 
         if (nameWidth > maxSingleLineWidth) {
-          ctx.fillText(cleanName, 14, y);
-          y += 26;
-          ctx.font = 'bold 19px sans-serif';
-          ctx.fillText(qtyAmountStr, 22, y);
+          ctx.fillText(cleanName, padX, y);
+          y += Math.round(26 * scale * (isLarge ? 1.08 : 1));
+          ctx.font = `bold ${subItemFont}px sans-serif`;
+          ctx.fillText(qtyAmountStr, indentX, y);
           ctx.textAlign = 'right';
           ctx.fillText(priceRightStr, rightEdge, y);
         } else {
-          ctx.fillText(`${cleanName} ${qtyAmountStr}`, 14, y);
+          ctx.fillText(`${cleanName} ${qtyAmountStr}`, padX, y);
           ctx.textAlign = 'right';
           ctx.fillText(priceRightStr, rightEdge, y);
         }
 
-        y += 24;
+        y += Math.round(24 * scale * (isLarge ? 1.08 : 1));
         ctx.textAlign = 'left';
-        ctx.font = 'bold 16px sans-serif';
-        ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, 22, y);
-        y += 34;
+        ctx.font = `bold ${rateFont}px sans-serif`;
+        ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, indentX, y);
+        y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
       });
 
       ctx.textAlign = 'center';
-      ctx.font = 'bold 17px sans-serif';
-      ctx.fillText('----------------------------------------', canvas.width / 2, y);
-      y += 28;
+      ctx.font = `bold ${metaFont}px sans-serif`;
+      ctx.fillText(dashLine, canvas.width / 2, y);
+      y += Math.round(28 * scale);
 
       ctx.textAlign = 'left';
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('ആകെ സാധനങ്ങൾ:', 14, y);
+      ctx.font = `bold ${itemFont}px sans-serif`;
+      ctx.fillText('ആകെ സാധനങ്ങൾ:', padX, y);
 
       ctx.textAlign = 'right';
-      ctx.fillText(`${getCartTotalQty()} എണ്ണം`, rightEdge, y);
-      y += 34;
+      ctx.fillText(`${bill.totalQty} എണ്ണം`, rightEdge, y);
+      y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
 
       ctx.textAlign = 'left';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('ആകെ തുക:', 14, y);
+      ctx.font = `bold ${totalFont}px sans-serif`;
+      ctx.fillText('ആകെ തുക:', padX, y);
 
       ctx.textAlign = 'right';
-      ctx.fillText(`₹${getCartTotal()}`, rightEdge, y);
+      ctx.fillText(`₹${bill.total}`, rightEdge, y);
 
-      y += 40;
+      y += Math.round(40 * scale);
       ctx.textAlign = 'center';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('നന്ദി! വീണ്ടും വരിക', canvas.width / 2, y);
+      ctx.font = `bold ${footerFont}px sans-serif`;
+      ctx.fillText(shopInfo.footerNote || defaultShop.footerNote, canvas.width / 2, y);
     }
 
     async function shareThermalImage() {
       renderThermalCanvas();
       const canvas = document.getElementById('thermalCanvas');
+      const bill = getActiveBillData();
 
       canvas.toBlob(async (blob) => {
         if (!blob) {
@@ -2585,7 +2824,7 @@
           return;
         }
 
-        const fileName = `bill-${getFormattedDate()}.png`;
+        const fileName = `bill-${bill.dateStr}.png`;
         const file = new File([blob], fileName, { type: 'image/png' });
 
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -2593,7 +2832,7 @@
             await navigator.share({
               files: [file],
               title: `${shopInfo.name} - ബിൽ`,
-              text: `${shopInfo.name} (${getFormattedDate()})`
+              text: `${shopInfo.name} (${bill.dateStr})`
             });
             return;
           } catch (err) {
@@ -2633,6 +2872,8 @@
         return;
       }
 
+      const bill = getActiveBillData();
+
       try {
         const device = await navigator.bluetooth.requestDevice({
           acceptAllDevices: true,
@@ -2670,17 +2911,17 @@
           .replace(/\s+/g, ' ')
           .trim() || 'STORE BILL';
 
-        const lines = cart.map((row, idx) => buildThermalEnglishLine(row, idx));
+        const lines = bill.rows.map((row, idx) => buildThermalEnglishLine(row, idx));
 
         const receiptText = [
           '',
           shopEnglish,
-          `Date: ${getFormattedDate()}`,
+          `Date: ${bill.dateStr}`,
           '--------------------------------',
           ...lines,
           '--------------------------------',
-          `Total Items: ${getCartTotalQty()}`,
-          `Total Amount: Rs.${getCartTotal()}`,
+          `Total Items: ${bill.totalQty}`,
+          `Total Amount: Rs.${bill.total}`,
           'Thank you! Visit again',
           '',
           '',
@@ -2723,11 +2964,10 @@
     }
 
     function sendWhatsAppBill() {
-      const dateStr = getFormattedDate();
-      const total = getCartTotal();
-      const totalQty = getCartTotalQty();
-      const lines = cart.map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
-      const msg = `*${shopInfo.name}*\nതീയതി: ${dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${totalQty} എണ്ണം*\n*ആകെ തുക: ₹${total}*\nനന്ദി! വീണ്ടും വരിക.`;
+      const bill = getActiveBillData();
+      const footerText = shopInfo.footerNote || defaultShop.footerNote;
+      const lines = bill.rows.map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
+      const msg = `*${shopInfo.name}*\nതീയതി: ${bill.dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${bill.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${bill.total}*\n${footerText}.`;
 
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
@@ -2739,8 +2979,17 @@
     }
 
     function startNextBill() {
+      if (viewingBillSnapshot) {
+        viewingBillSnapshot = null;
+        document.getElementById('customerPhone').value = '';
+        closeModal('billModal');
+        return;
+      }
+
       const billTotal = getCartTotal();
-      if (billTotal > 0) {
+      const billQty = getCartTotalQty();
+      if (billTotal > 0 && cart.length > 0) {
+        saveCompletedBillToHistory(cart, billTotal, billQty);
         deductCartStockFromItems();
         recordCompletedBill(billTotal);
       }
@@ -2750,11 +2999,74 @@
       closeModal('billModal');
     }
 
+    function openBillHistoryModal() {
+      renderBillHistoryModal();
+      document.getElementById('billHistoryModal').classList.add('show');
+      pushNavState('modal_bill_history');
+    }
+
+    function renderBillHistoryModal() {
+      document.getElementById('billHistoryModalTitle').textContent = `📜 ബിൽ ഹിസ്റ്ററി (${billHistory.length})`;
+      const container = document.getElementById('billHistoryContainer');
+
+      if (!billHistory.length) {
+        container.innerHTML = `<div class="empty-msg">പൂർത്തിയാക്കിയ ബില്ലുകളൊന്നും ഹിസ്റ്ററിയിൽ ഇല്ല.</div>`;
+        return;
+      }
+
+      container.innerHTML = billHistory.slice(0, 40).map(entry => {
+        const summaryText = (entry.rows || [])
+          .map(r => `${formatCleanItemText(r.name)} × ${r.qty}`)
+          .join(', ');
+
+        return `
+          <div class="history-card">
+            <div class="history-top">
+              <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(entry.date)} • ${escapeHtml(entry.time)}</div>
+              <div class="history-amt">₹${Number(entry.total)}</div>
+            </div>
+            <div class="history-meta">ആകെ സാധനങ്ങൾ: ${Number(entry.totalQty)} എണ്ണം</div>
+            <div class="history-items">${escapeHtml(summaryText || '-')}</div>
+            <div class="history-actions">
+              <button type="button" class="btn-mini-print" onclick="openHistoryBillById('${entry.id}')">🖨️ ബിൽ / പ്രിന്റ്</button>
+              <button type="button" class="btn-mini-wa" onclick="sendHistoryBillWhatsAppById('${entry.id}')">💬 വാട്സ്ആപ്പ്</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openHistoryBillById(id) {
+      const entry = billHistory.find(b => b.id === id);
+      if (!entry) return;
+      closeModal('billHistoryModal');
+      openBillModal(entry);
+    }
+
+    function sendHistoryBillWhatsAppById(id) {
+      const entry = billHistory.find(b => b.id === id);
+      if (!entry) return;
+      const footerText = shopInfo.footerNote || defaultShop.footerNote;
+      const lines = (entry.rows || []).map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
+      const msg = `*${shopInfo.name}*\nതീയതി: ${entry.date} (${entry.time})\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${entry.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${entry.total}*\n${footerText}.`;
+
+      let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
+      if (phone.length === 10) phone = '91' + phone;
+
+      const url = phone
+        ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    }
+
     function openSettingsModal() {
       document.getElementById('settingStoreId').value = getStoreId();
       document.getElementById('settingShopName').value = shopInfo.name;
       document.getElementById('settingShopPlace').value = shopInfo.place;
       document.getElementById('settingShopPhone').value = shopInfo.phone;
+      document.getElementById('settingFooterNote').value = shopInfo.footerNote || defaultShop.footerNote;
+      document.getElementById('settingPaperWidth').value = String(Number(shopInfo.paperWidth) === 80 ? 80 : 58);
+      document.getElementById('settingFontSize').value = shopInfo.fontSize === 'large' ? 'large' : 'normal';
       document.getElementById('settingsModal').classList.add('show');
       pushNavState('modal_settings');
     }
@@ -2762,16 +3074,28 @@
     async function saveShopSettings() {
       const prevStoreId = getStoreId();
       const nextStoreId = sanitizeStoreId(document.getElementById('settingStoreId').value);
+      const nextPaperWidth = Number(document.getElementById('settingPaperWidth').value) === 80 ? 80 : 58;
+      const nextFontSize = document.getElementById('settingFontSize').value === 'large' ? 'large' : 'normal';
+      const nextFooterNote = (document.getElementById('settingFooterNote').value || '').trim() || defaultShop.footerNote;
 
       shopInfo = {
         storeId: nextStoreId,
         name: document.getElementById('settingShopName').value.trim() || defaultShop.name,
         place: document.getElementById('settingShopPlace').value.trim() || defaultShop.place,
-        phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone
+        phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone,
+        footerNote: nextFooterNote,
+        paperWidth: nextPaperWidth,
+        fontSize: nextFontSize
       };
       localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
       document.getElementById('displayShopName').textContent = shopInfo.name;
       updateDateAndSyncLabel();
+      updatePrinterBadge();
+
+      if (document.getElementById('billModal').classList.contains('show')) {
+        renderTextBill();
+        renderThermalCanvas();
+      }
 
       if (prevStoreId !== nextStoreId && firebaseConnected) {
         dailySales = { date: getFormattedDate(), billCount: 0, totalAmount: 0 };
@@ -2785,6 +3109,9 @@
     }
 
     function closeModal(id) {
+      if (id === 'billModal') {
+        viewingBillSnapshot = null;
+      }
       document.getElementById(id).classList.remove('show');
     }
 
