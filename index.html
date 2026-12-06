@@ -1339,6 +1339,67 @@
     let activeWeightItem = null;
     let selectedGrams = 0;
     let btPrinterCharacteristic = null;
+    let isHandlingBack = false;
+
+    function pushNavState(tag) {
+      if (isHandlingBack) return;
+      try {
+        history.pushState({ posApp: true, tag: tag || 'view' }, '');
+      } catch (e) {}
+    }
+
+    function handleBackAction() {
+      isHandlingBack = true;
+      try {
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop.show'));
+        if (openModals.length > 0) {
+          const topModal = openModals[openModals.length - 1];
+          if (topModal.id === 'barcodeModal') {
+            closeScannerModal();
+          } else {
+            closeModal(topModal.id);
+          }
+          try {
+            history.pushState({ posApp: true, tag: 'modal_closed' }, '');
+          } catch (e) {}
+          return;
+        }
+
+        if (currentCategory !== 'all') {
+          const allChip = document.querySelector('#categoryFilterBar .filter-chip[data-cat="all"]');
+          selectCategory('all', allChip);
+          try {
+            history.pushState({ posApp: true, tag: 'category_reset' }, '');
+          } catch (e) {}
+          return;
+        }
+
+        if (currentTab !== 'billing') {
+          switchTab('billing');
+          try {
+            history.pushState({ posApp: true, tag: 'tab_billing' }, '');
+          } catch (e) {}
+          return;
+        }
+
+        try {
+          history.pushState({ posApp: true, tag: 'root_stay' }, '');
+        } catch (e) {}
+      } finally {
+        isHandlingBack = false;
+      }
+    }
+
+    function setupBackButtonGuard() {
+      try {
+        history.replaceState({ posApp: true, tag: 'base' }, '');
+        history.pushState({ posApp: true, tag: 'root' }, '');
+      } catch (e) {}
+
+      window.addEventListener('popstate', () => {
+        handleBackAction();
+      });
+    }
 
     function normalizeCode(raw) {
       return String(raw || '')
@@ -1625,6 +1686,7 @@
     }
 
     function switchTab(tabName) {
+      const prevTab = currentTab;
       currentTab = tabName;
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(`tab-${tabName}`).classList.add('active');
@@ -1634,13 +1696,20 @@
       document.getElementById('view-add').style.display = tabName === 'add' ? 'block' : 'none';
 
       renderCurrentTab();
+      if (prevTab !== tabName) {
+        pushNavState('tab_' + tabName);
+      }
     }
 
     function selectCategory(cat, chipEl) {
+      const prevCat = currentCategory;
       currentCategory = cat;
       document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
       if (chipEl) chipEl.classList.add('active');
       renderCurrentTab();
+      if (prevCat !== cat && cat !== 'all') {
+        pushNavState('cat_' + cat);
+      }
     }
 
     function renderCurrentTab() {
@@ -1952,6 +2021,7 @@
 
       setEditItemType(item.type === 'weight' ? 'weight' : 'packet');
       document.getElementById('editItemModal').classList.add('show');
+      pushNavState('modal_edit_item');
     }
 
     function setEditItemType(type) {
@@ -2042,6 +2112,7 @@
       document.getElementById('weightCalcPreview').textContent = 'തുക: ₹0';
       document.querySelectorAll('#weightModal .preset-btn').forEach(b => b.classList.remove('selected'));
       document.getElementById('weightModal').classList.add('show');
+      pushNavState('modal_weight');
     }
 
     function selectPresetWeight(grams, btnEl) {
@@ -2089,6 +2160,7 @@
       document.getElementById('openItemName').value = '';
       document.getElementById('openItemPrice').value = '';
       document.getElementById('openItemModal').classList.add('show');
+      pushNavState('modal_open_item');
     }
 
     function addOpenItemToCart() {
@@ -2144,6 +2216,7 @@
       document.getElementById('manualCodeInput').value = '';
       document.getElementById('scanFileInput').value = '';
       document.getElementById('barcodeModal').classList.add('show');
+      pushNavState('modal_scanner');
 
       startCameraScanner();
     }
@@ -2320,6 +2393,7 @@
     function openCartModal() {
       renderCartModal();
       document.getElementById('cartModal').classList.add('show');
+      pushNavState('modal_cart');
     }
 
     function renderCartModal() {
@@ -2375,6 +2449,7 @@
       renderTextBill();
       renderThermalCanvas();
       document.getElementById('billModal').classList.add('show');
+      pushNavState('modal_bill');
     }
 
     function switchBillMode(mode) {
@@ -2661,6 +2736,7 @@
       document.getElementById('settingShopPlace').value = shopInfo.place;
       document.getElementById('settingShopPhone').value = shopInfo.phone;
       document.getElementById('settingsModal').classList.add('show');
+      pushNavState('modal_settings');
     }
 
     async function saveShopSettings() {
@@ -2700,6 +2776,7 @@
         .replace(/"/g, '&quot;');
     }
 
+    setupBackButtonGuard();
     initApp();
   </script>
 </body>
