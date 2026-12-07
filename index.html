@@ -1330,6 +1330,7 @@
       </div>
 
       <div class="bill-actions">
+        <button type="button" class="btn-wa" style="background:#0b6b3a;" onclick="sendToMalayalamPrinterApp()">🖨️ മലയാളം പ്രിന്റർ ആപ്പ് (Direct Print)</button>
         <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
         <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 ഇമേജ് ഷെയർ ചെയ്യുക (WhatsApp / Printer)</button>
         <button type="button" class="btn-print" style="background:#1d4ed8; grid-column:span 2;" onclick="connectDirectBluetoothPrinter()">🔵 ബ്ലൂടൂത്ത് പ്രിന്റർ കണക്ട് (Chrome)</button>
@@ -2963,6 +2964,41 @@
       }
     }
 
+    function buildThermalReceiptText() {
+      const bill = getActiveBillData();
+      const footerText = shopInfo.footerNote || defaultShop.footerNote;
+      const lineWidth = Number(shopInfo.paperWidth) === 80 ? 42 : 30;
+      const dash = '-'.repeat(lineWidth);
+
+      const itemLines = bill.rows.map(r => {
+        const cleanName = formatCleanItemText(r.name);
+        return `${cleanName} x${r.qty} = ₹${r.total}`;
+      });
+
+      return [
+        shopInfo.name,
+        `${shopInfo.place} | ${shopInfo.phone}`,
+        `തീയതി: ${bill.dateStr} ${bill.timeStr}`,
+        dash,
+        ...itemLines,
+        dash,
+        `ആകെ സാധനങ്ങൾ: ${bill.totalQty} എണ്ണം`,
+        `ആകെ തുക: ₹${bill.total}`,
+        dash,
+        footerText
+      ].join('\n');
+    }
+
+    function sendToMalayalamPrinterApp() {
+      const receiptText = buildThermalReceiptText();
+      if (!receiptText || !receiptText.trim()) {
+        alert('പ്രിന്റ് ചെയ്യാൻ ബിൽ വിവരങ്ങൾ ഒന്നുമില്ല.');
+        return;
+      }
+      const printUrl = 'myprint://print?text=' + encodeURIComponent(receiptText);
+      window.location.href = printUrl;
+    }
+
     function sendWhatsAppBill() {
       const bill = getActiveBillData();
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
@@ -2988,7 +3024,10 @@
 
       const billTotal = getCartTotal();
       const billQty = getCartTotalQty();
-      if (billTotal > 0 && cart.length > 0) {
+      const shouldAutoPrint = billTotal > 0 && cart.length > 0;
+
+      if (shouldAutoPrint) {
+        sendToMalayalamPrinterApp();
         saveCompletedBillToHistory(cart, billTotal, billQty);
         deductCartStockFromItems();
         recordCompletedBill(billTotal);
