@@ -630,6 +630,61 @@
       font-size: 1rem;
     }
 
+    .payment-box {
+      background: #f5fbf7;
+      border: 1.5px solid #cde0d4;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+
+    .quick-cash-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .cash-chip-btn {
+      padding: 8px 4px;
+      border: 1px solid #bfd3c7;
+      background: #fff;
+      color: #16221b;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .cash-chip-btn.credit-btn {
+      background: #fff1e6;
+      border-color: #f3b888;
+      color: #9a3412;
+    }
+
+    .payment-status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: #e9f6ef;
+      color: #0b6b3a;
+      border: 1px solid #bce0cb;
+    }
+
+    .payment-status-box.balance {
+      background: #e6f7ed;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .payment-status-box.credit {
+      background: #fff3eb;
+      color: #b42318;
+      border-color: #fdba74;
+    }
+
     .cart-row {
       display: flex;
       justify-content: space-between;
@@ -1323,6 +1378,31 @@
         <input type="tel" id="customerPhone" class="input-box" placeholder="ഉദാ: 9847000000" />
       </div>
 
+      <div class="payment-box" id="paymentCalcSection">
+        <label class="field-label" style="margin-bottom:4px;">വാങ്ങിയ പണം (₹) / ബാക്കി / കടം</label>
+        <div style="font-size:0.78rem; color:#55685d; margin-bottom:6px;">
+          ഒന്നും അടിച്ചില്ലെങ്കിൽ മുഴുവൻ തുകയും കിട്ടിയതായി കണക്കാക്കും
+        </div>
+        <input
+          type="number"
+          id="cashReceivedInput"
+          class="input-box"
+          placeholder="കസ്റ്റമർ തന്ന പണം അടിക്കുക (ഉദാ: 100 അല്ലെങ്കിൽ 50)"
+          min="0"
+          step="any"
+          oninput="handlePaymentInputChange()"
+        />
+        <div class="quick-cash-row">
+          <button type="button" class="cash-chip-btn" onclick="setQuickCashAmount(100)">₹100</button>
+          <button type="button" class="cash-chip-btn" onclick="setQuickCashAmount(200)">₹200</button>
+          <button type="button" class="cash-chip-btn" onclick="setQuickCashAmount(500)">₹500</button>
+          <button type="button" class="cash-chip-btn credit-btn" onclick="setFullCreditAmount()">മുഴുവൻ കടം</button>
+        </div>
+        <div class="payment-status-box" id="paymentStatusBanner">
+          പൂർണ്ണ തുക കിട്ടിയിട്ടുണ്ട്
+        </div>
+      </div>
+
       <div class="bill-actions">
         <button type="button" class="btn-wa" style="background:#0b6b3a;" onclick="sendToMalayalamPrinterApp()">🖨️ മലയാളം പ്രിന്റർ ആപ്പ് (Direct Print)</button>
         <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
@@ -1729,7 +1809,7 @@
       localStorage.setItem(STORAGE_KEYS.BILL_HISTORY, JSON.stringify(billHistory.slice(0, 100)));
     }
 
-    function saveCompletedBillToHistory(billRows, totalAmt, totalQty) {
+    function saveCompletedBillToHistory(billRows, totalAmt, totalQty, paymentInfo = null) {
       const entry = {
         id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
         date: getFormattedDate(),
@@ -1741,7 +1821,10 @@
           total: Number(r.total)
         })),
         totalQty: Number(totalQty),
-        total: Math.round(Number(totalAmt || 0) * 100) / 100
+        total: Math.round(Number(totalAmt || 0) * 100) / 100,
+        cashReceived: paymentInfo ? Number(paymentInfo.cashReceived) : null,
+        balanceAmount: paymentInfo ? Number(paymentInfo.balanceAmount) : 0,
+        creditAmount: paymentInfo ? Number(paymentInfo.creditAmount) : 0
       };
       billHistory.unshift(entry);
       billHistory = billHistory.slice(0, 100);
@@ -2616,6 +2699,9 @@
           totalQty: Number(viewingBillSnapshot.totalQty) || 0,
           dateStr: viewingBillSnapshot.date || getFormattedDate(),
           timeStr: viewingBillSnapshot.time || getFormattedTime(),
+          cashReceived: viewingBillSnapshot.cashReceived !== undefined ? viewingBillSnapshot.cashReceived : null,
+          balanceAmount: Number(viewingBillSnapshot.balanceAmount) || 0,
+          creditAmount: Number(viewingBillSnapshot.creditAmount) || 0,
           isHistory: true
         };
       }
@@ -2625,8 +2711,94 @@
         totalQty: getCartTotalQty(),
         dateStr: getFormattedDate(),
         timeStr: getFormattedTime(),
+        cashReceived: null,
+        balanceAmount: 0,
+        creditAmount: 0,
         isHistory: false
       };
+    }
+
+    function getPaymentSummary(billTotal) {
+      const total = Math.round(Number(billTotal || 0) * 100) / 100;
+      const inputEl = document.getElementById('cashReceivedInput');
+      const rawStr = inputEl ? String(inputEl.value || '').trim() : '';
+
+      if (rawStr === '') {
+        return {
+          hasCustomInput: false,
+          cashReceived: total,
+          balanceAmount: 0,
+          creditAmount: 0,
+          statusText: 'പൂർണ്ണ തുക കിട്ടിയിട്ടുണ്ട്',
+          statusClass: ''
+        };
+      }
+
+      const parsed = parseFloat(rawStr);
+      const received = (!isNaN(parsed) && parsed >= 0) ? Math.round(parsed * 100) / 100 : 0;
+
+      if (received > total) {
+        const balance = Math.round((received - total) * 100) / 100;
+        return {
+          hasCustomInput: true,
+          cashReceived: received,
+          balanceAmount: balance,
+          creditAmount: 0,
+          statusText: `കൊടുക്കാനുള്ള ബാക്കി: ₹${balance}`,
+          statusClass: 'balance'
+        };
+      }
+
+      if (received < total) {
+        const credit = Math.round((total - received) * 100) / 100;
+        return {
+          hasCustomInput: true,
+          cashReceived: received,
+          balanceAmount: 0,
+          creditAmount: credit,
+          statusText: `കടം / കിട്ടാനുള്ളത്: ₹${credit}`,
+          statusClass: 'credit'
+        };
+      }
+
+      return {
+        hasCustomInput: true,
+        cashReceived: received,
+        balanceAmount: 0,
+        creditAmount: 0,
+        statusText: 'പൂർണ്ണ തുക കിട്ടിയിട്ടുണ്ട്',
+        statusClass: ''
+      };
+    }
+
+    function updatePaymentBannerUI() {
+      const bill = getActiveBillData();
+      const banner = document.getElementById('paymentStatusBanner');
+      if (!banner) return;
+
+      const info = getPaymentSummary(bill.total);
+      banner.textContent = info.statusText;
+      banner.className = 'payment-status-box' + (info.statusClass ? ` ${info.statusClass}` : '');
+    }
+
+    function setQuickCashAmount(amt) {
+      const inputEl = document.getElementById('cashReceivedInput');
+      if (!inputEl) return;
+      inputEl.value = amt;
+      handlePaymentInputChange();
+    }
+
+    function setFullCreditAmount() {
+      const inputEl = document.getElementById('cashReceivedInput');
+      if (!inputEl) return;
+      inputEl.value = '0';
+      handlePaymentInputChange();
+    }
+
+    function handlePaymentInputChange() {
+      updatePaymentBannerUI();
+      renderTextBill();
+      renderThermalCanvas();
     }
 
     function updatePrinterBadge() {
@@ -2636,10 +2808,16 @@
     }
 
     function openBillModal(historyEntry = null) {
+      const cashInput = document.getElementById('cashReceivedInput');
+      if (cashInput) cashInput.value = '';
+
       if (historyEntry) {
         viewingBillSnapshot = historyEntry;
         document.getElementById('billModalTitle').textContent = 'പഴയ ബിൽ പ്രിവ്യൂ (ഹിസ്റ്ററി)';
         document.getElementById('btnNextOrCloseBill').textContent = '✓ അടയ്ക്കുക';
+        if (cashInput && historyEntry.cashReceived !== null && historyEntry.cashReceived !== undefined) {
+          cashInput.value = String(historyEntry.cashReceived);
+        }
       } else {
         viewingBillSnapshot = null;
         if (!cart.length) {
@@ -2651,6 +2829,7 @@
       }
 
       updatePrinterBadge();
+      updatePaymentBannerUI();
       switchBillMode('text');
       renderTextBill();
       renderThermalCanvas();
@@ -2669,6 +2848,7 @@
     function renderTextBill() {
       const bill = getActiveBillData();
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
+      const payInfo = getPaymentSummary(bill.total);
 
       const linesHtml = bill.rows.map(row => {
         const cleanName = formatCleanItemText(row.name);
@@ -2683,6 +2863,31 @@
         `;
       }).join('');
 
+      let paymentLinesHtml = '';
+      if (payInfo.hasCustomInput) {
+        paymentLinesHtml += `
+          <div class="bill-line" style="margin-top:6px; font-weight:700;">
+            <span>വാങ്ങിയ പണം</span>
+            <span>₹${payInfo.cashReceived}</span>
+          </div>
+        `;
+        if (payInfo.balanceAmount > 0) {
+          paymentLinesHtml += `
+            <div class="bill-line" style="font-weight:800; color:#065f46;">
+              <span>കൊടുക്കാനുള്ള ബാക്കി</span>
+              <span>₹${payInfo.balanceAmount}</span>
+            </div>
+          `;
+        } else if (payInfo.creditAmount > 0) {
+          paymentLinesHtml += `
+            <div class="bill-line" style="font-weight:800; color:#b42318;">
+              <span>കടം / കിട്ടാനുള്ളത്</span>
+              <span>₹${payInfo.creditAmount}</span>
+            </div>
+          `;
+        }
+      }
+
       document.getElementById('billTextBox').innerHTML = `
         <div class="bill-shop">${escapeHtml(shopInfo.name)}</div>
         <div class="bill-meta">${escapeHtml(shopInfo.place)} • ഫോൺ: ${escapeHtml(shopInfo.phone)}<br/>തീയതി: ${bill.dateStr} | സമയം: ${bill.timeStr}</div>
@@ -2696,6 +2901,7 @@
           <span>ആകെ തുക</span>
           <span>₹${bill.total}</span>
         </div>
+        ${paymentLinesHtml}
         <div style="text-align:center; font-size:0.85rem; color:#4f6257; margin-top:10px;">${escapeHtml(footerText)} 🙏</div>
       `;
     }
@@ -2704,6 +2910,7 @@
       const canvas = document.getElementById('thermalCanvas');
       const ctx = canvas.getContext('2d');
       const bill = getActiveBillData();
+      const payInfo = getPaymentSummary(bill.total);
 
       const is80mm = Number(shopInfo.paperWidth) === 80;
       const isLarge = shopInfo.fontSize === 'large';
@@ -2712,8 +2919,12 @@
       const scale = is80mm ? 1.45 : 1;
       const fontScale = isLarge ? 1.16 : 1;
 
+      const extraPaymentLines = payInfo.hasCustomInput
+        ? (payInfo.balanceAmount > 0 || payInfo.creditAmount > 0 ? 2 : 1)
+        : 0;
+
       const rowHeight = Math.round(86 * scale * (isLarge ? 1.08 : 1));
-      const estimatedHeight = Math.round(330 * scale) + bill.rows.length * rowHeight;
+      const estimatedHeight = Math.round((330 + extraPaymentLines * 34) * scale) + bill.rows.length * rowHeight;
 
       canvas.width = targetWidth;
       canvas.height = Math.max(Math.round(440 * scale), estimatedHeight);
@@ -2798,8 +3009,34 @@
 
       ctx.textAlign = 'right';
       ctx.fillText(`₹${bill.total}`, rightEdge, y);
+      y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
 
-      y += Math.round(40 * scale);
+      if (payInfo.hasCustomInput) {
+        ctx.textAlign = 'left';
+        ctx.font = `bold ${itemFont}px sans-serif`;
+        ctx.fillText('വാങ്ങിയ പണം:', padX, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`₹${payInfo.cashReceived}`, rightEdge, y);
+        y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+
+        if (payInfo.balanceAmount > 0) {
+          ctx.textAlign = 'left';
+          ctx.font = `bold ${itemFont}px sans-serif`;
+          ctx.fillText('കൊടുക്കാനുള്ള ബാക്കി:', padX, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`₹${payInfo.balanceAmount}`, rightEdge, y);
+          y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+        } else if (payInfo.creditAmount > 0) {
+          ctx.textAlign = 'left';
+          ctx.font = `bold ${itemFont}px sans-serif`;
+          ctx.fillText('കടം / കിട്ടാനുള്ളത്:', padX, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`₹${payInfo.creditAmount}`, rightEdge, y);
+          y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+        }
+      }
+
+      y += Math.round(14 * scale);
       ctx.textAlign = 'center';
       ctx.font = `bold ${footerFont}px sans-serif`;
       ctx.fillText(shopInfo.footerNote || defaultShop.footerNote, canvas.width / 2, y);
@@ -2849,11 +3086,22 @@
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
       const lineWidth = Number(shopInfo.paperWidth) === 80 ? 42 : 30;
       const dash = '-'.repeat(lineWidth);
+      const payInfo = getPaymentSummary(bill.total);
 
       const itemLines = bill.rows.map(r => {
         const cleanName = formatCleanItemText(r.name);
         return `${cleanName} x${r.qty} = ₹${r.total}`;
       });
+
+      const paymentLines = [];
+      if (payInfo.hasCustomInput) {
+        paymentLines.push(`വാങ്ങിയ പണം: ₹${payInfo.cashReceived}`);
+        if (payInfo.balanceAmount > 0) {
+          paymentLines.push(`കൊടുക്കാനുള്ള ബാക്കി: ₹${payInfo.balanceAmount}`);
+        } else if (payInfo.creditAmount > 0) {
+          paymentLines.push(`കടം / കിട്ടാനുള്ളത്: ₹${payInfo.creditAmount}`);
+        }
+      }
 
       return [
         shopInfo.name,
@@ -2864,6 +3112,7 @@
         dash,
         `ആകെ സാധനങ്ങൾ: ${bill.totalQty} എണ്ണം`,
         `ആകെ തുക: ₹${bill.total}`,
+        ...paymentLines,
         dash,
         footerText
       ].join('\n');
@@ -2882,8 +3131,20 @@
     function sendWhatsAppBill() {
       const bill = getActiveBillData();
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
+      const payInfo = getPaymentSummary(bill.total);
       const lines = bill.rows.map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
-      const msg = `*${shopInfo.name}*\nതീയതി: ${bill.dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${bill.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${bill.total}*\n${footerText}.`;
+
+      let extraPayText = '';
+      if (payInfo.hasCustomInput) {
+        extraPayText += `\nവാങ്ങിയ പണം: *₹${payInfo.cashReceived}*`;
+        if (payInfo.balanceAmount > 0) {
+          extraPayText += `\nകൊടുക്കാനുള്ള ബാക്കി: *₹${payInfo.balanceAmount}*`;
+        } else if (payInfo.creditAmount > 0) {
+          extraPayText += `\nകടം / കിട്ടാനുള്ളത്: *₹${payInfo.creditAmount}*`;
+        }
+      }
+
+      const msg = `*${shopInfo.name}*\nതീയതി: ${bill.dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${bill.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${bill.total}*${extraPayText}\n${footerText}.`;
 
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
@@ -2898,22 +3159,27 @@
       if (viewingBillSnapshot) {
         viewingBillSnapshot = null;
         document.getElementById('customerPhone').value = '';
+        const cashInput = document.getElementById('cashReceivedInput');
+        if (cashInput) cashInput.value = '';
         closeModal('billModal');
         return;
       }
 
       const billTotal = getCartTotal();
       const billQty = getCartTotalQty();
+      const payInfo = getPaymentSummary(billTotal);
       const shouldAutoPrint = billTotal > 0 && cart.length > 0;
 
       if (shouldAutoPrint) {
         sendToMalayalamPrinterApp();
-        saveCompletedBillToHistory(cart, billTotal, billQty);
+        saveCompletedBillToHistory(cart, billTotal, billQty, payInfo);
         deductCartStockFromItems();
         recordCompletedBill(billTotal);
       }
       cart = [];
       document.getElementById('customerPhone').value = '';
+      const cashInput = document.getElementById('cashReceivedInput');
+      if (cashInput) cashInput.value = '';
       updateBottomBar();
       closeModal('billModal');
     }
@@ -2938,13 +3204,20 @@
           .map(r => `${formatCleanItemText(r.name)} × ${r.qty}`)
           .join(', ');
 
+        let payBadge = '';
+        if (Number(entry.creditAmount) > 0) {
+          payBadge = ` • <span style="color:#b42318; font-weight:700;">കടം: ₹${Number(entry.creditAmount)}</span>`;
+        } else if (Number(entry.balanceAmount) > 0) {
+          payBadge = ` • <span style="color:#065f46; font-weight:700;">ബാക്കി: ₹${Number(entry.balanceAmount)}</span>`;
+        }
+
         return `
           <div class="history-card">
             <div class="history-top">
               <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(entry.date)} • ${escapeHtml(entry.time)}</div>
               <div class="history-amt">₹${Number(entry.total)}</div>
             </div>
-            <div class="history-meta">ആകെ സാധനങ്ങൾ: ${Number(entry.totalQty)} എണ്ണം</div>
+            <div class="history-meta">ആകെ സാധനങ്ങൾ: ${Number(entry.totalQty)} എണ്ണം${payBadge}</div>
             <div class="history-items">${escapeHtml(summaryText || '-')}</div>
             <div class="history-actions">
               <button type="button" class="btn-mini-print" onclick="openHistoryBillById('${entry.id}')">🖨️ ബിൽ / പ്രിന്റ്</button>
@@ -2967,7 +3240,15 @@
       if (!entry) return;
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
       const lines = (entry.rows || []).map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
-      const msg = `*${shopInfo.name}*\nതീയതി: ${entry.date} (${entry.time})\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${entry.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${entry.total}*\n${footerText}.`;
+
+      let extraPayText = '';
+      if (Number(entry.creditAmount) > 0) {
+        extraPayText = `\nകടം / കിട്ടാനുള്ളത്: *₹${Number(entry.creditAmount)}*`;
+      } else if (Number(entry.balanceAmount) > 0) {
+        extraPayText = `\nകൊടുക്കാനുള്ള ബാക്കി: *₹${Number(entry.balanceAmount)}*`;
+      }
+
+      const msg = `*${shopInfo.name}*\nതീയതി: ${entry.date} (${entry.time})\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${entry.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${entry.total}*${extraPayText}\n${footerText}.`;
 
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, '');
       if (phone.length === 10) phone = '91' + phone;
