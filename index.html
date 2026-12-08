@@ -711,42 +711,36 @@
     }
 
     .bill-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .btn-wa {
-      grid-column: span 2;
+      width: 100%;
       background: #16a34a;
       color: #fff;
       border: none;
-      padding: 13px;
+      padding: 13px 14px;
       border-radius: 12px;
       font-weight: 800;
       font-size: 0.98rem;
       cursor: pointer;
-    }
-
-    .btn-print {
-      background: #1b2a4a;
-      color: #fff;
-      border: none;
-      padding: 12px;
-      border-radius: 12px;
-      font-weight: 700;
-      cursor: pointer;
+      text-align: center;
     }
 
     .btn-next {
-      background: #0b6b3a;
+      width: 100%;
+      background: #064e2a;
       color: #fff;
       border: none;
-      padding: 12px;
+      padding: 13px 14px;
       border-radius: 12px;
-      font-weight: 700;
+      font-weight: 800;
+      font-size: 0.98rem;
       cursor: pointer;
+      text-align: center;
     }
 
     .mode-switch {
@@ -1333,8 +1327,6 @@
         <button type="button" class="btn-wa" style="background:#0b6b3a;" onclick="sendToMalayalamPrinterApp()">🖨️ മലയാളം പ്രിന്റർ ആപ്പ് (Direct Print)</button>
         <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
         <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 ഇമേജ് ഷെയർ ചെയ്യുക (WhatsApp / Printer)</button>
-        <button type="button" class="btn-print" style="background:#1d4ed8; grid-column:span 2;" onclick="connectDirectBluetoothPrinter()">🔵 ബ്ലൂടൂത്ത് പ്രിന്റർ കണക്ട് (Chrome)</button>
-        <button type="button" class="btn-print" onclick="printThermalCanvas()">🖨️ പ്രിന്റ് എടുക്കുക</button>
         <button type="button" class="btn-next" id="btnNextOrCloseBill" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
       </div>
     </div>
@@ -1476,7 +1468,6 @@
     let html5QrCode = null;
     let activeWeightItem = null;
     let selectedGrams = 0;
-    let btPrinterCharacteristic = null;
     let isHandlingBack = false;
 
     function pushNavState(tag) {
@@ -2851,117 +2842,6 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
         alert('ഷെയർ മെനു ലഭ്യമല്ല; ബിൽ ഇമേജ് ഡൗൺലോഡ് ചെയ്തു. ഗാലറിയിൽ നിന്ന് പ്രിന്റർ ആപ്പിലോ വാട്‌സാപ്പിലോ അയക്കാം.');
       }, 'image/png');
-    }
-
-    function buildThermalEnglishLine(row, index) {
-      const cleanName = formatCleanItemText(row.name);
-      const englishOnly = String(cleanName || '')
-        .replace(/[^\x20-\x7E]/g, ' ')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      const label = englishOnly
-        ? `${englishOnly} (#${index + 1})`
-        : `Item #${index + 1}`;
-
-      return `${label} x ${row.qty} = Rs.${row.total}`;
-    }
-
-    async function connectDirectBluetoothPrinter() {
-      if (!navigator.bluetooth) {
-        alert('ഈ ബ്രൗസറിൽ (അല്ലെങ്കിൽ iPhone-ൽ) Web Bluetooth പിന്തുണയില്ല. Android Google Chrome ഉപയോഗിക്കുക, അല്ലെങ്കിൽ RawBT / ഇമേജ് ഷെയർ ഉപയോഗിക്കുക.');
-        return;
-      }
-
-      const bill = getActiveBillData();
-
-      try {
-        const device = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: [
-            '000018f0-0000-1000-8000-00805f9b34fb',
-            'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-            '49535343-fe7d-4ae5-8fa9-9fafd205e455'
-          ]
-        });
-
-        const server = await device.gatt.connect();
-        const services = await server.getPrimaryServices();
-        let writableChar = null;
-
-        for (const service of services) {
-          const chars = await service.getCharacteristics();
-          for (const ch of chars) {
-            if (ch.properties.write || ch.properties.writeWithoutResponse) {
-              writableChar = ch;
-              break;
-            }
-          }
-          if (writableChar) break;
-        }
-
-        if (!writableChar) {
-          alert(`${device.name || 'Printer'} കണക്ട് ആയി, പക്ഷേ നേരിട്ട് ഡാറ്റ അയക്കാനുള്ള സർവീസ് കണ്ടെത്തിയില്ല. RawBT ഉപയോഗിക്കുക.`);
-          return;
-        }
-
-        btPrinterCharacteristic = writableChar;
-
-        const shopEnglish = String(shopInfo.name || '')
-          .replace(/[^\x20-\x7E]/g, ' ')
-          .replace(/\s+/g, ' ')
-          .trim() || 'STORE BILL';
-
-        const lines = bill.rows.map((row, idx) => buildThermalEnglishLine(row, idx));
-
-        const receiptText = [
-          '',
-          shopEnglish,
-          `Date: ${bill.dateStr}`,
-          '--------------------------------',
-          ...lines,
-          '--------------------------------',
-          `Total Items: ${bill.totalQty}`,
-          `Total Amount: Rs.${bill.total}`,
-          'Thank you! Visit again',
-          '',
-          '',
-          ''
-        ].join('\n');
-
-        const encoder = new TextEncoder();
-        const encoded = encoder.encode(receiptText);
-
-        const chunkSize = 100;
-        for (let i = 0; i < encoded.length; i += chunkSize) {
-          const chunk = encoded.slice(i, i + chunkSize);
-          await btPrinterCharacteristic.writeValue(chunk);
-        }
-
-        alert(`${device.name || 'Printer'} കണക്ട് ആയി! ബിൽ പ്രിന്റിലേക്ക് അയച്ചു.`);
-      } catch (err) {
-        if (err && err.name === 'NotFoundError') return;
-        alert('നേരിട്ട് ബ്ലൂടൂത്ത് കണക്ട് ചെയ്യാൻ കഴിഞ്ഞില്ല. പ്രിന്റർ ഓൺ ആണോ എന്ന് നോക്കുക; അല്ലെങ്കിൽ RawBT വഴി ഇമേജ് ഷെയർ ചെയ്യുക.');
-      }
-    }
-
-    function printThermalCanvas() {
-      renderThermalCanvas();
-      const dataUrl = document.getElementById('thermalCanvas').toDataURL('image/png');
-      const printWin = window.open('', '_blank');
-      if (printWin) {
-        printWin.document.write(`
-          <html>
-            <head><title>ബിൽ പ്രിന്റ്</title></head>
-            <body style="margin:0; display:flex; justify-content:center; align-items:flex-start;">
-              <img src="${dataUrl}" style="width:100%; max-width:340px;" onload="window.print(); window.close();" />
-            </body>
-          </html>
-        `);
-        printWin.document.close();
-      } else {
-        alert('പ്രിന്റ് വിൻഡോ തുറക്കാൻ കഴിഞ്ഞില്ല. ബ്രൗസറിലെ പോപ്പ്-അപ്പ് അനുവദിക്കുക.');
-      }
     }
 
     function buildThermalReceiptText() {
