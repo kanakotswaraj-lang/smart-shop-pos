@@ -33,6 +33,11 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       background: var(--ios-bg);
       color: #111827;
@@ -40,23 +45,23 @@
     }
 
     button {
-      transition: transform 0.12s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease, box-shadow 0.18s ease, background-color 0.16s ease;
       user-select: none;
     }
 
     button:active {
-      transform: scale(0.96);
-      opacity: 0.88;
+      transform: scale(0.965);
+      opacity: 0.9;
     }
 
     .header {
       background: linear-gradient(135deg, #0b6b3a, #128c4e);
       color: #fff;
-      padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
+      padding: calc(14px + env(safe-area-inset-top)) 14px 14px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 4px 16px rgba(11, 107, 58, 0.18);
+      box-shadow: 0 4px 16px rgba(11, 107, 58, 0.16);
     }
 
     .header-top {
@@ -66,65 +71,77 @@
       gap: 10px;
     }
 
+    .header-top > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
     .shop-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 700;
       letter-spacing: -0.01em;
+      line-height: 1.25;
     }
 
     .shop-date {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       opacity: 0.92;
       margin-top: 2px;
+      line-height: 1.25;
     }
 
     .header-actions {
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .btn-scan {
       background: var(--ios-yellow);
       color: #111827;
       border: none;
-      padding: 9px 14px;
+      padding: 8px 13px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
     .btn-gear {
-      background: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.2);
       backdrop-filter: blur(8px);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      font-size: 1.05rem;
+      font-size: 1rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     .search-row {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 11px;
+      align-items: center;
     }
 
     .search-input {
       flex: 1;
-      padding: 10px 14px;
-      border-radius: 12px;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 13px;
       border: none;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       outline: none;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       color: #111827;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
     }
@@ -132,47 +149,50 @@
     .btn-code {
       background: rgba(255, 255, 255, 0.2);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 0 14px;
-      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 10px 12px;
+      border-radius: 13px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
-      padding: 6px;
-      background: rgba(242, 242, 247, 0.92);
+      padding: 6px 10px;
+      background: rgba(242, 242, 247, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--ios-sep);
       position: sticky;
-      top: 126px;
+      top: 120px;
       z-index: 15;
     }
 
     .tab-btn {
-      padding: 10px 6px;
+      padding: 9px 6px;
       background: transparent;
       border: none;
-      border-radius: 11px;
-      font-size: 0.85rem;
+      border-radius: 12px;
+      font-size: 0.82rem;
       font-weight: 700;
       color: #4b5563;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .tab-btn.active {
       color: #0b6b3a;
       background: #ffffff;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 7px rgba(0, 0, 0, 0.08);
     }
 
     .container {
-      padding: 14px;
+      padding: 12px;
       max-width: 720px;
       margin: 0 auto;
     }
@@ -180,8 +200,8 @@
     .daily-card {
       background: var(--ios-card);
       border: 1px solid var(--ios-sep);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 13px;
       margin-bottom: 12px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
@@ -196,7 +216,7 @@
     }
 
     .daily-heading {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 800;
       color: #0b6b3a;
     }
@@ -204,64 +224,69 @@
     .daily-btns {
       display: flex;
       gap: 6px;
-      flex-shrink: 0;
       flex-wrap: wrap;
+      align-items: center;
+      max-width: 100%;
     }
 
     .btn-history-open {
-      background: rgba(0, 122, 255, 0.12);
+      background: rgba(0, 122, 255, 0.11);
       color: var(--ios-blue);
-      border: 1px solid rgba(0, 122, 255, 0.25);
-      padding: 6px 12px;
+      border: 1px solid rgba(0, 122, 255, 0.24);
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-credit-open {
-      background: rgba(255, 59, 48, 0.12);
+      background: rgba(255, 59, 48, 0.11);
       color: var(--ios-red);
-      border: 1px solid rgba(255, 59, 48, 0.28);
-      padding: 6px 12px;
+      border: 1px solid rgba(255, 59, 48, 0.26);
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-reset-day {
       background: #f2f2f7;
       color: #374151;
       border: 1px solid #d1d5db;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.73rem;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .daily-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 9px;
     }
 
     .stat-box {
       background: #f5fbf7;
-      border-radius: 14px;
-      padding: 11px 12px;
+      border-radius: 15px;
+      padding: 10px 12px;
       border: 1px solid #e2efe7;
+      min-width: 0;
     }
 
     .stat-label {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #4b5563;
       font-weight: 700;
     }
 
     .stat-value {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
       color: #111827;
       margin-top: 2px;
@@ -269,7 +294,7 @@
 
     .filter-bar {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       overflow-x: auto;
       padding-bottom: 6px;
       margin-bottom: 12px;
@@ -284,12 +309,13 @@
       background: var(--ios-card);
       color: #1f2937;
       border: 1px solid #d1d5db;
-      padding: 8px 14px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     }
 
@@ -297,15 +323,15 @@
       background: var(--ios-green-dark);
       color: #fff;
       border-color: var(--ios-green-dark);
-      box-shadow: 0 2px 8px rgba(11, 107, 58, 0.25);
+      box-shadow: 0 2px 8px rgba(11, 107, 58, 0.24);
     }
 
     .open-card {
       background: #fffbeb;
       border: 1px solid #fde68a;
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 14px;
+      border-radius: 20px;
+      padding: 13px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -313,14 +339,20 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
     }
 
+    .open-card > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
     .open-title {
       font-weight: 700;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       color: #78350f;
+      line-height: 1.3;
     }
 
     .open-sub {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #92400e;
       margin-top: 2px;
     }
@@ -329,50 +361,53 @@
       background: var(--ios-orange);
       color: #fff;
       border: none;
-      padding: 10px 15px;
+      padding: 9px 14px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(255, 149, 0, 0.28);
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(255, 149, 0, 0.26);
     }
 
     .grid-cards {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
     .item-card {
       background: var(--ios-card);
-      border-radius: 18px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 13px;
       border: 1px solid var(--ios-sep);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
       cursor: pointer;
+      min-width: 0;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      transition: transform 0.12s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .item-card:active {
-      transform: scale(0.97);
+      transform: scale(0.975);
     }
 
     .item-name {
       font-weight: 700;
-      font-size: 1rem;
+      font-size: 0.96rem;
       color: #111827;
+      line-height: 1.3;
     }
 
     .item-pack {
       display: inline-block;
       background: #e6f4ec;
       color: #0b6b3a;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
@@ -387,7 +422,7 @@
     }
 
     .item-stock {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 700;
       margin-top: 4px;
       color: #0b6b3a;
@@ -398,7 +433,7 @@
     }
 
     .item-barcode {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: #6b7280;
       margin-top: 2px;
       word-break: break-all;
@@ -408,53 +443,57 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
       margin-top: 4px;
     }
 
     .item-price {
       font-weight: 800;
       color: #0b6b3a;
-      font-size: 1rem;
+      font-size: 0.94rem;
+      white-space: nowrap;
     }
 
     .item-tag {
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       background: #f2f2f7;
       color: #1f2937;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .form-card {
       background: var(--ios-card);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 15px;
       border: 1px solid var(--ios-sep);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
     }
 
     .form-title {
-      font-size: 1.06rem;
+      font-size: 1.02rem;
       font-weight: 800;
       margin-bottom: 4px;
       color: #111827;
     }
 
     .form-sub {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #6b7280;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field-group {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field-label {
       display: block;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       margin-bottom: 6px;
       color: #1f2937;
@@ -462,10 +501,10 @@
 
     .input-box, .select-box {
       width: 100%;
-      padding: 12px 14px;
+      padding: 11px 13px;
       border: 1px solid #d1d5db;
-      border-radius: 12px;
-      font-size: 0.98rem;
+      border-radius: 13px;
+      font-size: 0.95rem;
       outline: none;
       background: #f9fafb;
       color: #111827;
@@ -479,16 +518,16 @@
     .type-toggle {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
     .type-btn {
-      padding: 12px 10px;
+      padding: 11px 8px;
       border: 1px solid #d1d5db;
       background: #f9fafb;
       border-radius: 14px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       cursor: pointer;
       color: #374151;
     }
@@ -502,18 +541,18 @@
 
     .quick-weights {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .qw-btn {
-      padding: 8px 4px;
+      padding: 7px 4px;
       border: 1px solid #d1d5db;
       background: #f2f2f7;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: 700;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       cursor: pointer;
       color: #111827;
     }
@@ -523,21 +562,21 @@
       background: linear-gradient(180deg, #16a34a, #0b6b3a);
       color: #fff;
       border: none;
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 1rem;
+      padding: 13px 14px;
+      border-radius: 15px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(11, 107, 58, 0.24);
+      box-shadow: 0 4px 12px rgba(11, 107, 58, 0.22);
     }
 
     .saved-list-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 0;
+      padding: 11px 0;
       border-bottom: 1px solid var(--ios-sep);
-      gap: 10px;
+      gap: 8px;
     }
 
     .saved-list-item:last-child {
@@ -554,10 +593,10 @@
       background: rgba(0, 122, 255, 0.12);
       color: var(--ios-blue);
       border: none;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -566,10 +605,10 @@
       background: rgba(255, 59, 48, 0.12);
       color: var(--ios-red);
       border: none;
-      padding: 8px 12px;
+      padding: 7px 11px;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -582,48 +621,53 @@
       background: rgba(19, 38, 27, 0.94);
       backdrop-filter: blur(14px);
       color: #fff;
-      padding: 12px 14px calc(14px + env(safe-area-inset-bottom));
+      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       z-index: 30;
       box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
     }
 
     .cart-summary-btn {
       flex: 1;
+      min-width: 0;
       background: var(--ios-yellow);
       color: #111827;
       border: none;
-      padding: 12px 14px;
-      border-radius: 14px;
+      padding: 11px 12px;
+      border-radius: 15px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.84rem;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
     }
 
     .btn-bill-open {
       background: #19a95c;
       color: #fff;
       border: none;
-      padding: 12px 18px;
-      border-radius: 14px;
+      padding: 11px 15px;
+      border-radius: 15px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       cursor: pointer;
-      box-shadow: 0 2px 10px rgba(25, 169, 92, 0.35);
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(25, 169, 92, 0.32);
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(5px);
       display: none;
       justify-content: center;
       align-items: flex-end;
@@ -641,7 +685,7 @@
       max-height: 90vh;
       overflow-y: auto;
       border-radius: 24px 24px 0 0;
-      padding: 18px 18px calc(28px + env(safe-area-inset-bottom));
+      padding: 18px 16px calc(26px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
     }
 
@@ -649,11 +693,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
     .modal-title {
-      font-size: 1.12rem;
+      font-size: 1.06rem;
       font-weight: 800;
     }
 
@@ -664,24 +709,29 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .weight-presets {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin: 10px 0 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+      margin: 10px 0 12px;
     }
 
     .preset-btn {
-      padding: 10px 6px;
+      padding: 9px 4px;
       border: 1px solid #d1d5db;
       background: #f2f2f7;
       border-radius: 12px;
       font-weight: 700;
+      font-size: 0.84rem;
       cursor: pointer;
       color: #111827;
     }
@@ -694,12 +744,12 @@
 
     .calc-preview {
       background: #eef8f2;
-      padding: 12px 14px;
-      border-radius: 12px;
+      padding: 11px 13px;
+      border-radius: 13px;
       font-weight: 800;
       color: #0b6b3a;
       margin-top: 8px;
-      font-size: 1rem;
+      font-size: 0.95rem;
     }
 
     .payment-box {
@@ -712,20 +762,21 @@
 
     .quick-cash-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 6px;
       margin-top: 8px;
     }
 
     .cash-chip-btn {
-      padding: 9px 4px;
+      padding: 8px 4px;
       border: 1px solid #d1d5db;
       background: #fff;
       color: #111827;
-      border-radius: 10px;
+      border-radius: 11px;
       font-weight: 800;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       cursor: pointer;
+      white-space: nowrap;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
@@ -740,7 +791,7 @@
       padding: 10px 12px;
       border-radius: 12px;
       font-weight: 800;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       background: #e9f6ef;
       color: #0b6b3a;
       border: 1px solid #bce0cb;
@@ -773,28 +824,37 @@
       gap: 8px;
     }
 
+    .cart-row > div:first-child {
+      min-width: 0;
+      flex: 1;
+    }
+
     .qty-controls {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .qty-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 1px solid #d1d5db;
       background: #f2f2f7;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.95rem;
       cursor: pointer;
       color: #111827;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .summary-box {
       background: #f4f8f5;
       border: 1px solid #dbe6df;
-      border-radius: 14px;
+      border-radius: 15px;
       padding: 12px;
       margin-top: 12px;
     }
@@ -804,26 +864,26 @@
       justify-content: space-between;
       margin: 6px 0;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .bill-box {
       border: 1px dashed #9eb3a7;
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 15px;
+      padding: 13px;
       background: #fcfefd;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .bill-shop {
       text-align: center;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .bill-meta {
       text-align: center;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #55685d;
       margin: 4px 0 10px;
     }
@@ -831,8 +891,9 @@
     .bill-line {
       display: flex;
       justify-content: space-between;
+      gap: 8px;
       margin: 6px 0;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .bill-total {
@@ -842,14 +903,14 @@
       display: flex;
       justify-content: space-between;
       font-weight: 800;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
 
     .bill-actions {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-top: 14px;
+      gap: 9px;
+      margin-top: 12px;
     }
 
     .btn-wa {
@@ -857,13 +918,13 @@
       background: #16a34a;
       color: #fff;
       border: none;
-      padding: 13px 14px;
-      border-radius: 14px;
+      padding: 12px 14px;
+      border-radius: 15px;
       font-weight: 800;
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       cursor: pointer;
       text-align: center;
-      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.22);
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.2);
     }
 
     .btn-next {
@@ -871,13 +932,13 @@
       background: #064e2a;
       color: #fff;
       border: none;
-      padding: 14px;
-      border-radius: 14px;
+      padding: 13px 14px;
+      border-radius: 15px;
       font-weight: 800;
-      font-size: 0.98rem;
+      font-size: 0.94rem;
       cursor: pointer;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(6, 78, 42, 0.25);
+      box-shadow: 0 4px 12px rgba(6, 78, 42, 0.24);
     }
 
     .mode-switch {
@@ -886,16 +947,17 @@
       gap: 6px;
       background: #f2f2f7;
       padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 14px;
+      border-radius: 13px;
+      margin-bottom: 12px;
     }
 
     .mode-btn {
-      padding: 9px;
+      padding: 8px 6px;
       border: none;
-      border-radius: 9px;
+      border-radius: 10px;
       background: transparent;
       font-weight: 700;
+      font-size: 0.82rem;
       cursor: pointer;
       color: #4b5563;
     }
@@ -919,11 +981,11 @@
     }
 
     .scanner-status {
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: #374151;
       background: #f2f2f7;
       padding: 8px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       margin-bottom: 10px;
     }
 
@@ -932,17 +994,17 @@
       background: #fef3c7;
       color: #92400e;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       padding: 4px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
     .section-divider {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       color: #0b6b3a;
-      margin: 16px 0 10px;
+      margin: 14px 0 10px;
       padding-top: 12px;
       border-top: 1px solid var(--ios-sep);
     }
@@ -956,7 +1018,7 @@
     }
 
     .credit-card {
-      border: 1px solid rgba(255, 59, 48, 0.25);
+      border: 1px solid rgba(255, 59, 48, 0.24);
       background: #fffafa;
       border-radius: 16px;
       padding: 12px;
@@ -966,14 +1028,15 @@
 
     .credit-total-banner {
       background: rgba(255, 59, 48, 0.1);
-      border: 1px solid rgba(255, 59, 48, 0.25);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border: 1px solid rgba(255, 59, 48, 0.24);
+      border-radius: 15px;
+      padding: 11px 13px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 800;
+      font-size: 0.95rem;
       color: var(--ios-red);
     }
 
@@ -982,10 +1045,10 @@
       background: var(--ios-green);
       color: #fff;
       border: none;
-      padding: 9px 12px;
-      border-radius: 11px;
+      padding: 9px 10px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
@@ -998,25 +1061,25 @@
     }
 
     .history-amt {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
       color: #0b6b3a;
     }
 
     .credit-amt {
-      font-size: 1.08rem;
+      font-size: 1.02rem;
       font-weight: 800;
       color: var(--ios-red);
     }
 
     .history-meta {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: #6b7280;
       margin-bottom: 8px;
     }
 
     .history-items {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #1f2937;
       margin-bottom: 10px;
       line-height: 1.4;
@@ -1033,9 +1096,9 @@
       color: #fff;
       border: none;
       padding: 9px 10px;
-      border-radius: 11px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
@@ -1045,17 +1108,17 @@
       color: #fff;
       border: none;
       padding: 9px 10px;
-      border-radius: 11px;
+      border-radius: 12px;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       cursor: pointer;
     }
 
     .empty-msg {
       text-align: center;
       color: #6b7280;
-      padding: 24px 10px;
-      font-size: 0.95rem;
+      padding: 22px 10px;
+      font-size: 0.92rem;
     }
   </style>
 </head>
@@ -1075,7 +1138,7 @@
 
     <div class="search-row">
       <input type="text" id="searchInput" class="search-input" placeholder="🔍 പേര് / അക്ഷരം തിരയുക..." oninput="renderCurrentTab()" />
-      <button class="btn-code" onclick="openManualCodeModal()">കോഡ് ചേർക്കുക</button>
+      <button class="btn-code" onclick="openManualCodeModal()">കോഡ്</button>
     </div>
   </div>
 
@@ -1092,8 +1155,8 @@
         <div class="daily-top">
           <div class="daily-heading" id="dailySummaryHeading">📊 ഇന്നത്തെ കച്ചവട കണക്ക്</div>
           <div class="daily-btns">
-            <button type="button" class="btn-credit-open" id="btnCreditListHeader" onclick="openCreditListModal()">📒 കടം ലിസ്റ്റ് (₹0)</button>
-            <button type="button" class="btn-history-open" onclick="openBillHistoryModal()">📜 ബിൽ ഹിസ്റ്ററി</button>
+            <button type="button" class="btn-credit-open" id="btnCreditListHeader" onclick="openCreditListModal()">📒 കടം (₹0)</button>
+            <button type="button" class="btn-history-open" onclick="openBillHistoryModal()">📜 ഹിസ്റ്ററി</button>
             <button type="button" class="btn-reset-day" onclick="resetDailySummary()">പുതുക്കുക</button>
           </div>
         </div>
@@ -1322,12 +1385,12 @@
       <div class="modal-header">
         <div>
           <div class="modal-title" id="weightItemName">സാധനം</div>
-          <div style="font-size:0.88rem; color:#0b6b3a; font-weight:700;" id="weightItemRate">1 കിലോ വില: ₹0</div>
+          <div style="font-size:0.86rem; color:#0b6b3a; font-weight:700;" id="weightItemRate">1 കിലോ വില: ₹0</div>
         </div>
         <button class="btn-close" onclick="closeModal('weightModal')">✕</button>
       </div>
 
-      <div style="font-size:0.88rem; font-weight:700;">പെട്ടെന്ന് തിരഞ്ഞെടുക്കാൻ തൊടുക:</div>
+      <div style="font-size:0.86rem; font-weight:700;">പെട്ടെന്ന് തിരഞ്ഞെടുക്കാൻ തൊടുക:</div>
       <div class="weight-presets">
         <button type="button" class="preset-btn" onclick="selectPresetWeight(100, this)">100g</button>
         <button type="button" class="preset-btn" onclick="selectPresetWeight(250, this)">250g</button>
@@ -1999,7 +2062,7 @@
       const btn = document.getElementById('btnCreditListHeader');
       if (!btn) return;
       const totalCredit = getTotalPendingCredit();
-      btn.textContent = `📒 കടം ലിസ്റ്റ് (₹${totalCredit})`;
+      btn.textContent = `📒 കടം (₹${totalCredit})`;
     }
 
     function addCreditEntry({ customerName, phone = '', amount, summary = '' }) {
@@ -2130,7 +2193,7 @@
       container.innerHTML = creditList.map(entry => `
         <div class="credit-card">
           <div class="history-top">
-            <div style="font-weight:800; font-size:0.98rem; color:#111827;">
+            <div style="font-weight:800; font-size:0.96rem; color:#111827;">
               ${escapeHtml(entry.customerName)}
               ${entry.phone ? `<span style="font-size:0.78rem; color:#6b7280; font-weight:600;"> • ${escapeHtml(entry.phone)}</span>` : ''}
             </div>
@@ -2222,7 +2285,7 @@
         dailySales = { date: today, billCount: 0, totalAmount: 0 };
         persistDailySalesLocalOnly();
       }
-      document.getElementById('dailySummaryHeading').textContent = `📊 ഇന്നത്തെ കച്ചവട കണക്ക് (${dailySales.date})`;
+      document.getElementById('dailySummaryHeading').textContent = `📊 ഇന്നത്തെ കണക്ക് (${dailySales.date})`;
       document.getElementById('dailyBillCount').textContent = `${dailySales.billCount}`;
       document.getElementById('dailyTotalAmount').textContent = `₹${dailySales.totalAmount}`;
       updateCreditHeaderButton();
