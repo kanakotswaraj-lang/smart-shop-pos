@@ -763,20 +763,23 @@
     .quick-cash-row {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      gap: 5px;
       margin-top: 8px;
     }
 
     .cash-chip-btn {
-      padding: 8px 4px;
+      padding: 8px 3px;
       border: 1px solid #d1d5db;
       background: #fff;
       color: #111827;
       border-radius: 11px;
       font-weight: 800;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       cursor: pointer;
       white-space: nowrap;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
     }
 
@@ -1015,6 +1018,14 @@
       border-radius: 16px;
       padding: 12px;
       margin-bottom: 10px;
+    }
+
+    .settled-card {
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 9px;
     }
 
     .credit-card {
@@ -1621,6 +1632,16 @@
         <span id="creditTotalAmount">₹0</span>
       </div>
 
+      <div class="field-group" style="margin-bottom:10px;">
+        <input
+          type="text"
+          id="creditSearchInput"
+          class="input-box"
+          placeholder="🔍 കടം ലിസ്റ്റിൽ പേര് / ഫോൺ തിരയുക..."
+          oninput="renderCreditListModal()"
+        />
+      </div>
+
       <div class="form-card" style="padding:12px; margin-bottom:12px;">
         <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px; color:#0b6b3a;">+ പുതിയ കടം ചേർക്കുക</div>
         <div class="field-group" style="margin-bottom:8px;">
@@ -1634,6 +1655,9 @@
       </div>
 
       <div id="creditListContainer"></div>
+
+      <div class="section-divider" id="settledCreditTitle">✅ തിരിച്ചടച്ച കടങ്ങളുടെ ഹിസ്റ്ററി (0)</div>
+      <div id="settledCreditContainer"></div>
     </div>
   </div>
 
@@ -1720,7 +1744,8 @@
       DAILY_SALES: 'smart_pos_daily_sales_v2',
       PURCHASES: 'smart_pos_purchases_v2',
       BILL_HISTORY: 'smart_pos_bill_history_v1',
-      CREDIT_LIST: 'smart_pos_credit_list_v1'
+      CREDIT_LIST: 'smart_pos_credit_list_v1',
+      SETTLED_CREDITS: 'smart_pos_settled_credits_v1'
     };
 
     const CATEGORY_LABELS = {
@@ -1764,6 +1789,7 @@
     let purchases = loadPurchases();
     let billHistory = loadBillHistory();
     let creditList = loadCreditList();
+    let settledCredits = loadSettledCredits();
     let cart = [];
     let viewingBillSnapshot = null;
     let currentTab = 'billing';
@@ -2052,6 +2078,38 @@
       updateCreditHeaderButton();
     }
 
+    function loadSettledCredits() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SETTLED_CREDITS);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch {}
+      return [];
+    }
+
+    function persistSettledCredits() {
+      localStorage.setItem(STORAGE_KEYS.SETTLED_CREDITS, JSON.stringify(settledCredits.slice(0, 100)));
+    }
+
+    function recordSettledCredit({ customerName, phone = '', paidAmount, remainingAfter }) {
+      const amt = Math.round((Number(paidAmount) || 0) * 100) / 100;
+      if (amt <= 0) return;
+
+      settledCredits.unshift({
+        id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
+        customerName: String(customerName || '').trim() || 'പേരില്ലാത്ത കസ്റ്റമർ',
+        phone: String(phone || '').trim(),
+        paidAmount: amt,
+        remainingAfter: Math.max(0, Math.round((Number(remainingAfter) || 0) * 100) / 100),
+        date: getFormattedDate(),
+        time: getFormattedTime()
+      });
+      settledCredits = settledCredits.slice(0, 100);
+      persistSettledCredits();
+    }
+
     function getTotalPendingCredit() {
       return Math.round(
         creditList.reduce((sum, c) => sum + (Number(c.amount) || 0), 0) * 100
@@ -2101,6 +2159,8 @@
     }
 
     function openCreditListModal() {
+      const searchEl = document.getElementById('creditSearchInput');
+      if (searchEl) searchEl.value = '';
       renderCreditListModal();
       document.getElementById('creditListModal').classList.add('show');
       pushNavState('modal_credit_list');
@@ -2152,16 +2212,29 @@
 
       if (paidAmt >= currentAmt) {
         creditList = creditList.filter(c => c.id !== id);
+        recordSettledCredit({
+          customerName: entry.customerName,
+          phone: entry.phone,
+          paidAmount: currentAmt,
+          remainingAfter: 0
+        });
         persistCreditList();
         renderCreditListModal();
         alert(`"${entry.customerName}"-ന്റെ മുഴുവൻ കടവും (₹${currentAmt}) ക്ലിയർ ചെയ്തു!`);
       } else {
-        entry.amount = Math.round((currentAmt - paidAmt) * 100) / 100;
+        const remaining = Math.round((currentAmt - paidAmt) * 100) / 100;
+        entry.amount = remaining;
         entry.date = getFormattedDate();
         entry.time = getFormattedTime();
+        recordSettledCredit({
+          customerName: entry.customerName,
+          phone: entry.phone,
+          paidAmount: paidAmt,
+          remainingAfter: remaining
+        });
         persistCreditList();
         renderCreditListModal();
-        alert(`₹${paidAmt} അടച്ചു. ബാക്കി കടം: ₹${entry.amount}`);
+        alert(`₹${paidAmt} അടച്ചു. ബാക്കി കടം: ₹${remaining}`);
       }
     }
 
@@ -2181,32 +2254,73 @@
 
     function renderCreditListModal() {
       const totalCredit = getTotalPendingCredit();
+      const searchEl = document.getElementById('creditSearchInput');
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
       document.getElementById('creditListModalTitle').textContent = `📒 കടം തരാനുള്ളവരുടെ ലിസ്റ്റ് (${creditList.length})`;
       document.getElementById('creditTotalAmount').textContent = `₹${totalCredit}`;
 
+      const filteredCredits = query
+        ? creditList.filter(c =>
+            String(c.customerName || '').toLowerCase().includes(query) ||
+            String(c.phone || '').toLowerCase().includes(query)
+          )
+        : creditList;
+
       const container = document.getElementById('creditListContainer');
-      if (!creditList.length) {
-        container.innerHTML = `<div class="empty-msg">നിലവിൽ കടം ലിസ്റ്റിൽ ആരും ഇല്ല.</div>`;
-        return;
+      if (!filteredCredits.length) {
+        container.innerHTML = query
+          ? `<div class="empty-msg">"${escapeHtml(query)}" എന്ന പേരിൽ കടം ലിസ്റ്റിൽ ആരെയും കണ്ടില്ല.</div>`
+          : `<div class="empty-msg">നിലവിൽ കടം ലിസ്റ്റിൽ ആരും ഇല്ല.</div>`;
+      } else {
+        container.innerHTML = filteredCredits.map(entry => `
+          <div class="credit-card">
+            <div class="history-top">
+              <div style="font-weight:800; font-size:0.96rem; color:#111827;">
+                ${escapeHtml(entry.customerName)}
+                ${entry.phone ? `<span style="font-size:0.78rem; color:#6b7280; font-weight:600;"> • ${escapeHtml(entry.phone)}</span>` : ''}
+              </div>
+              <div class="credit-amt">₹${Number(entry.amount)}</div>
+            </div>
+            <div class="history-meta">${escapeHtml(entry.date)} • ${escapeHtml(entry.time)}</div>
+            ${entry.summary ? `<div class="history-items">${escapeHtml(entry.summary)}</div>` : ''}
+            <div class="history-actions">
+              <button type="button" class="btn-settle" onclick="settleCreditEntry('${entry.id}')">✓ പണം അടച്ചു</button>
+              <button type="button" class="btn-mini-wa" onclick="sendCreditReminderWhatsApp('${entry.id}')">💬 ഓർമ്മിപ്പിക്കുക</button>
+            </div>
+          </div>
+        `).join('');
       }
 
-      container.innerHTML = creditList.map(entry => `
-        <div class="credit-card">
-          <div class="history-top">
-            <div style="font-weight:800; font-size:0.96rem; color:#111827;">
-              ${escapeHtml(entry.customerName)}
-              ${entry.phone ? `<span style="font-size:0.78rem; color:#6b7280; font-weight:600;"> • ${escapeHtml(entry.phone)}</span>` : ''}
+      const filteredSettled = query
+        ? settledCredits.filter(s =>
+            String(s.customerName || '').toLowerCase().includes(query) ||
+            String(s.phone || '').toLowerCase().includes(query)
+          )
+        : settledCredits;
+
+      document.getElementById('settledCreditTitle').textContent = `✅ തിരിച്ചടച്ച കടങ്ങളുടെ ഹിസ്റ്ററി (${settledCredits.length})`;
+      const settledContainer = document.getElementById('settledCreditContainer');
+      if (!filteredSettled.length) {
+        settledContainer.innerHTML = `<div class="empty-msg" style="padding:12px 8px; font-size:0.86rem;">തിരിച്ചടച്ച കടങ്ങളുടെ ഹിസ്റ്ററി നിലവിൽ ഇല്ല.</div>`;
+      } else {
+        settledContainer.innerHTML = filteredSettled.slice(0, 25).map(s => {
+          const statusNote = Number(s.remainingAfter) > 0
+            ? `ബാക്കി കടം: ₹${Number(s.remainingAfter)}`
+            : 'മുഴുവൻ കടവും ക്ലിയർ ചെയ്തു';
+          return `
+            <div class="settled-card">
+              <div class="history-top">
+                <div style="font-weight:800; font-size:0.92rem; color:#065f46;">${escapeHtml(s.customerName)}</div>
+                <div class="history-amt">₹${Number(s.paidAmount)} അടച്ചു</div>
+              </div>
+              <div class="history-meta" style="margin-bottom:0; color:#047857;">
+                ${escapeHtml(s.date)} • ${escapeHtml(s.time)} • ${escapeHtml(statusNote)}
+              </div>
             </div>
-            <div class="credit-amt">₹${Number(entry.amount)}</div>
-          </div>
-          <div class="history-meta">${escapeHtml(entry.date)} • ${escapeHtml(entry.time)}</div>
-          ${entry.summary ? `<div class="history-items">${escapeHtml(entry.summary)}</div>` : ''}
-          <div class="history-actions">
-            <button type="button" class="btn-settle" onclick="settleCreditEntry('${entry.id}')">✓ പണം അടച്ചു</button>
-            <button type="button" class="btn-mini-wa" onclick="sendCreditReminderWhatsApp('${entry.id}')">💬 ഓർമ്മിപ്പിക്കുക</button>
-          </div>
-        </div>
-      `).join('');
+          `;
+        }).join('');
+      }
     }
 
     function saveCompletedBillToHistory(billRows, totalAmt, totalQty, paymentInfo = null, customerName = '') {
