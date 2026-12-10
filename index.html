@@ -1654,7 +1654,7 @@
       <div id="imageBillView" style="display:none; text-align:center;">
         <canvas id="thermalCanvas" width="384" height="500" style="width:100%; max-width:340px; border:1px solid #d5dfd9; border-radius:8px;"></canvas>
         <div style="font-size:0.8rem; color:#5b6e63; margin-top:6px;">
-          കാലി പേപ്പർ ഒഴിവാക്കാൻ ഈ ചിത്രം ഷെയർ ചെയ്ത് പ്രിന്റർ ആപ്പിലേക്ക് അയക്കുക
+          തെർമൽ പ്രിന്ററിലേക്ക് അയക്കേണ്ട മലയാളം ചിത്രം (അക്ഷരങ്ങൾ തെറ്റില്ല)
         </div>
       </div>
 
@@ -1699,9 +1699,9 @@
       </div>
 
       <div class="bill-actions">
-        <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 പ്രിന്റർ ഇമേജ് ഷെയർ / സേവ് ചെയ്യുക</button>
-        <button type="button" class="btn-wa" style="background:#0b6b3a;" onclick="sendToMalayalamPrinterApp()">🖨️ മലയാളം പ്രിന്റർ ആപ്പ് (Direct Link)</button>
+        <button type="button" class="btn-wa" style="background:#0b6b3a;" onclick="sendToMalayalamPrinterApp()">🖨️ മലയാളം പ്രിന്റർ ആപ്പ് (Direct Print)</button>
         <button type="button" class="btn-wa" onclick="sendWhatsAppBill()">💬 വാട്സ്ആപ്പിൽ ബിൽ അയക്കുക</button>
+        <button type="button" class="btn-wa" style="background:#0f766e;" onclick="shareThermalImage()">📤 ഇമേജ് ഷെയർ ചെയ്യുക (WhatsApp / Printer)</button>
         <button type="button" class="btn-next" id="btnNextOrCloseBill" onclick="startNextBill()">✓ അടുത്ത ബിൽ തുടങ്ങുക</button>
       </div>
     </div>
@@ -2019,16 +2019,12 @@
         const salesDoc = await storeRef.collection('daily_sales').doc(today).get();
         if (salesDoc.exists) {
           const data = salesDoc.data();
-          const remoteCount = Number(data.billCount) || 0;
-          const remoteAmount = Math.round((Number(data.totalAmount) || 0) * 100) / 100;
-          if (remoteCount > dailySales.billCount || remoteAmount > dailySales.totalAmount) {
-            dailySales = {
-              date: today,
-              billCount: remoteCount,
-              totalAmount: remoteAmount
-            };
-            persistDailySalesLocalOnly();
-          }
+          dailySales = {
+            date: today,
+            billCount: Number(data.billCount) || 0,
+            totalAmount: Math.round((Number(data.totalAmount) || 0) * 100) / 100
+          };
+          persistDailySalesLocalOnly();
         }
 
         updateDailySummaryUI();
@@ -2502,7 +2498,6 @@
       billHistory.unshift(entry);
       billHistory = billHistory.slice(0, 100);
       persistBillHistory();
-      return entry;
     }
 
     function loadDailySales() {
@@ -3729,7 +3724,6 @@
     }
 
     async function shareThermalImage() {
-      switchBillMode('image');
       renderThermalCanvas();
       const canvas = document.getElementById('thermalCanvas');
       const bill = getActiveBillData();
@@ -3764,18 +3758,16 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        alert('ബിൽ ഇമേജ് ഡൗൺലോഡ് ചെയ്തു. ഗാലറിയിൽ നിന്ന് പ്രിന്റർ ആപ്പിലോ വാട്‌സാപ്പിലോ അയക്കാം.');
+        alert('ഷെയർ മെനു ലഭ്യമല്ല; ബിൽ ഇമേജ് ഡൗൺലോഡ് ചെയ്തു. ഗാലറിയിൽ നിന്ന് പ്രിന്റർ ആപ്പിലോ വാട്‌സാപ്പിലോ അയക്കാം.');
       }, 'image/png');
     }
 
-    function buildThermalReceiptTextFromData(bill, payInfo = null) {
-      if (!bill || !Array.isArray(bill.rows) || !bill.rows.length || Number(bill.total) <= 0) {
-        return '';
-      }
+    function buildThermalReceiptText() {
+      const bill = getActiveBillData();
       const footerText = shopInfo.footerNote || defaultShop.footerNote;
       const lineWidth = Number(shopInfo.paperWidth) === 80 ? 42 : 30;
       const dash = '-'.repeat(lineWidth);
-      const effectivePay = payInfo || getPaymentSummary(bill.total);
+      const payInfo = getPaymentSummary(bill.total);
 
       const itemLines = bill.rows.map(r => {
         const cleanName = formatCleanItemText(r.name);
@@ -3783,12 +3775,12 @@
       });
 
       const paymentLines = [];
-      if (effectivePay.hasCustomInput) {
-        paymentLines.push(`വാങ്ങിയ പണം: ₹${effectivePay.cashReceived}`);
-        if (effectivePay.balanceAmount > 0) {
-          paymentLines.push(`കൊടുക്കാനുള്ള ബാക്കി: ₹${effectivePay.balanceAmount}`);
-        } else if (effectivePay.creditAmount > 0) {
-          paymentLines.push(`കടം / കിട്ടാനുള്ളത്: ₹${effectivePay.creditAmount}`);
+      if (payInfo.hasCustomInput) {
+        paymentLines.push(`വാങ്ങിയ പണം: ₹${payInfo.cashReceived}`);
+        if (payInfo.balanceAmount > 0) {
+          paymentLines.push(`കൊടുക്കാനുള്ള ബാക്കി: ₹${payInfo.balanceAmount}`);
+        } else if (payInfo.creditAmount > 0) {
+          paymentLines.push(`കടം / കിട്ടാനുള്ളത്: ₹${payInfo.creditAmount}`);
         }
       }
 
@@ -3807,31 +3799,14 @@
       ].join('\n');
     }
 
-    function triggerPrinterIntent(receiptText) {
-      if (!receiptText || !receiptText.trim()) return;
+    function sendToMalayalamPrinterApp() {
+      const receiptText = buildThermalReceiptText();
+      if (!receiptText || !receiptText.trim()) {
+        alert('പ്രിന്റ് ചെയ്യാൻ ബിൽ വിവരങ്ങൾ ഒന്നുമില്ല.');
+        return;
+      }
       const printUrl = 'myprint://print?text=' + encodeURIComponent(receiptText);
-      const link = document.createElement('a');
-      link.href = printUrl;
-      link.style.display = 'none';
-      document.body.appendChild(link);
-      link.click();
-      setTimeout(() => {
-        if (link.parentNode) link.parentNode.removeChild(link);
-      }, 400);
-    }
-
-    function sendToMalayalamPrinterApp(customBill = null, customPayInfo = null) {
-      const bill = customBill || getActiveBillData();
-      if (!bill.rows || !bill.rows.length || Number(bill.total) <= 0) {
-        alert('പ്രിന്റ് ചെയ്യാൻ ബിൽ വിവരങ്ങൾ ഒന്നുമില്ല.');
-        return;
-      }
-      const receiptText = buildThermalReceiptTextFromData(bill, customPayInfo);
-      if (!receiptText) {
-        alert('പ്രിന്റ് ചെയ്യാൻ ബിൽ വിവരങ്ങൾ ഒന്നുമില്ല.');
-        return;
-      }
-      triggerPrinterIntent(receiptText);
+      window.location.href = printUrl;
     }
 
     function sendWhatsAppBill() {
@@ -3863,24 +3838,11 @@
 
     function startNextBill() {
       if (viewingBillSnapshot) {
-        const snapshotBill = {
-          rows: viewingBillSnapshot.rows || [],
-          total: Number(viewingBillSnapshot.total) || 0,
-          totalQty: Number(viewingBillSnapshot.totalQty) || 0,
-          dateStr: viewingBillSnapshot.date || getFormattedDate(),
-          timeStr: viewingBillSnapshot.time || getFormattedTime()
-        };
-        const payInfo = getPaymentSummary(snapshotBill.total);
         viewingBillSnapshot = null;
         document.getElementById('customerPhone').value = '';
         const cashInput = document.getElementById('cashReceivedInput');
         if (cashInput) cashInput.value = '';
         closeModal('billModal');
-        updateDailySummaryUI();
-        renderCurrentTab();
-        if (snapshotBill.rows.length > 0 && snapshotBill.total > 0) {
-          triggerPrinterIntent(buildThermalReceiptTextFromData(snapshotBill, payInfo));
-        }
         return;
       }
 
@@ -3891,25 +3853,9 @@
       const customerPhoneInput = document.getElementById('customerPhone');
       const customerName = customerNameInput ? customerNameInput.value.trim() : '';
       const customerPhone = customerPhoneInput ? customerPhoneInput.value.trim() : '';
+      const shouldAutoPrint = billTotal > 0 && cart.length > 0;
 
-      let receiptToPrint = '';
-
-      if (billTotal > 0 && cart.length > 0) {
-        const completedSnapshot = {
-          rows: cart.map(r => ({
-            name: formatCleanItemText(r.name),
-            unitPrice: Number(r.unitPrice),
-            qty: Number(r.qty),
-            total: Number(r.total)
-          })),
-          total: billTotal,
-          totalQty: billQty,
-          dateStr: getFormattedDate(),
-          timeStr: getFormattedTime()
-        };
-
-        receiptToPrint = buildThermalReceiptTextFromData(completedSnapshot, payInfo);
-
+      if (shouldAutoPrint) {
         if (payInfo.creditAmount > 0) {
           const itemSummary = cart
             .map(r => `${formatCleanItemText(r.name)} × ${r.qty}`)
@@ -3922,11 +3868,11 @@
           });
         }
 
+        sendToMalayalamPrinterApp();
         saveCompletedBillToHistory(cart, billTotal, billQty, payInfo, customerName);
         deductCartStockFromItems();
         recordCompletedBill(billTotal);
       }
-
       cart = [];
       if (customerPhoneInput) customerPhoneInput.value = '';
       if (customerNameInput) customerNameInput.value = '';
@@ -3934,13 +3880,7 @@
       if (cashInput) cashInput.value = '';
       updatePaymentBannerUI();
       updateBottomBar();
-      updateDailySummaryUI();
-      renderCurrentTab();
       closeModal('billModal');
-
-      if (receiptToPrint) {
-        triggerPrinterIntent(receiptToPrint);
-      }
     }
 
     function openBillHistoryModal() {
