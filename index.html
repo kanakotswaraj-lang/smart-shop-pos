@@ -229,6 +229,18 @@
       max-width: 100%;
     }
 
+    .btn-pnl-open {
+      background: rgba(22, 163, 74, 0.12);
+      color: #0b6b3a;
+      border: 1px solid rgba(22, 163, 74, 0.28);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .btn-history-open {
       background: rgba(0, 122, 255, 0.11);
       color: var(--ios-blue);
@@ -290,6 +302,46 @@
       font-weight: 800;
       color: #111827;
       margin-top: 2px;
+    }
+
+    .pnl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .pnl-box {
+      background: #f9fafb;
+      border: 1px solid var(--ios-sep);
+      border-radius: 15px;
+      padding: 11px 12px;
+    }
+
+    .pnl-status-banner {
+      padding: 12px 14px;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+      background: #e9f6ef;
+      color: #0b6b3a;
+      border: 1px solid #bbf7d0;
+    }
+
+    .pnl-status-banner.watch {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .pnl-note {
+      font-size: 0.78rem;
+      color: #6b7280;
+      line-height: 1.45;
+      background: #f4f4f6;
+      padding: 10px 12px;
+      border-radius: 12px;
     }
 
     .filter-bar {
@@ -1166,6 +1218,7 @@
         <div class="daily-top">
           <div class="daily-heading" id="dailySummaryHeading">📊 ഇന്നത്തെ കച്ചവട കണക്ക്</div>
           <div class="daily-btns">
+            <button type="button" class="btn-pnl-open" onclick="openProfitLossModal()">📈 ലാഭനഷ്ടം</button>
             <button type="button" class="btn-credit-open" id="btnCreditListHeader" onclick="openCreditListModal()">📒 കടം (₹0)</button>
             <button type="button" class="btn-history-open" onclick="openBillHistoryModal()">📜 ഹിസ്റ്ററി</button>
             <button type="button" class="btn-reset-day" onclick="resetDailySummary()">പുതുക്കുക</button>
@@ -1331,6 +1384,41 @@
       <span id="bottomTotal">₹0</span>
     </button>
     <button class="btn-bill-open" onclick="openBillModal()">ബിൽ 📄</button>
+  </div>
+
+  <!-- Profit & Loss Overview Modal -->
+  <div class="modal-backdrop" id="pnlModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">📈 കച്ചവട അവസ്ഥ & ലാഭനഷ്ട കണക്ക്</div>
+        <button class="btn-close" onclick="closeModal('pnlModal')">✕</button>
+      </div>
+
+      <div class="pnl-status-banner" id="pnlStatusBanner">കച്ചവട കണക്ക് തയ്യാറാകുന്നു...</div>
+
+      <div class="pnl-grid">
+        <div class="pnl-box">
+          <div class="stat-label">ആകെ വിൽപ്പന (ബില്ലുകൾ)</div>
+          <div class="stat-value" style="color:#0b6b3a;" id="pnlTotalSales">₹0</div>
+        </div>
+        <div class="pnl-box">
+          <div class="stat-label">ആകെ പർച്ചേസ് ചെലവ്</div>
+          <div class="stat-value" style="color:#1f2937;" id="pnlTotalPurchase">₹0</div>
+        </div>
+        <div class="pnl-box">
+          <div class="stat-label">വിൽപ്പന − പർച്ചേസ് വ്യത്യാസം</div>
+          <div class="stat-value" id="pnlDiffAmount">₹0</div>
+        </div>
+        <div class="pnl-box">
+          <div class="stat-label">കിട്ടാനുള്ള കടം</div>
+          <div class="stat-value" style="color:var(--ios-red);" id="pnlPendingCredit">₹0</div>
+        </div>
+      </div>
+
+      <div class="pnl-note">
+        <strong>ശ്രദ്ധിക്കുക:</strong> ഈ കണക്ക് രേഖപ്പെടുത്തിയ വിൽപ്പന ബില്ലുകളും, പർച്ചേസ് എൻട്രികളിൽ ചേർത്ത വാങ്ങൽ തുകയും, കടം ലിസ്റ്റിലെ തുകയും അടിസ്ഥാനമാക്കിയുള്ളതാണ്. യഥാർത്ഥ അക്കൗണ്ടിംഗ് ലാഭം പൂർണ്ണമായി അറിയാൻ വിറ്റ സാധനങ്ങളുടെ വാങ്ങൽ വിലയും നിലവിലുള്ള സ്റ്റോക്ക് വിലയും കണക്കിലെടുക്കേണ്ടതാണ്.
+      </div>
+    </div>
   </div>
 
   <!-- Edit Saved Item Modal -->
@@ -1745,7 +1833,8 @@
       PURCHASES: 'smart_pos_purchases_v2',
       BILL_HISTORY: 'smart_pos_bill_history_v1',
       CREDIT_LIST: 'smart_pos_credit_list_v1',
-      SETTLED_CREDITS: 'smart_pos_settled_credits_v1'
+      SETTLED_CREDITS: 'smart_pos_settled_credits_v1',
+      CUMULATIVE_SALES: 'smart_pos_cumulative_sales_v1'
     };
 
     const CATEGORY_LABELS = {
@@ -1790,6 +1879,7 @@
     let billHistory = loadBillHistory();
     let creditList = loadCreditList();
     let settledCredits = loadSettledCredits();
+    let cumulativeSales = loadCumulativeSales();
     let cart = [];
     let viewingBillSnapshot = null;
     let currentTab = 'billing';
@@ -2060,6 +2150,70 @@
 
     function persistBillHistory() {
       localStorage.setItem(STORAGE_KEYS.BILL_HISTORY, JSON.stringify(billHistory.slice(0, 100)));
+    }
+
+    function loadCumulativeSales() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.CUMULATIVE_SALES);
+        if (raw !== null) {
+          const num = parseFloat(raw);
+          if (!isNaN(num) && num >= 0) {
+            return Math.round(num * 100) / 100;
+          }
+        }
+      } catch {}
+      const fromHistory = billHistory.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
+      const initial = Math.max(fromHistory, Number(dailySales.totalAmount) || 0);
+      const rounded = Math.round(initial * 100) / 100;
+      localStorage.setItem(STORAGE_KEYS.CUMULATIVE_SALES, String(rounded));
+      return rounded;
+    }
+
+    function addToCumulativeSales(amount) {
+      const amt = Math.round((Number(amount) || 0) * 100) / 100;
+      if (amt <= 0) return;
+      cumulativeSales = Math.round((cumulativeSales + amt) * 100) / 100;
+      localStorage.setItem(STORAGE_KEYS.CUMULATIVE_SALES, String(cumulativeSales));
+    }
+
+    function getTotalPurchaseCost() {
+      return Math.round(
+        purchases.reduce((sum, p) => sum + (Number(p.cost) || 0), 0) * 100
+      ) / 100;
+    }
+
+    function openProfitLossModal() {
+      const totalSales = Math.round((Number(cumulativeSales) || 0) * 100) / 100;
+      const totalPurchase = getTotalPurchaseCost();
+      const pendingCredit = getTotalPendingCredit();
+      const diff = Math.round((totalSales - totalPurchase) * 100) / 100;
+
+      document.getElementById('pnlTotalSales').textContent = `₹${totalSales}`;
+      document.getElementById('pnlTotalPurchase').textContent = `₹${totalPurchase}`;
+      document.getElementById('pnlPendingCredit').textContent = `₹${pendingCredit}`;
+
+      const diffEl = document.getElementById('pnlDiffAmount');
+      const bannerEl = document.getElementById('pnlStatusBanner');
+
+      if (diff > 0) {
+        diffEl.textContent = `+₹${diff}`;
+        diffEl.style.color = '#0b6b3a';
+        bannerEl.className = 'pnl-status-banner';
+        bannerEl.textContent = `✓ വിൽപ്പന പർച്ചേസിനേക്കാൾ ₹${diff} കൂടുതലാണ് (നല്ല നിലയിൽ)`;
+      } else if (diff < 0) {
+        diffEl.textContent = `-₹${Math.abs(diff)}`;
+        diffEl.style.color = 'var(--ios-red)';
+        bannerEl.className = 'pnl-status-banner watch';
+        bannerEl.textContent = `⚠️ പർച്ചേസ് ചെലവ് വിൽപ്പനയേക്കാൾ ₹${Math.abs(diff)} കൂടുതലാണ് (ശ്രദ്ധിക്കുക)`;
+      } else {
+        diffEl.textContent = `₹0`;
+        diffEl.style.color = '#111827';
+        bannerEl.className = 'pnl-status-banner';
+        bannerEl.textContent = `വിൽപ്പനയും പർച്ചേസ് ചെലവും തുല്യമാണ് (₹${totalSales})`;
+      }
+
+      document.getElementById('pnlModal').classList.add('show');
+      pushNavState('modal_pnl');
     }
 
     function loadCreditList() {
@@ -2380,9 +2534,11 @@
       if (dailySales.date !== today) {
         dailySales = { date: today, billCount: 0, totalAmount: 0 };
       }
+      const amt = Math.round((Number(amount) || 0) * 100) / 100;
       dailySales.billCount += 1;
-      dailySales.totalAmount = Math.round((dailySales.totalAmount + Number(amount || 0)) * 100) / 100;
+      dailySales.totalAmount = Math.round((dailySales.totalAmount + amt) * 100) / 100;
       persistDailySales();
+      addToCumulativeSales(amt);
       updateDailySummaryUI();
     }
 
