@@ -3598,49 +3598,50 @@
 
       const targetWidth = is80mm ? 576 : 384;
       const scale = is80mm ? 1.45 : 1;
-      const fontScale = isLarge ? 1.16 : 1;
+      const fontScale = isLarge ? 1.32 : 1.12;
 
       const extraPaymentLines = payInfo.hasCustomInput
         ? (payInfo.balanceAmount > 0 || payInfo.creditAmount > 0 ? 2 : 1)
         : 0;
 
-      const rowHeight = Math.round(86 * scale * (isLarge ? 1.08 : 1));
-      const estimatedHeight = Math.round((330 + extraPaymentLines * 34) * scale) + bill.rows.length * rowHeight;
+      const rowHeight = Math.round(96 * scale * fontScale);
+      const estimatedHeight = Math.round((360 + extraPaymentLines * 38) * scale * fontScale) + bill.rows.length * rowHeight;
 
       canvas.width = targetWidth;
-      canvas.height = Math.max(Math.round(440 * scale), estimatedHeight);
+      canvas.height = Math.max(Math.round(460 * scale), estimatedHeight);
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const padX = Math.round(14 * scale);
-      const indentX = Math.round(22 * scale);
+      const padX = Math.round(12 * scale);
+      const indentX = Math.round(20 * scale);
       const rightEdge = canvas.width - padX;
-      const maxSingleLineWidth = Math.round(240 * scale);
+      const maxSingleLineWidth = Math.round(215 * scale);
 
-      const titleFont = Math.round(26 * scale * fontScale);
+      const titleFont = Math.round(27 * scale * fontScale);
       const metaFont = Math.round(17 * scale * fontScale);
-      const itemFont = Math.round(20 * scale * fontScale);
-      const subItemFont = Math.round(19 * scale * fontScale);
-      const rateFont = Math.round(16 * scale * fontScale);
-      const totalFont = Math.round(24 * scale * fontScale);
-      const footerFont = Math.round(18 * scale * fontScale);
+      const itemFont = Math.round(21 * scale * fontScale);
+      const subItemFont = Math.round(20 * scale * fontScale);
+      const rateFont = Math.round(17 * scale * fontScale);
+      const totalFont = Math.round(26 * scale * fontScale);
+      const footerFont = Math.round(19 * scale * fontScale);
 
       ctx.fillStyle = '#000000';
       ctx.textAlign = 'center';
       ctx.font = `bold ${titleFont}px sans-serif`;
-      ctx.fillText(shopInfo.name, canvas.width / 2, Math.round(38 * scale));
+      ctx.fillText(shopInfo.name, canvas.width / 2, Math.round(40 * scale));
 
       ctx.font = `bold ${metaFont}px sans-serif`;
-      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, Math.round(66 * scale));
-      ctx.fillText(`തീയതി: ${bill.dateStr} | ${bill.timeStr}`, canvas.width / 2, Math.round(92 * scale));
+      ctx.fillText(`${shopInfo.place} | ${shopInfo.phone}`, canvas.width / 2, Math.round(68 * scale * (isLarge ? 1.08 : 1)));
+      ctx.fillText(`തീയതി: ${bill.dateStr} | ${bill.timeStr}`, canvas.width / 2, Math.round(96 * scale * (isLarge ? 1.08 : 1)));
 
       const dashLine = is80mm
         ? '------------------------------------------------------------'
         : '----------------------------------------';
-      ctx.fillText(dashLine, canvas.width / 2, Math.round(116 * scale));
+      let y = Math.round(124 * scale * (isLarge ? 1.1 : 1));
+      ctx.fillText(dashLine, canvas.width / 2, y);
 
-      let y = Math.round(148 * scale);
+      y += Math.round(32 * scale * fontScale);
 
       bill.rows.forEach(row => {
         const cleanName = formatCleanItemText(row.name);
@@ -3653,7 +3654,7 @@
 
         if (nameWidth > maxSingleLineWidth) {
           ctx.fillText(cleanName, padX, y);
-          y += Math.round(26 * scale * (isLarge ? 1.08 : 1));
+          y += Math.round(28 * scale * fontScale);
           ctx.font = `bold ${subItemFont}px sans-serif`;
           ctx.fillText(qtyAmountStr, indentX, y);
           ctx.textAlign = 'right';
@@ -3664,17 +3665,17 @@
           ctx.fillText(priceRightStr, rightEdge, y);
         }
 
-        y += Math.round(24 * scale * (isLarge ? 1.08 : 1));
+        y += Math.round(26 * scale * fontScale);
         ctx.textAlign = 'left';
         ctx.font = `bold ${rateFont}px sans-serif`;
         ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, indentX, y);
-        y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
+        y += Math.round(36 * scale * fontScale);
       });
 
       ctx.textAlign = 'center';
       ctx.font = `bold ${metaFont}px sans-serif`;
       ctx.fillText(dashLine, canvas.width / 2, y);
-      y += Math.round(28 * scale);
+      y += Math.round(30 * scale * fontScale);
 
       ctx.textAlign = 'left';
       ctx.font = `bold ${itemFont}px sans-serif`;
@@ -3682,7 +3683,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillText(`${bill.totalQty} എണ്ണം`, rightEdge, y);
-      y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
+      y += Math.round(36 * scale * fontScale);
 
       ctx.textAlign = 'left';
       ctx.font = `bold ${totalFont}px sans-serif`;
@@ -3690,7 +3691,7 @@
 
       ctx.textAlign = 'right';
       ctx.fillText(`₹${bill.total}`, rightEdge, y);
-      y += Math.round(34 * scale * (isLarge ? 1.08 : 1));
+      y += Math.round(36 * scale * fontScale);
 
       if (payInfo.hasCustomInput) {
         ctx.textAlign = 'left';
@@ -3698,7 +3699,7 @@
         ctx.fillText('വാങ്ങിയ പണം:', padX, y);
         ctx.textAlign = 'right';
         ctx.fillText(`₹${payInfo.cashReceived}`, rightEdge, y);
-        y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+        y += Math.round(34 * scale * fontScale);
 
         if (payInfo.balanceAmount > 0) {
           ctx.textAlign = 'left';
@@ -3706,18 +3707,18 @@
           ctx.fillText('കൊടുക്കാനുള്ള ബാക്കി:', padX, y);
           ctx.textAlign = 'right';
           ctx.fillText(`₹${payInfo.balanceAmount}`, rightEdge, y);
-          y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+          y += Math.round(34 * scale * fontScale);
         } else if (payInfo.creditAmount > 0) {
           ctx.textAlign = 'left';
           ctx.font = `bold ${itemFont}px sans-serif`;
           ctx.fillText('കടം / കിട്ടാനുള്ളത്:', padX, y);
           ctx.textAlign = 'right';
           ctx.fillText(`₹${payInfo.creditAmount}`, rightEdge, y);
-          y += Math.round(32 * scale * (isLarge ? 1.08 : 1));
+          y += Math.round(34 * scale * fontScale);
         }
       }
 
-      y += Math.round(14 * scale);
+      y += Math.round(16 * scale);
       ctx.textAlign = 'center';
       ctx.font = `bold ${footerFont}px sans-serif`;
       ctx.fillText(shopInfo.footerNote || defaultShop.footerNote, canvas.width / 2, y);
