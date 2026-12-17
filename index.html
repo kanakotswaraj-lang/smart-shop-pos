@@ -3837,14 +3837,13 @@
       window.open(url, '_blank');
     }
 
-    async function startNextBill() {
+    function startNextBill() {
       if (viewingBillSnapshot) {
         viewingBillSnapshot = null;
         document.getElementById('customerPhone').value = '';
         const cashInput = document.getElementById('cashReceivedInput');
         if (cashInput) cashInput.value = '';
         closeModal('billModal');
-        switchTab('billing');
         return;
       }
 
@@ -3855,37 +3854,8 @@
       const customerPhoneInput = document.getElementById('customerPhone');
       const customerName = customerNameInput ? customerNameInput.value.trim() : '';
       const customerPhone = customerPhoneInput ? customerPhoneInput.value.trim() : '';
-      const shouldPrint = billTotal > 0 && cart.length > 0;
 
-      if (shouldPrint) {
-        renderThermalCanvas();
-        const canvas = document.getElementById('thermalCanvas');
-        const bill = getActiveBillData();
-
-        await new Promise((resolve) => {
-          canvas.toBlob(async (blob) => {
-            if (!blob) {
-              resolve();
-              return;
-            }
-            const fileName = `bill-${bill.dateStr}.png`;
-            const file = new File([blob], fileName, { type: 'image/png' });
-
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              try {
-                await navigator.share({
-                  files: [file],
-                  title: `${shopInfo.name} - ബിൽ`,
-                  text: `${shopInfo.name} (${bill.dateStr})`
-                });
-              } catch (err) {
-                // ഷെയർ ക്യാൻസൽ ചെയ്താലും ബിൽ കണക്ക് സേവ് ആകും
-              }
-            }
-            resolve();
-          }, 'image/png');
-        });
-
+      if (billTotal > 0 && cart.length > 0) {
         if (payInfo.creditAmount > 0) {
           const itemSummary = cart
             .map(r => `${formatCleanItemText(r.name)} × ${r.qty}`)
@@ -3911,7 +3881,13 @@
       updatePaymentBannerUI();
       updateBottomBar();
       closeModal('billModal');
-      switchTab('billing');
+
+      if (currentTab !== 'billing') {
+        switchTab('billing');
+      } else {
+        renderCurrentTab();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function openBillHistoryModal() {
