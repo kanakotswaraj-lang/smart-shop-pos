@@ -562,7 +562,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-top: 4px;
       min-width: 0;
     }
@@ -731,6 +732,19 @@
       font-weight: 700;
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(11, 107, 58, 0.22);
+    }
+
+    .btn-danger-outline {
+      width: 100%;
+      background: rgba(255, 59, 48, 0.08);
+      color: var(--ios-red);
+      border: 1px solid rgba(255, 59, 48, 0.35);
+      padding: 12px 14px;
+      border-radius: 15px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
     }
 
     .saved-list-item {
@@ -2019,6 +2033,7 @@
       </div>
 
       <button type="button" class="btn-primary" onclick="saveShopSettings()">സേവ് ചെയ്യുക</button>
+      <button type="button" class="btn-danger-outline" onclick="clearCurrentStoreData()">🗑️ ഈ കടയുടെ കണക്കുകൾ മുഴുവൻ മായ്ക്കുക</button>
     </div>
   </div>
 
@@ -2033,9 +2048,8 @@
       measurementId: "G-LT1K1D7RTC"
     };
 
-    const STORAGE_KEYS = {
+    const BASE_KEYS = {
       ITEMS: 'smart_pos_items_v5',
-      SHOP: 'smart_pos_shop_v5',
       DAILY_SALES: 'smart_pos_daily_sales_v2',
       PURCHASES: 'smart_pos_purchases_v2',
       BILL_HISTORY: 'smart_pos_bill_history_v1',
@@ -2043,6 +2057,8 @@
       SETTLED_CREDITS: 'smart_pos_settled_credits_v1',
       CUMULATIVE_SALES: 'smart_pos_cumulative_sales_v1'
     };
+
+    const SHOP_KEY = 'smart_pos_shop_v5';
 
     const CATEGORY_LABELS = {
       tea_snack: '☕ ചായ & കടി (ഹോട്ടൽ)',
@@ -2085,13 +2101,13 @@
     let firebaseConnected = false;
 
     let shopInfo = loadShop();
-    let items = loadItems();
-    let dailySales = loadDailySales();
-    let purchases = loadPurchases();
-    let billHistory = loadBillHistory();
-    let creditList = loadCreditList();
-    let settledCredits = loadSettledCredits();
-    let cumulativeSales = loadCumulativeSales();
+    let items = [];
+    let dailySales = { date: getFormattedDate(), billCount: 0, totalAmount: 0 };
+    let purchases = [];
+    let billHistory = [];
+    let creditList = [];
+    let settledCredits = [];
+    let cumulativeSales = 0;
     let cart = [];
     let viewingBillSnapshot = null;
     let currentTab = 'billing';
@@ -2105,6 +2121,37 @@
     let activePortionItem = null;
     let selectedGrams = 0;
     let isHandlingBack = false;
+
+    function storeKey(baseKey, storeId = getStoreId()) {
+      return `${baseKey}__${storeId}`;
+    }
+
+    function loadStoreState() {
+      items = loadItems();
+      dailySales = loadDailySales();
+      purchases = loadPurchases();
+      billHistory = loadBillHistory();
+      creditList = loadCreditList();
+      settledCredits = loadSettledCredits();
+      cumulativeSales = loadCumulativeSales();
+      cart = [];
+      viewingBillSnapshot = null;
+    }
+
+    function clearCurrentStoreData() {
+      const storeId = getStoreId();
+      if (!confirm(`"${shopInfo.name}" (${storeId}) കടയുടെ ബില്ലുകൾ, കടം, പർച്ചേസ്, സാധനങ്ങൾ എന്നിവ മുഴുവൻ മായ്ക്കണോ?`)) return;
+      Object.values(BASE_KEYS).forEach(baseKey => {
+        localStorage.removeItem(storeKey(baseKey, storeId));
+        if (storeId === 'default_shop') localStorage.removeItem(baseKey);
+      });
+      loadStoreState();
+      updateDailySummaryUI();
+      updateBottomBar();
+      renderCurrentTab();
+      closeModal('settingsModal');
+      alert('ഈ കടയുടെ കണക്കുകൾ മായ്ച്ചു.');
+    }
 
     function pushNavState(tag) {
       if (isHandlingBack) return;
@@ -2172,7 +2219,7 @@
           shopInfo = { ...defaultShop, ...shopDoc.data(), storeId };
           shopInfo.paperWidth = Number(shopInfo.paperWidth) === 80 ? 80 : 58;
           shopInfo.fontSize = shopInfo.fontSize === 'large' ? 'large' : 'normal';
-          localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo));
+          localStorage.setItem(SHOP_KEY, JSON.stringify(shopInfo));
           document.getElementById('displayShopName').textContent = shopInfo.name;
         }
         const today = getFormattedDate();
@@ -2212,20 +2259,26 @@
     function getFormattedTime() { return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); }
 
     function loadShop() {
+      let merged = { ...defaultShop };
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SHOP);
-        const merged = raw ? { ...defaultShop, ...JSON.parse(raw) } : { ...defaultShop };
-        merged.storeId = sanitizeStoreId(merged.storeId);
-        merged.footerNote = String(merged.footerNote || defaultShop.footerNote).trim() || defaultShop.footerNote;
-        merged.paperWidth = Number(merged.paperWidth) === 80 ? 80 : 58;
-        merged.fontSize = merged.fontSize === 'large' ? 'large' : 'normal';
-        return merged;
-      } catch { return { ...defaultShop }; }
+        const raw = localStorage.getItem(SHOP_KEY);
+        if (raw) merged = { ...defaultShop, ...JSON.parse(raw) };
+      } catch {}
+      try {
+        const urlStore = new URLSearchParams(window.location.search).get('store');
+        if (urlStore) merged.storeId = sanitizeStoreId(urlStore);
+      } catch {}
+      merged.storeId = sanitizeStoreId(merged.storeId);
+      merged.footerNote = String(merged.footerNote || defaultShop.footerNote).trim() || defaultShop.footerNote;
+      merged.paperWidth = Number(merged.paperWidth) === 80 ? 80 : 58;
+      merged.fontSize = merged.fontSize === 'large' ? 'large' : 'normal';
+      return merged;
     }
 
     function loadItems() {
+      const key = storeKey(BASE_KEYS.ITEMS);
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.ITEMS);
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.ITEMS) : null);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
@@ -2233,27 +2286,43 @@
           }
         }
       } catch {}
-      localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(defaultItems));
+      localStorage.setItem(key, JSON.stringify(defaultItems));
       return [...defaultItems];
     }
 
-    function persistItemsLocalOnly() { localStorage.setItem(STORAGE_KEYS.ITEMS, JSON.stringify(items)); }
+    function persistItemsLocalOnly() { localStorage.setItem(storeKey(BASE_KEYS.ITEMS), JSON.stringify(items)); }
     function persistItems() { persistItemsLocalOnly(); }
 
-    function loadPurchases() { try { const raw = localStorage.getItem(STORAGE_KEYS.PURCHASES); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch {} return []; }
-    function persistPurchases(newEntry = null) { localStorage.setItem(STORAGE_KEYS.PURCHASES, JSON.stringify(purchases)); if (newEntry) pushPurchaseToFirebase(newEntry); }
-    function loadBillHistory() { try { const raw = localStorage.getItem(STORAGE_KEYS.BILL_HISTORY); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch {} return []; }
-    function persistBillHistory() { localStorage.setItem(STORAGE_KEYS.BILL_HISTORY, JSON.stringify(billHistory.slice(0, 100))); }
+    function loadPurchases() {
+      const key = storeKey(BASE_KEYS.PURCHASES);
+      try {
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.PURCHASES) : null);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch {}
+      return [];
+    }
+    function persistPurchases(newEntry = null) { localStorage.setItem(storeKey(BASE_KEYS.PURCHASES), JSON.stringify(purchases)); if (newEntry) pushPurchaseToFirebase(newEntry); }
+
+    function loadBillHistory() {
+      const key = storeKey(BASE_KEYS.BILL_HISTORY);
+      try {
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.BILL_HISTORY) : null);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch {}
+      return [];
+    }
+    function persistBillHistory() { localStorage.setItem(storeKey(BASE_KEYS.BILL_HISTORY), JSON.stringify(billHistory.slice(0, 100))); }
 
     function loadCumulativeSales() {
+      const key = storeKey(BASE_KEYS.CUMULATIVE_SALES);
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.CUMULATIVE_SALES);
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.CUMULATIVE_SALES) : null);
         if (raw !== null) { const num = parseFloat(raw); if (!isNaN(num) && num >= 0) return Math.round(num * 100) / 100; }
       } catch {}
       const fromHistory = billHistory.reduce((sum, b) => sum + (Number(b.total) || 0), 0);
       const initial = Math.max(fromHistory, Number(dailySales.totalAmount) || 0);
       const rounded = Math.round(initial * 100) / 100;
-      localStorage.setItem(STORAGE_KEYS.CUMULATIVE_SALES, String(rounded));
+      localStorage.setItem(key, String(rounded));
       return rounded;
     }
 
@@ -2261,12 +2330,11 @@
       const amt = Math.round((Number(amount) || 0) * 100) / 100;
       if (amt <= 0) return;
       cumulativeSales = Math.round((cumulativeSales + amt) * 100) / 100;
-      localStorage.setItem(STORAGE_KEYS.CUMULATIVE_SALES, String(cumulativeSales));
+      localStorage.setItem(storeKey(BASE_KEYS.CUMULATIVE_SALES), String(cumulativeSales));
     }
 
     function getTotalPurchaseCost() { return Math.round(purchases.reduce((sum, p) => sum + (Number(p.cost) || 0), 0) * 100) / 100; }
 
-    /* -------- Date-based Category Statement -------- */
     function getEveningCategoryStatement(targetDate = getFormattedDate()) {
       const totals = {};
       Object.keys(CATEGORY_LABELS).forEach(k => { totals[k] = 0; });
@@ -2378,10 +2446,25 @@
       pushNavState('modal_pnl');
     }
 
-    function loadCreditList() { try { const raw = localStorage.getItem(STORAGE_KEYS.CREDIT_LIST); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch {} return []; }
-    function persistCreditList() { localStorage.setItem(STORAGE_KEYS.CREDIT_LIST, JSON.stringify(creditList)); updateCreditHeaderButton(); }
-    function loadSettledCredits() { try { const raw = localStorage.getItem(STORAGE_KEYS.SETTLED_CREDITS); if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; } } catch {} return []; }
-    function persistSettledCredits() { localStorage.setItem(STORAGE_KEYS.SETTLED_CREDITS, JSON.stringify(settledCredits.slice(0, 100))); }
+    function loadCreditList() {
+      const key = storeKey(BASE_KEYS.CREDIT_LIST);
+      try {
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.CREDIT_LIST) : null);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch {}
+      return [];
+    }
+    function persistCreditList() { localStorage.setItem(storeKey(BASE_KEYS.CREDIT_LIST), JSON.stringify(creditList)); updateCreditHeaderButton(); }
+
+    function loadSettledCredits() {
+      const key = storeKey(BASE_KEYS.SETTLED_CREDITS);
+      try {
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.SETTLED_CREDITS) : null);
+        if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) return p; }
+      } catch {}
+      return [];
+    }
+    function persistSettledCredits() { localStorage.setItem(storeKey(BASE_KEYS.SETTLED_CREDITS), JSON.stringify(settledCredits.slice(0, 100))); }
 
     function recordSettledCredit({ customerName, phone = '', paidAmount, remainingAfter }) {
       const amt = Math.round((Number(paidAmount) || 0) * 100) / 100;
@@ -2512,11 +2595,15 @@
 
     function loadDailySales() {
       const today = getFormattedDate();
-      try { const raw = localStorage.getItem(STORAGE_KEYS.DAILY_SALES); if (raw) { const p = JSON.parse(raw); if (p && p.date === today) return { date: today, billCount: Number(p.billCount) || 0, totalAmount: Math.round((Number(p.totalAmount) || 0) * 100) / 100 }; } } catch {}
-      const fresh = { date: today, billCount: 0, totalAmount: 0 }; localStorage.setItem(STORAGE_KEYS.DAILY_SALES, JSON.stringify(fresh)); return fresh;
+      const key = storeKey(BASE_KEYS.DAILY_SALES);
+      try {
+        const raw = localStorage.getItem(key) || (getStoreId() === 'default_shop' ? localStorage.getItem(BASE_KEYS.DAILY_SALES) : null);
+        if (raw) { const p = JSON.parse(raw); if (p && p.date === today) return { date: today, billCount: Number(p.billCount) || 0, totalAmount: Math.round((Number(p.totalAmount) || 0) * 100) / 100 }; }
+      } catch {}
+      const fresh = { date: today, billCount: 0, totalAmount: 0 }; localStorage.setItem(key, JSON.stringify(fresh)); return fresh;
     }
 
-    function persistDailySalesLocalOnly() { localStorage.setItem(STORAGE_KEYS.DAILY_SALES, JSON.stringify(dailySales)); }
+    function persistDailySalesLocalOnly() { localStorage.setItem(storeKey(BASE_KEYS.DAILY_SALES), JSON.stringify(dailySales)); }
     function persistDailySales() { persistDailySalesLocalOnly(); pushDailySalesToFirebase(); }
 
     function recordCompletedBill(amount) {
@@ -2554,6 +2641,7 @@
     function normalizePackSize(rawVal) { const t = (rawVal || '').trim(); if (!t) return ''; return /^\d+(\.\d+)?$/.test(t) ? `${t}g` : t; }
 
     function initApp() {
+      loadStoreState();
       document.getElementById('displayShopName').textContent = shopInfo.name;
       document.getElementById('stmtDateInput').value = getIsoDateString();
       handleNewCategoryChange();
@@ -2692,7 +2780,6 @@
       container.innerHTML = purchases.slice(0, 25).map(p => `<div class="saved-list-item"><div><div style="font-weight:700;">${escapeHtml(p.itemName)} (+${p.type === 'weight' ? `${p.qty}g` : `${p.qty} എണ്ണം`})</div><div style="font-size:0.82rem; color:#6b7280;">${p.date} • ${p.time}${p.cost > 0 ? ` • തുക: ₹${p.cost}` : ''}</div></div><span class="item-tag">സ്റ്റോക്ക് ചേർത്തു</span></div>`).join('');
     }
 
-    /* Hotel category hides packet option */
     function handleNewCategoryChange() {
       const cat = document.getElementById('newCategory').value;
       const isHotel = cat === 'tea_snack';
@@ -3091,10 +3178,19 @@
     async function saveShopSettings() {
       const prevStoreId = getStoreId(); const nextStoreId = sanitizeStoreId(document.getElementById('settingStoreId').value);
       shopInfo = { storeId: nextStoreId, name: document.getElementById('settingShopName').value.trim() || defaultShop.name, place: document.getElementById('settingShopPlace').value.trim() || defaultShop.place, phone: document.getElementById('settingShopPhone').value.trim() || defaultShop.phone, footerNote: (document.getElementById('settingFooterNote').value || '').trim() || defaultShop.footerNote, paperWidth: Number(document.getElementById('settingPaperWidth').value) === 80 ? 80 : 58, fontSize: document.getElementById('settingFontSize').value === 'large' ? 'large' : 'normal' };
-      localStorage.setItem(STORAGE_KEYS.SHOP, JSON.stringify(shopInfo)); document.getElementById('displayShopName').textContent = shopInfo.name; updateDateAndSyncLabel(); updatePrinterBadge();
+      localStorage.setItem(SHOP_KEY, JSON.stringify(shopInfo));
+      document.getElementById('displayShopName').textContent = shopInfo.name;
+      updateDateAndSyncLabel(); updatePrinterBadge();
+      if (prevStoreId !== nextStoreId) {
+        loadStoreState();
+        updateDailySummaryUI();
+        updateBottomBar();
+        renderCurrentTab();
+        if (firebaseConnected) await syncFromFirebaseOnce();
+      } else {
+        await pushShopToFirebase();
+      }
       if (document.getElementById('billModal').classList.contains('show')) { renderTextBill(); renderThermalCanvas(); }
-      if (prevStoreId !== nextStoreId && firebaseConnected) { dailySales = { date: getFormattedDate(), billCount: 0, totalAmount: 0 }; persistDailySalesLocalOnly(); await syncFromFirebaseOnce(); }
-      else await pushShopToFirebase();
       closeModal('settingsModal');
     }
 
