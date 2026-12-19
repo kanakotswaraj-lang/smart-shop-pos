@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only allow access under pos_stores; block deleting sales/bills/data
+    match /pos_stores/{storeId}/{document=**} {
+      allow read, create, update: if true;
+      allow delete: if false;
+    }
+
+    // Block all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
