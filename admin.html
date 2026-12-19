@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Smart POS Admin Panel</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans Malayalam', system-ui, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding-bottom: 40px; }
+    .top { background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; padding: 16px 14px; position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; }
+    .top h1 { font-size: 1.06rem; font-weight: 800; }
+    .top p { font-size: 0.74rem; opacity: 0.8; margin-top: 2px; }
+    .container { max-width: 720px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 14px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    .card h2 { font-size: 0.94rem; font-weight: 800; margin-bottom: 10px; color: #0f172a; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 6px; text-align: center; }
+    .stat-num { font-size: 1.2rem; font-weight: 800; color: #0f172a; }
+    .stat-lbl { font-size: 0.68rem; color: #64748b; font-weight: 700; margin-top: 2px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 12px; font-size: 0.88rem; background: #f8fafc; color: #0f172a; outline: none; }
+    input:focus, select:focus { border-color: #2563eb; background: #fff; }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: #475569; margin: 8px 0 4px; }
+    .btn { border: none; border-radius: 12px; padding: 10px 13px; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-amber { background: #f59e0b; color: #111827; }
+    .btn-red { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-soft { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+    .trial-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pill { padding: 9px 6px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
+    .pill.active { background: #dcfce7; border-color: #16a34a; color: #166534; }
+    .store-card { border: 1px solid #e2e8f0; border-radius: 16px; padding: 12px; margin-bottom: 10px; background: #fcfdff; }
+    .store-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .store-name { font-weight: 800; font-size: 0.94rem; }
+    .store-id { font-size: 0.74rem; color: #64748b; }
+    .badge { font-size: 0.7rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+    .badge.trial { background: #dbeafe; color: #1d4ed8; }
+    .badge.active { background: #dcfce7; color: #166534; }
+    .badge.expired { background: #fef3c7; color: #92400e; }
+    .badge.blocked { background: #fee2e2; color: #b91c1c; }
+    .store-meta { font-size: 0.78rem; color: #334155; margin-bottom: 9px; line-height: 1.45; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .actions .btn { padding: 7px 10px; font-size: 0.74rem; border-radius: 10px; }
+    .lock-screen { position: fixed; inset: 0; background: linear-gradient(135deg, #0f172a, #1e293b); display: flex; justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+    .lock-box { width: 100%; max-width: 340px; background: #fff; border-radius: 22px; padding: 22px 18px; text-align: center; }
+    .empty { text-align: center; padding: 18px; color: #64748b; font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div id="pinScreen" class="lock-screen">
+    <div class="lock-box">
+      <div style="font-size:2.2rem; margin-bottom:6px;">🔐</div>
+      <h2 style="font-size:1.1rem; font-weight:800; margin-bottom:4px;">Smart POS Admin</h2>
+      <p style="font-size:0.78rem; color:#64748b; margin-bottom:14px;">തുടരാൻ Admin PIN നൽകുക (ആദ്യ PIN: 2026)</p>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Admin PIN" style="text-align:center; font-size:1.1rem; letter-spacing:4px; margin-bottom:10px;" />
+      <button class="btn btn-dark" style="width:100%;" onclick="verifyPin()">പ്രവേശിക്കുക</button>
+      <div id="pinError" style="color:#b91c1c; font-size:0.78rem; font-weight:700; margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <div class="top">
+    <div>
+      <h1>🛡️ Smart POS Admin Panel</h1>
+      <p id="connStatus">Firebase ബന്ധിപ്പിക്കുന്നു...</p>
+    </div>
+    <button class="btn btn-soft" onclick="loadAllStores()" style="padding:7px 11px; font-size:0.74rem;">🔄 പുതുക്കുക</button>
+  </div>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><div class="stat-num" id="stTotal">0</div><div class="stat-lbl">ആകെ</div></div>
+      <div class="stat"><div class="stat-num" id="stTrial" style="color:#2563eb;">0</div><div class="stat-lbl">ട്രയൽ</div></div>
+      <div class="stat"><div class="stat-num" id="stActive" style="color:#16a34a;">0</div><div class="stat-lbl">ആക്റ്റീവ്</div></div>
+      <div class="stat"><div class="stat-num" id="stExp" style="color:#dc2626;">0</div><div class="stat-lbl">കഴിഞ്ഞത്</div></div>
+    </div>
+
+    <div class="card">
+      <h2>⚙️ പുതിയ കടകൾക്കുള്ള ട്രയൽ & അഡ്മിൻ സെറ്റിംഗ്സ്</h2>
+      <label>ഡിഫോൾട്ട് സൗജന്യ ട്രയൽ</label>
+      <div class="trial-pills" id="trialPills">
+        <button class="pill" data-days="7" onclick="selectDefaultTrial(7)">7 ദിവസം</button>
+        <button class="pill active" data-days="15" onclick="selectDefaultTrial(15)">15 ദിവസം</button>
+        <button class="pill" data-days="30" onclick="selectDefaultTrial(30)">30 ദിവസം</button>
+      </div>
+      <label>അഡ്മിൻ WhatsApp നമ്പർ (91 ചേർത്ത്)</label>
+      <input type="tel" id="cfgWhatsapp" placeholder="919847000000" />
+      <label>പുതിയ Admin PIN (മാറ്റണമെങ്കിൽ മാത്രം)</label>
+      <input type="password" id="cfgNewPin" inputmode="numeric" placeholder="ഉദാ: 4321" />
+      <button class="btn btn-green" style="width:100%; margin-top:10px;" onclick="saveAdminConfig()">💾 സെറ്റിംഗ്സ് സേവ് ചെയ്യുക</button>
+    </div>
+
+    <div class="card">
+      <h2>➕ കട നേരിട്ട് ചേർക്കുക / പുതുക്കുക</h2>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>Store ID *</label><input type="text" id="addStoreId" placeholder="shop_kozhikode_01" /></div>
+        <div><label>ദിവസങ്ങൾ</label><input type="number" id="addDays" value="15" min="1" /></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label>കടയുടെ പേര്</label><input type="text" id="addShopName" placeholder="ബേക്കറി പേര്" /></div>
+        <div><label>ഫോൺ നമ്പർ</label><input type="tel" id="addPhone" placeholder="9847000000" /></div>
+      </div>
+      <button class="btn btn-blue" style="width:100%; margin-top:10px;" onclick="addOrUpdateStore()">ചേർക്കുക / ട്രയൽ നൽകുക</button>
+    </div>
+
+    <div class="card">
+      <h2>🏪 രജിസ്റ്റർ ചെയ്ത കടകൾ</h2>
+      <input type="text" id="storeSearch" placeholder="🔍 കടയുടെ പേരോ Store ID-യോ തിരയുക..." oninput="renderStores()" style="margin-bottom:10px;" />
+      <div id="storesList"><div class="empty">ലോഡ് ചെയ്യുന്നു...</div></div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyD2lIKj-GOs7RfEPDdFUiaQz3QBqJXI5Yk",
+      authDomain: "smartshop-pos-b357a.firebaseapp.com",
+      projectId: "smartshop-pos-b357a",
+      storageBucket: "smartshop-pos-b357a.firebasestorage.app",
+      messagingSenderId: "724036419583",
+      appId: "1:724036419583:web:6e2b40fad384a7cdfbb1ca",
+      measurementId: "G-LT1K1D7RTC"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    const db = firebase.firestore();
+
+    let adminCfg = { defaultTrialDays: 15, adminWhatsApp: '919847000000', adminPin: '2026' };
+    let allStores = [];
+
+    function isoToday() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function addDaysIso(iso, days) {
+      const base = (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso) && daysLeft(iso) >= 0) ? iso : isoToday();
+      const d = new Date(base + 'T00:00:00');
+      d.setDate(d.getDate() + Number(days || 0));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function daysLeft(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return -1;
+      const t = new Date(isoToday() + 'T00:00:00');
+      const e = new Date(iso + 'T00:00:00');
+      return Math.ceil((e - t) / (1000 * 60 * 60 * 24));
+    }
+    function fmtDate(iso) {
+      if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '-';
+      const [y, m, d] = iso.split('-');
+      return `${d}-${m}-${y}`;
+    }
+    function cleanId(v) {
+      return String(v || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    }
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function loadConfig() {
+      try {
+        const snap = await db.collection('pos_admin').doc('config').get();
+        if (snap.exists) {
+          adminCfg = { ...adminCfg, ...snap.data() };
+        }
+        document.getElementById('connStatus').textContent = 'Firebase ബന്ധിപ്പിച്ചു (smartshop-pos-b357a)';
+      } catch (e) {
+        document.getElementById('connStatus').textContent = 'Firebase കണക്ഷൻ പരിശോധിക്കുക';
+      }
+      selectDefaultTrial(Number(adminCfg.defaultTrialDays) || 15);
+      document.getElementById('cfgWhatsapp').value = adminCfg.adminWhatsApp || '919847000000';
+    }
+
+    async function verifyPin() {
+      await loadConfig();
+      const entered = (document.getElementById('pinInput').value || '').trim();
+      if (entered === String(adminCfg.adminPin || '2026')) {
+        document.getElementById('pinScreen').style.display = 'none';
+        loadAllStores();
+      } else {
+        document.getElementById('pinError').textContent = 'തെറ്റായ PIN. വീണ്ടും ശ്രമിക്കുക.';
+      }
+    }
+
+    function selectDefaultTrial(days) {
+      adminCfg.defaultTrialDays = Number(days) || 15;
+      document.querySelectorAll('#trialPills .pill').forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.days) === adminCfg.defaultTrialDays);
+      });
+    }
+
+    async function saveAdminConfig() {
+      const wa = (document.getElementById('cfgWhatsapp').value || '').replace(/\D/g, '') || '919847000000';
+      const newPin = (document.getElementById('cfgNewPin').value || '').trim();
+      const payload = {
+        defaultTrialDays: Number(adminCfg.defaultTrialDays) || 15,
+        adminWhatsApp: wa,
+        adminPin: newPin || String(adminCfg.adminPin || '2026'),
+        updatedAt: new Date().toISOString()
+      };
+      await db.collection('pos_admin').doc('config').set(payload, { merge: true });
+      adminCfg = payload;
+      document.getElementById('cfgNewPin').value = '';
+      alert('✓ അഡ്മിൻ സെറ്റിംഗ്സ് സേവ് ചെയ്തു!');
+    }
+
+    async function loadAllStores() {
+      try {
+        const snap = await db.collection('pos_admin_stores').get();
+        allStores = snap.docs.map(d => ({ storeId: d.id, ...d.data() }));
+        allStores.sort((a, b) => String(a.expiresAt || '').localeCompare(String(b.expiresAt || '')));
+        renderStores();
+      } catch (e) {
+        document.getElementById('storesList').innerHTML = `<div class="empty">കടകൾ ലോഡ് ചെയ്യാനായില്ല. Firestore Rules Publish ചെയ്തോ എന്ന് പരിശോധിക്കുക.</div>`;
+      }
+    }
+
+    async function extendStore(storeId, days, planLabel, newStatus = 'active') {
+      const existing = allStores.find(s => s.storeId === storeId) || { storeId };
+      const expiresAt = addDaysIso(existing.expiresAt, days);
+      const data = {
+        storeId,
+        shopName: existing.shopName || storeId,
+        phone: existing.phone || '',
+        status: newStatus,
+        planName: planLabel,
+        startedAt: existing.startedAt || isoToday(),
+        expiresAt,
+        reminderDays: 3,
+        adminWhatsApp: adminCfg.adminWhatsApp || '919847000000',
+        updatedAt: new Date().toISOString()
+      };
+      await db.collection('pos_stores').doc(storeId).collection('meta').doc('subscription').set(data, { merge: true });
+      await db.collection('pos_admin_stores').doc(storeId).set(data, { merge: true });
+      await loadAllStores();
+    }
+
+    async function toggleBlockStore(storeId, blockNow) {
+      const existing = allStores.find(s => s.storeId === storeId);
+      if (!existing) return;
+      const newStatus = blockNow ? 'blocked' : (daysLeft(existing.expiresAt) >= 0 ? 'active' : 'expired');
+      const data = { status: newStatus, updatedAt: new Date().toISOString() };
+      await db.collection('pos_stores').doc(storeId).collection('meta').doc('subscription').set(data, { merge: true });
+      await db.collection('pos_admin_stores').doc(storeId).set(data, { merge: true });
+      await loadAllStores();
+    }
+
+    async function addOrUpdateStore() {
+      const storeId = cleanId(document.getElementById('addStoreId').value);
+      const days = Math.max(1, Number(document.getElementById('addDays').value) || 15);
+      const shopName = (document.getElementById('addShopName').value || '').trim() || storeId;
+      const phone = (document.getElementById('addPhone').value || '').trim();
+      if (!storeId) { alert('Store ID നൽകുക.'); return; }
+      const expiresAt = addDaysIso(isoToday(), days);
+      const data = {
+        storeId,
+        shopName,
+        phone,
+        status: days <= 30 ? 'trial' : 'active',
+        planName: days <= 30 ? `ട്രയൽ (${days} ദിവസം)` : `പ്ലാൻ (${days} ദിവസം)`,
+        startedAt: isoToday(),
+        expiresAt,
+        reminderDays: 3,
+        adminWhatsApp: adminCfg.adminWhatsApp || '919847000000',
+        updatedAt: new Date().toISOString()
+      };
+      await db.collection('pos_stores').doc(storeId).collection('meta').doc('subscription').set(data, { merge: true });
+      await db.collection('pos_admin_stores').doc(storeId).set(data, { merge: true });
+      ['addStoreId', 'addShopName', 'addPhone'].forEach(id => { document.getElementById(id).value = ''; });
+      await loadAllStores();
+      alert(`✓ ${shopName} (${storeId}) ചേർത്തു! അവസാന തീയതി: ${fmtDate(expiresAt)}`);
+    }
+
+    function sendReminderWa(storeId) {
+      const s = allStores.find(x => x.storeId === storeId);
+      if (!s) return;
+      const rem = daysLeft(s.expiresAt);
+      const msg = rem >= 0
+        ? `നമസ്കാരം ${s.shopName}, നിങ്ങളുടെ Smart POS പ്ലാൻ ${fmtDate(s.expiresAt)}-ന് (ബാക്കി ${rem} ദിവസം) അവസാനിക്കും. തുടരാൻ പുതുക്കുക.`
+        : `നമസ്കാരം ${s.shopName}, നിങ്ങളുടെ Smart POS പ്ലാൻ കാലാവധി (${fmtDate(s.expiresAt)}) കഴിഞ്ഞിരിക്കുന്നു. തുടരാൻ ദയവായി പുതുക്കുക.`;
+      let p = String(s.phone || '').replace(/\D/g, '');
+      if (p.length === 10) p = '91' + p;
+      window.open(p ? `https://wa.me/${p}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function renderStores() {
+      const q = (document.getElementById('storeSearch').value || '').trim().toLowerCase();
+      let trialCount = 0, activeCount = 0, expCount = 0;
+      allStores.forEach(s => {
+        const rem = daysLeft(s.expiresAt);
+        if (s.status === 'blocked' || rem < 0) expCount++;
+        else if (s.status === 'active') activeCount++;
+        else trialCount++;
+      });
+      document.getElementById('stTotal').textContent = allStores.length;
+      document.getElementById('stTrial').textContent = trialCount;
+      document.getElementById('stActive').textContent = activeCount;
+      document.getElementById('stExp').textContent = expCount;
+
+      const list = q ? allStores.filter(s => `${s.shopName} ${s.storeId} ${s.phone}`.toLowerCase().includes(q)) : allStores;
+      const el = document.getElementById('storesList');
+      if (!list.length) { el.innerHTML = `<div class="empty">കടകളൊന്നും കാണില്ല.</div>`; return; }
+
+      el.innerHTML = list.map(s => {
+        const rem = daysLeft(s.expiresAt);
+        const eff = s.status === 'blocked' ? 'blocked' : (rem < 0 ? 'expired' : (s.status === 'active' ? 'active' : 'trial'));
+        const badgeText = eff === 'blocked' ? 'ബ്ലോക്ക്' : (eff === 'expired' ? 'കാലാവധി കഴിഞ്ഞു' : (eff === 'active' ? 'ആക്റ്റീവ്' : 'ട്രയൽ'));
+        return `
+          <div class="store-card">
+            <div class="store-head">
+              <div>
+                <div class="store-name">${esc(s.shopName || s.storeId)}</div>
+                <div class="store-id">ID: ${esc(s.storeId)}${s.phone ? ` • ${esc(s.phone)}` : ''}</div>
+              </div>
+              <span class="badge ${eff}">${badgeText}</span>
+            </div>
+            <div class="store-meta">
+              പ്ലാൻ: <strong>${esc(s.planName || '-')}</strong><br/>
+              അവസാന തീയതി: <strong>${fmtDate(s.expiresAt)}</strong> (${rem >= 0 ? `ബാക്കി ${rem} ദിവസം` : `${Math.abs(rem)} ദിവസം കഴിഞ്ഞു`})
+            </div>
+            <div class="actions">
+              <button class="btn btn-soft" onclick="extendStore('${esc(s.storeId)}', 7, 'ട്രയൽ (7 ദിവസം)', 'trial')">+7d</button>
+              <button class="btn btn-soft" onclick="extendStore('${esc(s.storeId)}', 15, 'ട്രയൽ (15 ദിവസം)', 'trial')">+15d</button>
+              <button class="btn btn-green" onclick="extendStore('${esc(s.storeId)}', 30, '1 മാസം പ്ലാൻ', 'active')">+30d</button>
+              <button class="btn btn-blue" onclick="extendStore('${esc(s.storeId)}', 365, '1 വർഷം പ്ലാൻ', 'active')">+1Yr</button>
+              <button class="btn ${eff === 'blocked' ? 'btn-amber' : 'btn-red'}" onclick="toggleBlockStore('${esc(s.storeId)}', ${eff !== 'blocked'})">${eff === 'blocked' ? 'Unblock' : 'Block'}</button>
+              <button class="btn btn-soft" onclick="sendReminderWa('${esc(s.storeId)}')">💬 WA</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  </script>
+</body>
+</html>
