@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="സ്മാർട്ട് POS" />
   <meta name="theme-color" content="#0b6b3a" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b6b3a'/%3E%3Cstop offset='100%25' stop-color='%2316a34a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='36' y='34' width='108' height='112' rx='14' fill='%23ffffff' fill-opacity='0.96'/%3E%3Crect x='52' y='54' width='76' height='12' rx='6' fill='%230b6b3a'/%3E%3Crect x='52' y='76' width='54' height='10' rx='5' fill='%239eb3a7'/%3E%3Crect x='52' y='94' width='64' height='10' rx='5' fill='%239eb3a7'/%3E%3Ccircle cx='126' cy='124' r='24' fill='%23ffbe0b'/%3E%3Ctext x='126' y='132' text-anchor='middle' font-size='26' font-weight='800' fill='%2316221b' font-family='sans-serif'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b6b3a'/%3E%3Cstop offset='100%25' stop-color='%2316a34a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Crect x='36' y='34' width='108' height='112' rx='14' fill='%3E%3Crect x='52' y='54' width='76' height='12' rx='6' fill='%230b6b3a'/%3E%3Crect x='52' y='76' width='54' height='10' rx='5' fill='%239eb3a7'/%3E%3Crect x='52' y='94' width='64' height='10' rx='5' fill='%239eb3a7'/%3E%3Ccircle cx='126' cy='124' r='24' fill='%23ffbe0b'/%3E%3Ctext x='126' y='132' text-anchor='middle' font-size='26' font-weight='800' fill='%2316221b' font-family='sans-serif'%3E%E2%82%B9%3C/text%3E%3C/svg%3E" />
   <title>സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ POS</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" type="text/javascript"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -24,6 +24,7 @@
       --ios-bg: #f2f2f7;
       --ios-card: #ffffff;
       --ios-sep: #e5e5ea;
+      --header-h: 120px;
     }
 
     * {
@@ -170,7 +171,7 @@
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--ios-sep);
       position: sticky;
-      top: 120px;
+      top: var(--header-h, 120px);
       z-index: 15;
     }
 
@@ -230,10 +231,7 @@
       max-width: 100%;
     }
 
-    .btn-pnl-open {
-      background: rgba(22, 163, 74, 0.12);
-      color: #0b6b3a;
-      border: 1px solid rgba(22, 163, 74, 0.28);
+    .btn-pnl-open, .btn-stmt-open, .btn-history-open, .btn-credit-open, .btn-reset-day {
       padding: 6px 10px;
       border-radius: 999px;
       font-size: 0.73rem;
@@ -242,53 +240,11 @@
       white-space: nowrap;
     }
 
-    .btn-stmt-open {
-      background: rgba(124, 58, 237, 0.12);
-      color: var(--ios-purple);
-      border: 1px solid rgba(124, 58, 237, 0.28);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-history-open {
-      background: rgba(0, 122, 255, 0.11);
-      color: var(--ios-blue);
-      border: 1px solid rgba(0, 122, 255, 0.24);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-credit-open {
-      background: rgba(255, 59, 48, 0.11);
-      color: var(--ios-red);
-      border: 1px solid rgba(255, 59, 48, 0.26);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-reset-day {
-      background: #f2f2f7;
-      color: #374151;
-      border: 1px solid #d1d5db;
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .btn-pnl-open { background: rgba(22, 163, 74, 0.12); color: #0b6b3a; border: 1px solid rgba(22, 163, 74, 0.28); }
+    .btn-stmt-open { background: rgba(124, 58, 237, 0.12); color: var(--ios-purple); border: 1px solid rgba(124, 58, 237, 0.28); }
+    .btn-history-open { background: rgba(0, 122, 255, 0.11); color: var(--ios-blue); border: 1px solid rgba(0, 122, 255, 0.24); font-weight: 700; }
+    .btn-credit-open { background: rgba(255, 59, 48, 0.11); color: var(--ios-red); border: 1px solid rgba(255, 59, 48, 0.26); }
+    .btn-reset-day { background: #f2f2f7; color: #374151; border: 1px solid #d1d5db; font-weight: 700; }
 
     .daily-stats {
       display: grid;
@@ -304,1275 +260,175 @@
       min-width: 0;
     }
 
-    .stat-label {
-      font-size: 0.76rem;
-      color: #4b5563;
-      font-weight: 700;
-    }
-
-    .stat-value {
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #111827;
-      margin-top: 2px;
-    }
-
-    .stmt-date-bar {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .stmt-date-input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 13px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      background: #f9fafb;
-      color: #111827;
-    }
-
-    .btn-today-stmt {
-      background: #eef8f2;
-      color: #0b6b3a;
-      border: 1px solid #bbf7d0;
-      padding: 10px 12px;
-      border-radius: 13px;
-      font-weight: 800;
-      font-size: 0.8rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .stmt-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 12px;
-      background: #f9fafb;
-      border: 1px solid var(--ios-sep);
-      border-radius: 14px;
-      margin-bottom: 8px;
-      font-weight: 700;
-      font-size: 0.94rem;
-    }
-
-    .stmt-row.total {
-      background: #eef8f2;
-      border-color: #bbf7d0;
-      color: #0b6b3a;
-      font-size: 1.04rem;
-      font-weight: 800;
-      margin-top: 10px;
-    }
-
-    .pnl-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 9px;
-      margin-bottom: 12px;
-    }
-
-    .pnl-box {
-      background: #f9fafb;
-      border: 1px solid var(--ios-sep);
-      border-radius: 15px;
-      padding: 11px 12px;
-    }
-
-    .pnl-status-banner {
-      padding: 12px 14px;
-      border-radius: 15px;
-      font-weight: 800;
-      font-size: 0.92rem;
-      margin-bottom: 12px;
-      background: #e9f6ef;
-      color: #0b6b3a;
-      border: 1px solid #bbf7d0;
-    }
-
-    .pnl-status-banner.watch {
-      background: #fffbeb;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-
-    .pnl-note {
-      font-size: 0.78rem;
-      color: #6b7280;
-      line-height: 1.45;
-      background: #f4f4f6;
-      padding: 10px 12px;
-      border-radius: 12px;
-    }
-
-    .filter-bar {
-      display: flex;
-      gap: 7px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 12px;
-      scrollbar-width: none;
-    }
-
-    .filter-bar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .filter-chip {
-      background: var(--ios-card);
-      color: #1f2937;
-      border: 1px solid #d1d5db;
-      padding: 7px 13px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    .filter-chip.active {
-      background: var(--ios-green-dark);
-      color: #fff;
-      border-color: var(--ios-green-dark);
-      box-shadow: 0 2px 8px rgba(11, 107, 58, 0.24);
-    }
-
-    .open-card {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      border-radius: 20px;
-      padding: 13px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-
-    .open-card > div:first-child {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .open-title {
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: #78350f;
-      line-height: 1.3;
-    }
-
-    .open-sub {
-      font-size: 0.8rem;
-      color: #92400e;
-      margin-top: 2px;
-    }
-
-    .btn-orange {
-      background: var(--ios-orange);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(255, 149, 0, 0.26);
-    }
-
-    .grid-cards {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .item-card {
-      background: var(--ios-card);
-      border-radius: 20px;
-      padding: 12px;
-      border: 1px solid var(--ios-sep);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      min-width: 0;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .item-card:active {
-      transform: scale(0.975);
-    }
-
-    .item-name {
-      font-weight: 700;
-      font-size: 0.96rem;
-      color: #111827;
-      line-height: 1.3;
-      word-break: break-word;
-    }
-
-    .item-pack {
-      display: inline-block;
-      background: #e6f4ec;
-      color: #0b6b3a;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      margin-left: 4px;
-    }
-
-    .item-cat {
-      display: inline-block;
-      font-size: 0.72rem;
-      color: #6b7280;
-      margin-top: 3px;
-    }
-
-    .item-stock {
-      font-size: 0.74rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: #0b6b3a;
-    }
-
-    .item-stock.low {
-      color: var(--ios-red);
-    }
-
-    .item-barcode {
-      font-size: 0.72rem;
-      color: #6b7280;
-      margin-top: 2px;
-      word-break: break-all;
-    }
-
-    .item-bottom {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-      min-width: 0;
-    }
-
-    .item-price {
-      font-weight: 800;
-      color: #0b6b3a;
-      font-size: 0.82rem;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .item-tag {
-      font-size: 0.68rem;
-      background: #f2f2f7;
-      color: #1f2937;
-      padding: 4px 7px;
-      border-radius: 999px;
-      font-weight: 700;
-      white-space: nowrap;
-      flex-shrink: 0;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .form-card {
-      background: var(--ios-card);
-      border-radius: 20px;
-      padding: 15px;
-      border: 1px solid var(--ios-sep);
-      margin-bottom: 14px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-    }
-
-    .form-title {
-      font-size: 1.02rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      color: #111827;
-    }
-
-    .form-sub {
-      font-size: 0.82rem;
-      color: #6b7280;
-      margin-bottom: 12px;
-    }
-
-    .field-group {
-      margin-bottom: 12px;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: #1f2937;
-    }
-
-    .input-box, .select-box {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #d1d5db;
-      border-radius: 13px;
-      font-size: 0.95rem;
-      outline: none;
-      background: #f9fafb;
-      color: #111827;
-    }
-
-    .input-box:focus, .select-box:focus {
-      border-color: var(--ios-green-dark);
-      background: #ffffff;
-    }
-
-    .type-toggle {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .type-toggle.two-col {
-      grid-template-columns: 1fr 1fr;
-    }
-
-    .type-btn {
-      padding: 10px 6px;
-      border: 1px solid #d1d5db;
-      background: #f9fafb;
-      border-radius: 13px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      color: #374151;
-    }
-
-    .type-btn.active {
-      border-color: var(--ios-green-dark);
-      background: #e9f6ef;
-      color: #0b6b3a;
-      box-shadow: 0 2px 6px rgba(11, 107, 58, 0.12);
-    }
-
-    .portion-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .portion-card-btn {
-      padding: 16px 8px;
-      border: 1.5px solid #d1d5db;
-      background: #f9fafb;
-      border-radius: 16px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .portion-card-btn:active {
-      background: #e9f6ef;
-      border-color: var(--ios-green-dark);
-    }
-
-    .portion-label {
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: #111827;
-    }
-
-    .portion-price {
-      font-weight: 800;
-      font-size: 1.05rem;
-      color: #0b6b3a;
-    }
-
-    .quick-weights {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .qw-btn {
-      padding: 7px 4px;
-      border: 1px solid #d1d5db;
-      background: #f2f2f7;
-      border-radius: 11px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      color: #111827;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background: linear-gradient(180deg, #16a34a, #0b6b3a);
-      color: #fff;
-      border: none;
-      padding: 13px 14px;
-      border-radius: 15px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(11, 107, 58, 0.22);
-    }
-
-    .btn-danger-outline {
-      width: 100%;
-      background: rgba(255, 59, 48, 0.08);
-      color: var(--ios-red);
-      border: 1px solid rgba(255, 59, 48, 0.35);
-      padding: 12px 14px;
-      border-radius: 15px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .saved-list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 0;
-      border-bottom: 1px solid var(--ios-sep);
-      gap: 8px;
-    }
-
-    .saved-list-item:last-child {
-      border-bottom: none;
-    }
-
-    .saved-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .btn-edit {
-      background: rgba(0, 122, 255, 0.12);
-      color: var(--ios-blue);
-      border: none;
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-delete {
-      background: rgba(255, 59, 48, 0.12);
-      color: var(--ios-red);
-      border: none;
-      padding: 7px 11px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.78rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .bottom-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(19, 38, 27, 0.94);
-      backdrop-filter: blur(14px);
-      color: #fff;
-      padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      z-index: 30;
-      box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.18);
-    }
-
-    .cart-summary-btn {
-      flex: 1;
-      min-width: 0;
-      background: var(--ios-yellow);
-      color: #111827;
-      border: none;
-      padding: 11px 12px;
-      border-radius: 15px;
-      font-weight: 800;
-      font-size: 0.84rem;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-    }
-
-    .btn-bill-open {
-      background: #19a95c;
-      color: #fff;
-      border: none;
-      padding: 11px 15px;
-      border-radius: 15px;
-      font-weight: 800;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      box-shadow: 0 2px 10px rgba(25, 169, 92, 0.32);
-    }
-
-    /* === AI ASSISTANT FLOATING BUTTON & CHAT SHEET === */
-    .ai-fab {
-      position: fixed;
-      right: 12px;
-      bottom: calc(74px + env(safe-area-inset-bottom));
-      z-index: 35;
-      background: linear-gradient(135deg, #4f46e5, #7c3aed);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 9px 14px;
-      font-size: 0.8rem;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(79, 70, 229, 0.34);
-    }
-
-    .ai-mode-pill {
-      display: inline-block;
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: #eef2ff;
-      color: #4338ca;
-      border: 1px solid #c7d2fe;
-      margin-top: 2px;
-    }
-
-    .ai-chat-box {
-      background: #f8fafc;
-      border: 1px solid var(--ios-sep);
-      border-radius: 16px;
-      padding: 12px;
-      min-height: 200px;
-      max-height: 300px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-bottom: 10px;
-    }
-
-    .ai-msg {
-      max-width: 88%;
-      padding: 9px 12px;
-      border-radius: 14px;
-      font-size: 0.86rem;
-      line-height: 1.45;
-      white-space: pre-line;
-      word-break: break-word;
-    }
-
-    .ai-msg.user {
-      align-self: flex-end;
-      background: #111827;
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .ai-msg.bot {
-      align-self: flex-start;
-      background: #ffffff;
-      color: #111827;
-      border: 1px solid var(--ios-sep);
-      border-bottom-left-radius: 4px;
-    }
-
-    .ai-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .ai-chip {
-      background: #f3f4f6;
-      color: #1f2937;
-      border: 1px solid #d1d5db;
-      border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ai-input-row {
-      display: flex;
-      gap: 7px;
-      align-items: center;
-    }
-
-    .ai-mic-btn {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      border: 1px solid #c7d2fe;
-      background: #eef2ff;
-      color: #4338ca;
-      font-size: 1.05rem;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ai-mic-btn.listening {
-      background: #fee2e2;
-      border-color: #f87171;
-      color: #b91c1c;
-    }
-
-    .ai-inline-add {
-      margin-top: 8px;
-      padding: 9px;
-      border-radius: 11px;
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .ai-inline-add-row {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .ai-inline-add input {
-      min-width: 0;
-      padding: 7px 9px;
-      border-radius: 8px;
-      border: 1px solid #86efac;
-      font-size: 0.8rem;
-      background: #fff;
-      color: #111827;
-    }
-
-    .ai-inline-add button {
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.76rem;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .ai-send-btn {
-      background: #4f46e5;
-      color: #fff;
-      border: none;
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.48);
-      backdrop-filter: blur(5px);
-      display: none;
-      justify-content: center;
-      align-items: flex-end;
-      z-index: 50;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-sheet {
-      background: #fff;
-      width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
-      overflow-y: auto;
-      border-radius: 24px 24px 0 0;
-      padding: 18px 16px calc(26px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 1.06rem;
-      font-weight: 800;
-    }
-
-    .btn-close {
-      background: #f2f2f7;
-      color: #374151;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .weight-presets {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 7px;
-      margin: 10px 0 12px;
-    }
-
-    .preset-btn {
-      padding: 9px 4px;
-      border: 1px solid #d1d5db;
-      background: #f2f2f7;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.84rem;
-      cursor: pointer;
-      color: #111827;
-    }
-
-    .preset-btn.selected {
-      background: var(--ios-green-dark);
-      color: #fff;
-      border-color: var(--ios-green-dark);
-    }
-
-    .calc-preview {
-      background: #eef8f2;
-      padding: 11px 13px;
-      border-radius: 13px;
-      font-weight: 800;
-      color: #0b6b3a;
-      margin-top: 8px;
-      font-size: 0.95rem;
-    }
-
-    .payment-box {
-      background: #f9fafb;
-      border: 1px solid var(--ios-sep);
-      border-radius: 16px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-
-    .quick-cash-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 5px;
-      margin-top: 8px;
-    }
-
-    .cash-chip-btn {
-      padding: 8px 3px;
-      border: 1px solid #d1d5db;
-      background: #fff;
-      color: #111827;
-      border-radius: 11px;
-      font-weight: 800;
-      font-size: 0.72rem;
-      cursor: pointer;
-      white-space: nowrap;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-    }
-
-    .cash-chip-btn.credit-btn {
-      background: rgba(255, 59, 48, 0.1);
-      border-color: rgba(255, 59, 48, 0.28);
-      color: var(--ios-red);
-    }
-
-    .payment-status-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      background: #e9f6ef;
-      color: #0b6b3a;
-      border: 1px solid #bce0cb;
-    }
-
-    .payment-status-box.balance {
-      background: #e6f7ed;
-      color: #065f46;
-      border-color: #6ee7b7;
-    }
-
-    .payment-status-box.credit {
-      background: rgba(255, 59, 48, 0.1);
-      color: var(--ios-red);
-      border-color: rgba(255, 59, 48, 0.28);
-    }
-
-    .credit-customer-box {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed #fca5a5;
-    }
-
-    .cart-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--ios-sep);
-      gap: 8px;
-    }
-
-    .cart-row > div:first-child {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      border: 1px solid #d1d5db;
-      background: #f2f2f7;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-      color: #111827;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .summary-box {
-      background: #f4f8f5;
-      border: 1px solid #dbe6df;
-      border-radius: 15px;
-      padding: 12px;
-      margin-top: 12px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      margin: 6px 0;
-      font-weight: 700;
-      font-size: 0.92rem;
-    }
-
-    .bill-box {
-      border: 1px dashed #9eb3a7;
-      border-radius: 15px;
-      padding: 13px;
-      background: #fcfefd;
-      margin-bottom: 12px;
-    }
-
-    .bill-shop {
-      text-align: center;
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-
-    .bill-meta {
-      text-align: center;
-      font-size: 0.8rem;
-      color: #55685d;
-      margin: 4px 0 10px;
-    }
-
-    .bill-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 6px 0;
-      font-size: 0.92rem;
-    }
-
-    .bill-total {
-      border-top: 1px solid #cfd8d2;
-      margin-top: 10px;
-      padding-top: 10px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 800;
-      font-size: 1.05rem;
-    }
-
-    .bill-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      margin-top: 12px;
-    }
-
-    .btn-wa {
-      width: 100%;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      padding: 12px 14px;
-      border-radius: 15px;
-      font-weight: 800;
-      font-size: 0.9rem;
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.2);
-    }
-
-    .btn-next {
-      width: 100%;
-      background: #064e2a;
-      color: #fff;
-      border: none;
-      padding: 13px 14px;
-      border-radius: 15px;
-      font-weight: 800;
-      font-size: 0.94rem;
-      cursor: pointer;
-      text-align: center;
-      box-shadow: 0 4px 12px rgba(6, 78, 42, 0.24);
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: #f2f2f7;
-      padding: 4px;
-      border-radius: 13px;
-      margin-bottom: 12px;
-    }
-
-    .mode-btn {
-      padding: 8px 6px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      font-weight: 700;
-      font-size: 0.82rem;
-      cursor: pointer;
-      color: #4b5563;
-    }
-
-    .mode-btn.active {
-      background: #fff;
-      color: #0b6b3a;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
-    }
-
-    #scanner-box {
-      width: 100%;
-      min-height: 180px;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 10px;
-      background: #f5f8f6;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .scanner-status {
-      font-size: 0.82rem;
-      color: #374151;
-      background: #f2f2f7;
-      padding: 8px 12px;
-      border-radius: 11px;
-      margin-bottom: 10px;
-    }
-
-    .badge-new {
-      display: inline-block;
-      background: #fef3c7;
-      color: #92400e;
-      font-weight: 700;
-      font-size: 0.76rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-    }
-
-    .section-divider {
-      font-size: 0.9rem;
-      font-weight: 800;
-      color: #0b6b3a;
-      margin: 14px 0 10px;
-      padding-top: 12px;
-      border-top: 1px solid var(--ios-sep);
-    }
-
-    .history-card {
-      border: 1px solid var(--ios-sep);
-      background: #fafafa;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-
-    .settled-card {
-      border: 1px solid #bbf7d0;
-      background: #f0fdf4;
-      border-radius: 16px;
-      padding: 11px 12px;
-      margin-bottom: 9px;
-    }
-
-    .credit-card {
-      border: 1px solid rgba(255, 59, 48, 0.24);
-      background: #fffafa;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
-    }
-
-    .credit-total-banner {
-      background: rgba(255, 59, 48, 0.1);
-      border: 1px solid rgba(255, 59, 48, 0.24);
-      border-radius: 15px;
-      padding: 11px 13px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: var(--ios-red);
-    }
-
-    .btn-settle {
-      flex: 1;
-      background: var(--ios-green);
-      color: #fff;
-      border: none;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .history-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
-
-    .history-amt {
-      font-size: 1rem;
-      font-weight: 800;
-      color: #0b6b3a;
-    }
-
-    .credit-amt {
-      font-size: 1.02rem;
-      font-weight: 800;
-      color: var(--ios-red);
-    }
-
-    .history-meta {
-      font-size: 0.78rem;
-      color: #6b7280;
-      margin-bottom: 8px;
-    }
-
-    .history-items {
-      font-size: 0.84rem;
-      color: #1f2937;
-      margin-bottom: 10px;
-      line-height: 1.4;
-    }
-
-    .history-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .btn-mini-print {
-      flex: 1;
-      background: #1f2937;
-      color: #fff;
-      border: none;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .btn-mini-wa {
-      flex: 1;
-      background: var(--ios-green);
-      color: #fff;
-      border: none;
-      padding: 9px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .empty-msg {
-      text-align: center;
-      color: #6b7280;
-      padding: 22px 10px;
-      font-size: 0.92rem;
-    }
-  
-    .sub-banner {
-      display: none;
-      margin: 10px 12px 0;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: #fffbeb;
-      border: 1px solid #fcd34d;
-      color: #92400e;
-      font-size: 0.8rem;
-      font-weight: 700;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.14);
-    }
+    .stat-label { font-size: 0.76rem; color: #4b5563; font-weight: 700; }
+    .stat-value { font-size: 1.15rem; font-weight: 800; color: #111827; margin-top: 2px; }
+
+    .stmt-date-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .stmt-date-input { flex: 1; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 13px; font-size: 0.9rem; font-weight: 700; background: #f9fafb; color: #111827; }
+    .btn-today-stmt { background: #eef8f2; color: #0b6b3a; border: 1px solid #bbf7d0; padding: 10px 12px; border-radius: 13px; font-weight: 800; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+
+    .stmt-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 12px; background: #f9fafb; border: 1px solid var(--ios-sep); border-radius: 14px; margin-bottom: 8px; font-weight: 700; font-size: 0.94rem; }
+    .stmt-row.total { background: #eef8f2; border-color: #bbf7d0; color: #0b6b3a; font-size: 1.04rem; font-weight: 800; margin-top: 10px; }
+
+    .pnl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+    .pnl-box { background: #f9fafb; border: 1px solid var(--ios-sep); border-radius: 15px; padding: 11px 12px; }
+    .pnl-status-banner { padding: 12px 14px; border-radius: 15px; font-weight: 800; font-size: 0.92rem; margin-bottom: 12px; background: #e9f6ef; color: #0b6b3a; border: 1px solid #bbf7d0; }
+    .pnl-status-banner.watch { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .pnl-note { font-size: 0.78rem; color: #6b7280; line-height: 1.45; background: #f4f4f6; padding: 10px 12px; border-radius: 12px; }
+
+    .filter-bar { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: none; }
+    .filter-bar::-webkit-scrollbar { display: none; }
+    .filter-chip { background: var(--ios-card); color: #1f2937; border: 1px solid #d1d5db; padding: 7px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .filter-chip.active { background: var(--ios-green-dark); color: #fff; border-color: var(--ios-green-dark); }
+
+    .open-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: 20px; padding: 13px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .open-card > div:first-child { min-width: 0; flex: 1; }
+    .open-title { font-weight: 700; font-size: 0.94rem; color: #78350f; line-height: 1.3; }
+    .open-sub { font-size: 0.8rem; color: #92400e; margin-top: 2px; }
+    .btn-orange { background: var(--ios-orange); color: #fff; border: none; padding: 9px 14px; border-radius: 999px; font-weight: 700; font-size: 0.84rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    .grid-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .item-card { background: var(--ios-card); border-radius: 20px; padding: 12px; border: 1px solid var(--ios-sep); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; cursor: pointer; min-width: 0; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04); }
+    .item-card:active { transform: scale(0.975); }
+    .item-name { font-weight: 700; font-size: 0.96rem; color: #111827; line-height: 1.3; word-break: break-word; }
+    .item-pack { display: inline-block; background: #e6f4ec; color: #0b6b3a; font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 4px; }
+    .item-cat { display: inline-block; font-size: 0.72rem; color: #6b7280; margin-top: 3px; }
+    .item-stock { font-size: 0.74rem; font-weight: 700; margin-top: 4px; color: #0b6b3a; }
+    .item-stock.low { color: var(--ios-red); }
+    .item-barcode { font-size: 0.72rem; color: #6b7280; margin-top: 2px; word-break: break-all; }
+    .item-bottom { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 4px; min-width: 0; }
+    .item-price { font-weight: 800; color: #0b6b3a; font-size: 0.82rem; white-space: nowrap; }
+    .item-tag { font-size: 0.68rem; background: #f2f2f7; color: #1f2937; padding: 4px 7px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+
+    .form-card { background: var(--ios-card); border-radius: 20px; padding: 15px; border: 1px solid var(--ios-sep); margin-bottom: 14px; }
+    .form-title { font-size: 1.02rem; font-weight: 800; margin-bottom: 4px; color: #111827; }
+    .form-sub { font-size: 0.82rem; color: #6b7280; margin-bottom: 12px; }
+    .field-group { margin-bottom: 12px; }
+    .field-label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; color: #1f2937; }
+    .input-box, .select-box { width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 13px; font-size: 0.95rem; outline: none; background: #f9fafb; color: #111827; }
+    .input-box:focus, .select-box:focus { border-color: var(--ios-green-dark); background: #ffffff; }
+
+    .type-toggle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .type-toggle.two-col { grid-template-columns: 1fr 1fr; }
+    .type-btn { padding: 10px 6px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; color: #374151; }
+    .type-btn.active { border-color: var(--ios-green-dark); background: #e9f6ef; color: #0b6b3a; }
+
+    .portion-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .portion-card-btn { padding: 16px 8px; border: 1.5px solid #d1d5db; background: #f9fafb; border-radius: 16px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .portion-label { font-weight: 800; font-size: 0.9rem; color: #111827; }
+    .portion-price { font-weight: 800; font-size: 1.05rem; color: #0b6b3a; }
+
+    .quick-weights { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .qw-btn { padding: 7px 4px; border: 1px solid #d1d5db; background: #f2f2f7; border-radius: 11px; font-weight: 700; font-size: 0.78rem; cursor: pointer; color: #111827; }
+
+    .btn-primary { width: 100%; background: linear-gradient(180deg, #16a34a, #0b6b3a); color: #fff; border: none; padding: 13px 14px; border-radius: 15px; font-size: 0.95rem; font-weight: 700; cursor: pointer; }
+    .btn-danger-outline { width: 100%; background: rgba(255, 59, 48, 0.08); color: var(--ios-red); border: 1px solid rgba(255, 59, 48, 0.35); padding: 12px 14px; border-radius: 15px; font-size: 0.9rem; font-weight: 800; cursor: pointer; margin-top: 10px; }
+
+    .saved-list-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--ios-sep); gap: 8px; }
+    .saved-list-item:last-child { border-bottom: none; }
+    .saved-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-edit { background: rgba(0, 122, 255, 0.12); color: var(--ios-blue); border: none; padding: 7px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .btn-delete { background: rgba(255, 59, 48, 0.12); color: var(--ios-red); border: none; padding: 7px 11px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(19, 38, 27, 0.94); backdrop-filter: blur(14px); color: #fff; padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 30; }
+    .cart-summary-btn { flex: 1; min-width: 0; background: var(--ios-yellow); color: #111827; border: none; padding: 11px 12px; border-radius: 15px; font-weight: 800; font-size: 0.84rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-bill-open { background: #19a95c; color: #fff; border: none; padding: 11px 15px; border-radius: 15px; font-weight: 800; font-size: 0.88rem; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    .ai-fab { position: fixed; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 35; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: none; border-radius: 999px; padding: 9px 14px; font-size: 0.8rem; font-weight: 800; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: 0 6px 18px rgba(79, 70, 229, 0.34); }
+    .ai-mode-pill { display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #eef2ff; color: #4338ca; border: 1px solid #c7d2fe; margin-top: 2px; }
+    .ai-chat-box { background: #f8fafc; border: 1px solid var(--ios-sep); border-radius: 16px; padding: 12px; min-height: 200px; max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; margin-bottom: 10px; }
+    .ai-msg { max-width: 88%; padding: 9px 12px; border-radius: 14px; font-size: 0.86rem; line-height: 1.45; white-space: pre-line; word-break: break-word; }
+    .ai-msg.user { align-self: flex-end; background: #111827; color: #fff; border-bottom-right-radius: 4px; }
+    .ai-msg.bot { align-self: flex-start; background: #ffffff; color: #111827; border: 1px solid var(--ios-sep); border-bottom-left-radius: 4px; }
+    .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .ai-chip { background: #f3f4f6; color: #1f2937; border: 1px solid #d1d5db; border-radius: 999px; padding: 6px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; }
+    .ai-input-row { display: flex; gap: 7px; align-items: center; }
+    .ai-mic-btn { width: 42px; height: 42px; border-radius: 12px; border: 1px solid #c7d2fe; background: #eef2ff; color: #4338ca; font-size: 1.05rem; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .ai-mic-btn.listening { background: #fee2e2; border-color: #f87171; color: #b91c1c; }
+    .ai-inline-add { margin-top: 8px; padding: 9px; border-radius: 11px; background: #f0fdf4; border: 1px solid #bbf7d0; display: flex; flex-direction: column; gap: 6px; }
+    .ai-inline-add-row { display: flex; gap: 6px; align-items: center; }
+    .ai-inline-add input { min-width: 0; padding: 7px 9px; border-radius: 8px; border: 1px solid #86efac; font-size: 0.8rem; background: #fff; color: #111827; }
+    .ai-inline-add button { background: #16a34a; color: #fff; border: none; border-radius: 8px; padding: 7px 10px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .ai-send-btn { background: #4f46e5; color: #fff; border: none; padding: 11px 14px; border-radius: 12px; font-size: 0.84rem; font-weight: 800; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(5px); display: none; justify-content: center; align-items: flex-end; z-index: 50; }
+    .modal-backdrop.show { display: flex; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; border-radius: 24px 24px 0 0; padding: 18px 16px calc(26px + env(safe-area-inset-bottom)); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .modal-title { font-size: 1.06rem; font-weight: 800; }
+    .btn-close { background: #f2f2f7; color: #374151; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 0.95rem; font-weight: 700; cursor: pointer; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+    .weight-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 10px 0 12px; }
+    .preset-btn { padding: 9px 4px; border: 1px solid #d1d5db; background: #f2f2f7; border-radius: 12px; font-weight: 700; font-size: 0.84rem; cursor: pointer; color: #111827; }
+    .preset-btn.selected { background: var(--ios-green-dark); color: #fff; border-color: var(--ios-green-dark); }
+    .calc-preview { background: #eef8f2; padding: 11px 13px; border-radius: 13px; font-weight: 800; color: #0b6b3a; margin-top: 8px; font-size: 0.95rem; }
+
+    .payment-box { background: #f9fafb; border: 1px solid var(--ios-sep); border-radius: 16px; padding: 12px; margin-top: 10px; }
+    .split-box { margin-top: 10px; padding: 10px; border: 1px dashed #93c5fd; border-radius: 12px; background: #eff6ff; }
+    .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .quick-cash-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+    .cash-chip-btn { padding: 8px 3px; border: 1px solid #d1d5db; background: #fff; color: #111827; border-radius: 11px; font-weight: 800; font-size: 0.72rem; cursor: pointer; white-space: nowrap; }
+    .cash-chip-btn.credit-btn { background: rgba(255, 59, 48, 0.1); border-color: rgba(255, 59, 48, 0.28); color: var(--ios-red); }
+    .payment-status-box { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-weight: 800; font-size: 0.9rem; background: #e9f6ef; color: #0b6b3a; border: 1px solid #bce0cb; }
+    .payment-status-box.balance { background: #e6f7ed; color: #065f46; border-color: #6ee7b7; }
+    .payment-status-box.credit { background: rgba(255, 59, 48, 0.1); color: var(--ios-red); border-color: rgba(255, 59, 48, 0.28); }
+    .credit-customer-box { margin-top: 10px; padding-top: 10px; border-top: 1px dashed #fca5a5; }
+
+    .cart-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--ios-sep); gap: 8px; }
+    .cart-row > div:first-child { min-width: 0; flex: 1; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .qty-btn { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #d1d5db; background: #f2f2f7; font-weight: 800; font-size: 0.95rem; cursor: pointer; color: #111827; display: inline-flex; align-items: center; justify-content: center; }
+
+    .summary-box { background: #f4f8f5; border: 1px solid #dbe6df; border-radius: 15px; padding: 12px; margin-top: 12px; }
+    .summary-row { display: flex; justify-content: space-between; margin: 6px 0; font-weight: 700; font-size: 0.92rem; }
+    .bill-box { border: 1px dashed #9eb3a7; border-radius: 15px; padding: 13px; background: #fcfefd; margin-bottom: 12px; }
+    .bill-shop { text-align: center; font-weight: 800; font-size: 1.05rem; }
+    .bill-meta { text-align: center; font-size: 0.8rem; color: #55685d; margin: 4px 0 10px; }
+    .bill-line { display: flex; justify-content: space-between; gap: 8px; margin: 6px 0; font-size: 0.92rem; }
+    .bill-total { border-top: 1px solid #cfd8d2; margin-top: 10px; padding-top: 10px; display: flex; justify-content: space-between; font-weight: 800; font-size: 1.05rem; }
+    .bill-actions { display: flex; flex-direction: column; gap: 9px; margin-top: 12px; }
+    .btn-wa { width: 100%; background: #16a34a; color: #fff; border: none; padding: 12px 14px; border-radius: 15px; font-weight: 800; font-size: 0.9rem; cursor: pointer; text-align: center; }
+    .btn-next { width: 100%; background: #064e2a; color: #fff; border: none; padding: 13px 14px; border-radius: 15px; font-weight: 800; font-size: 0.94rem; cursor: pointer; text-align: center; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f2f2f7; padding: 4px; border-radius: 13px; margin-bottom: 12px; }
+    .mode-btn { padding: 8px 6px; border: none; border-radius: 10px; background: transparent; font-weight: 700; font-size: 0.82rem; cursor: pointer; color: #4b5563; }
+    .mode-btn.active { background: #fff; color: #0b6b3a; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
+
+    #scanner-box { width: 100%; min-height: 180px; border-radius: 14px; overflow: hidden; margin-bottom: 10px; background: #f5f8f6; display: flex; align-items: center; justify-content: center; }
+    .scanner-status { font-size: 0.82rem; color: #374151; background: #f2f2f7; padding: 8px 12px; border-radius: 11px; margin-bottom: 10px; }
+    .badge-new { display: inline-block; background: #fef3c7; color: #92400e; font-weight: 700; font-size: 0.76rem; padding: 4px 10px; border-radius: 999px; margin-bottom: 8px; }
+    .section-divider { font-size: 0.9rem; font-weight: 800; color: #0b6b3a; margin: 14px 0 10px; padding-top: 12px; border-top: 1px solid var(--ios-sep); }
+
+    .history-card { border: 1px solid var(--ios-sep); background: #fafafa; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .settled-card { border: 1px solid #bbf7d0; background: #f0fdf4; border-radius: 16px; padding: 11px 12px; margin-bottom: 9px; }
+    .credit-card { border: 1px solid rgba(255, 59, 48, 0.24); background: #fffafa; border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+    .credit-total-banner { background: rgba(255, 59, 48, 0.1); border: 1px solid rgba(255, 59, 48, 0.24); border-radius: 15px; padding: 11px 13px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 0.95rem; color: var(--ios-red); }
+    .btn-settle { flex: 1; background: var(--ios-green); color: #fff; border: none; padding: 9px 10px; border-radius: 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .history-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .history-amt { font-size: 1rem; font-weight: 800; color: #0b6b3a; }
+    .credit-amt { font-size: 1.02rem; font-weight: 800; color: var(--ios-red); }
+    .history-meta { font-size: 0.78rem; color: #6b7280; margin-bottom: 8px; }
+    .history-items { font-size: 0.84rem; color: #1f2937; margin-bottom: 10px; line-height: 1.4; }
+    .history-actions { display: flex; gap: 8px; }
+    .btn-mini-print { flex: 1; background: #1f2937; color: #fff; border: none; padding: 9px 10px; border-radius: 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .btn-mini-wa { flex: 1; background: var(--ios-green); color: #fff; border: none; padding: 9px 10px; border-radius: 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .empty-msg { text-align: center; color: #6b7280; padding: 22px 10px; font-size: 0.92rem; }
+
+    .sub-banner { display: none; margin: 10px 12px 0; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 0.8rem; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; }
     .sub-banner.show { display: flex; }
-    .sub-banner.urgent {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: #b91c1c;
-    }
-    .sub-banner-btn {
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .sub-lock-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.88);
-      backdrop-filter: blur(8px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 999;
-    }
+    .sub-banner.urgent { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .sub-banner-btn { background: #16a34a; color: #fff; border: none; border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+    .sub-lock-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; padding: 16px; z-index: 999; }
     .sub-lock-backdrop.show { display: flex; }
-    .sub-lock-card {
-      width: 100%;
-      max-width: 390px;
-      background: #fff;
-      border-radius: 24px;
-      padding: 22px 18px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
-    }
+    .sub-lock-card { width: 100%; max-width: 390px; background: #fff; border-radius: 24px; padding: 22px 18px; text-align: center; }
     .sub-lock-icon { font-size: 2.6rem; margin-bottom: 8px; }
     .sub-lock-title { font-size: 1.18rem; font-weight: 800; color: #111827; margin-bottom: 6px; }
     .sub-lock-desc { font-size: 0.86rem; color: #4b5563; line-height: 1.5; margin-bottom: 14px; }
-    .sub-lock-meta {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: #334155;
-      margin-bottom: 14px;
-      text-align: left;
-      line-height: 1.55;
-    }
+    .sub-lock-meta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; color: #334155; margin-bottom: 14px; text-align: left; line-height: 1.55; }
     .sub-lock-actions { display: flex; flex-direction: column; gap: 8px; }
-    .sub-lock-secondary {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-    .sub-btn-ghost {
-      background: #f1f5f9;
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .sub-settings-box {
-      background: #f0fdf4;
-      border: 1px solid #bbf7d0;
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: #166534;
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-
+    .sub-lock-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .sub-btn-ghost { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+    .sub-settings-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px; padding: 10px 12px; font-size: 0.8rem; color: #166534; margin-bottom: 12px; line-height: 1.5; }
   </style>
 </head>
 <body>
@@ -1607,7 +463,6 @@
   </div>
 
   <div class="container">
-    <!-- Billing Tab -->
     <div id="view-billing">
       <div class="daily-card">
         <div class="daily-top">
@@ -1652,7 +507,6 @@
       <div class="grid-cards" id="itemsGrid"></div>
     </div>
 
-    <!-- Purchasing Tab -->
     <div id="view-purchase" style="display:none;">
       <div class="form-card">
         <div class="form-title">പുതിയ പർച്ചേസ് ചേർക്കുക (സാധനങ്ങൾ വാങ്ങൽ)</div>
@@ -1691,7 +545,6 @@
       </div>
     </div>
 
-    <!-- Add / Manage Items Tab -->
     <div id="view-add" style="display:none;">
       <div class="form-card">
         <div class="form-title">പുതിയ സാധനം ലിസ്റ്റിൽ ചേർക്കുക</div>
@@ -1793,7 +646,6 @@
     </div>
   </div>
 
-  <!-- Floating AI Assistant Button -->
   <button type="button" class="ai-fab" onclick="openAiAssistantModal()" aria-label="AI അസിസ്റ്റന്റ്">
     🤖 AI സഹായി
   </button>
@@ -1872,7 +724,7 @@
     </div>
   </div>
 
-  <!-- Portion Selection Modal (Full / Half / Quarter) -->
+  <!-- Portion Selection Modal -->
   <div class="modal-backdrop" id="portionModal">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -2197,6 +1049,31 @@
         <input type="tel" id="customerPhone" class="input-box" placeholder="ഉദാ: 9847000000" />
       </div>
 
+      <div class="field-group" style="margin-top:10px;">
+        <label class="field-label">പേയ്‌മെന്റ് രീതി</label>
+        <div class="type-toggle" style="grid-template-columns: repeat(5, 1fr);" id="paymentMethodToggle">
+          <button type="button" class="type-btn active" data-method="cash" onclick="setPaymentMethod('cash')">💵 ക്യാഷ്</button>
+          <button type="button" class="type-btn" data-method="gpay" onclick="setPaymentMethod('gpay')">GPay</button>
+          <button type="button" class="type-btn" data-method="phonepe" onclick="setPaymentMethod('phonepe')">PhonePe</button>
+          <button type="button" class="type-btn" data-method="split" onclick="setPaymentMethod('split')">🔀 ഓൺലൈൻ+ക്യാഷ്</button>
+          <button type="button" class="type-btn" data-method="credit" onclick="setPaymentMethod('credit')">📒 കടം</button>
+        </div>
+
+        <div id="splitPaymentBox" class="split-box" style="display:none;">
+          <div style="font-size:0.8rem; font-weight:800; color:#1e3a8a; margin-bottom:6px;">ഓൺലൈൻ, ക്യാഷ് തുകകൾ വേറെയായി നൽകുക</div>
+          <div class="split-grid">
+            <div>
+              <label class="field-label" style="font-size:0.78rem;">ഓൺലൈൻ (GPay/PhonePe) ₹</label>
+              <input type="number" id="splitOnlineInput" class="input-box" min="0" step="any" placeholder="0" oninput="handleSplitInputChange()" />
+            </div>
+            <div>
+              <label class="field-label" style="font-size:0.78rem;">ക്യാഷ് (Cash) ₹</label>
+              <input type="number" id="splitCashInput" class="input-box" min="0" step="any" placeholder="0" oninput="handleSplitInputChange()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="payment-box" id="paymentCalcSection">
         <label class="field-label" style="margin-bottom:4px;">വാങ്ങിയ പണം (₹) / ബാക്കി / കടം</label>
         <div style="font-size:0.78rem; color:#55685d; margin-bottom:6px;">
@@ -2357,7 +1234,7 @@
     </div>
   </div>
 
-    <!-- Subscription Expired / Blocked Overlay -->
+  <!-- Subscription Expired / Blocked Overlay -->
   <div id="subLockOverlay" class="sub-lock-backdrop">
     <div class="sub-lock-card">
       <div class="sub-lock-icon" id="subLockIcon">⏳</div>
@@ -2407,6 +1284,14 @@
       other: '🧾 മറ്റുള്ളവ'
     };
 
+    const PAYMENT_METHOD_LABELS = {
+      cash: '💵 ക്യാഷ്',
+      gpay: 'GPay',
+      phonepe: 'PhonePe',
+      split: '🔀 ഓൺലൈൻ + ക്യാഷ്',
+      credit: '📒 കടം'
+    };
+
     const defaultShop = {
       storeId: 'default_shop',
       name: 'സ്മാർട്ട് ബേക്കറി & സ്റ്റോർ',
@@ -2449,6 +1334,8 @@
     let cumulativeSales = 0;
     let cart = [];
     let viewingBillSnapshot = null;
+    let currentBillCommitted = false;
+    let selectedPaymentMethod = 'cash';
     let currentTab = 'billing';
     let currentCategory = 'all';
     let newItemType = 'packet';
@@ -2462,6 +1349,14 @@
     let isHandlingBack = false;
     let aiMessages = [];
     let aiRecognition = null;
+    let aiMicActive = false;
+
+    function syncStickyTabOffset() {
+      const header = document.querySelector('.header');
+      if (!header) return;
+      const h = Math.round(header.getBoundingClientRect().height);
+      document.documentElement.style.setProperty('--header-h', `${h}px`);
+    }
 
     function storeKey(baseKey, storeId = getStoreId()) {
       return `${baseKey}__${storeId}`;
@@ -2477,6 +1372,7 @@
       cumulativeSales = loadCumulativeSales();
       cart = [];
       viewingBillSnapshot = null;
+      currentBillCommitted = false;
     }
 
     function clearCurrentStoreData() {
@@ -2527,8 +1423,9 @@
 
     function setupBackButtonGuard() {
       try {
-        history.replaceState({ posApp: true, tag: 'base' }, '');
-        history.pushState({ posApp: true, tag: 'root' }, '');
+        const url = new URL(window.location.href);
+        const state = { posApp: true, tag: 'root' };
+        history.replaceState(state, '', url.toString());
       } catch (e) {}
       window.addEventListener('popstate', () => { handleBackAction(); });
     }
@@ -2557,7 +1454,8 @@
         const storeRef = getStoreRef();
         const shopDoc = await storeRef.collection('meta').doc('shop_info').get();
         if (shopDoc.exists) {
-          shopInfo = { ...defaultShop, ...shopDoc.data(), storeId };
+          const remote = shopDoc.data() || {};
+          shopInfo = { ...defaultShop, ...shopInfo, ...remote, storeId };
           shopInfo.paperWidth = Number(shopInfo.paperWidth) === 80 ? 80 : 58;
           shopInfo.fontSize = shopInfo.fontSize === 'large' ? 'large' : 'normal';
           localStorage.setItem(SHOP_KEY, JSON.stringify(shopInfo));
@@ -2571,6 +1469,7 @@
           persistDailySalesLocalOnly();
         }
         updateDailySummaryUI();
+        syncStickyTabOffset();
       } catch (err) {}
     }
 
@@ -2581,6 +1480,7 @@
     function updateDateAndSyncLabel() {
       const modeText = firebaseConnected ? `Firebase (${getStoreId()})` : 'ഓഫ്‌ലൈൻ മോഡ്';
       document.getElementById('displayDate').textContent = `തീയതി: ${getFormattedDate()} • ${modeText}`;
+      syncStickyTabOffset();
     }
 
     function getFormattedDate(dateObj = new Date()) {
@@ -2601,13 +1501,19 @@
 
     function loadShop() {
       let merged = { ...defaultShop };
+      let hasSavedLocal = false;
       try {
         const raw = localStorage.getItem(SHOP_KEY);
-        if (raw) merged = { ...defaultShop, ...JSON.parse(raw) };
+        if (raw) {
+          merged = { ...defaultShop, ...JSON.parse(raw) };
+          hasSavedLocal = true;
+        }
       } catch {}
       try {
         const urlStore = new URLSearchParams(window.location.search).get('store');
-        if (urlStore) merged.storeId = sanitizeStoreId(urlStore);
+        if (urlStore && !hasSavedLocal) {
+          merged.storeId = sanitizeStoreId(urlStore);
+        }
       } catch {}
       merged.storeId = sanitizeStoreId(merged.storeId);
       merged.footerNote = String(merged.footerNote || defaultShop.footerNote).trim() || defaultShop.footerNote;
@@ -2615,6 +1521,14 @@
       merged.paperWidth = Number(merged.paperWidth) === 80 ? 80 : 58;
       merged.fontSize = merged.fontSize === 'large' ? 'large' : 'normal';
       return merged;
+    }
+
+    function syncUrlStoreParam(storeId) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('store', storeId);
+        history.replaceState(history.state || { posApp: true }, '', url.toString());
+      } catch (e) {}
     }
 
     function loadItems() {
@@ -2680,15 +1594,26 @@
     function getEveningCategoryStatement(targetDate = getFormattedDate()) {
       const totals = {};
       Object.keys(CATEGORY_LABELS).forEach(k => { totals[k] = 0; });
+      const paymentTotals = { cash: 0, gpay: 0, phonepe: 0, split: 0, credit: 0 };
+      let onlineSplitTotal = 0;
+      let cashSplitTotal = 0;
       const dateBills = billHistory.filter(b => b.date === targetDate);
       dateBills.forEach(bill => {
         (bill.rows || []).forEach(row => {
           const cat = CATEGORY_LABELS[row.category] ? row.category : 'other';
           totals[cat] = Math.round((totals[cat] + (Number(row.total) || 0)) * 100) / 100;
         });
+        const method = PAYMENT_METHOD_LABELS[bill.paymentMethod] ? bill.paymentMethod : (Number(bill.creditAmount) > 0 ? 'credit' : 'cash');
+        paymentTotals[method] = Math.round((paymentTotals[method] + (Number(bill.total) || 0)) * 100) / 100;
+        if (method === 'split') {
+          onlineSplitTotal = Math.round((onlineSplitTotal + (Number(bill.onlinePaid) || 0)) * 100) / 100;
+          cashSplitTotal = Math.round((cashSplitTotal + (Number(bill.cashPaid) || 0)) * 100) / 100;
+        }
       });
       const grandTotal = Math.round(Object.values(totals).reduce((s, v) => s + v, 0) * 100) / 100;
-      return { date: targetDate, billCount: dateBills.length, totals, grandTotal };
+      const totalOnlineCombined = Math.round(((paymentTotals.gpay || 0) + (paymentTotals.phonepe || 0) + onlineSplitTotal) * 100) / 100;
+      const totalCashCombined = Math.round(((paymentTotals.cash || 0) + cashSplitTotal) * 100) / 100;
+      return { date: targetDate, billCount: dateBills.length, totals, paymentTotals, onlineSplitTotal, cashSplitTotal, totalOnlineCombined, totalCashCombined, grandTotal };
     }
 
     function openCategoryStatementModal() {
@@ -2714,7 +1639,14 @@
         if (key === 'other' && val === 0) return '';
         return `<div class="stmt-row"><span>${CATEGORY_LABELS[key]}</span><span>₹${val}</span></div>`;
       }).join('');
-      document.getElementById('stmtRowsContainer').innerHTML = `${rowsHtml}<div class="stmt-row total"><span>ആകെ കച്ചവടം</span><span>₹${stmt.grandTotal}</span></div>`;
+      const payHtml = `
+        <div class="section-divider" style="margin:10px 0 8px; padding-top:8px;">💳 പേയ്‌മെന്റ് രീതി അനുസരിച്ച്</div>
+        <div class="stmt-row"><span>💵 ക്യാഷ് (നേരിട്ട് + Split)</span><span>₹${stmt.totalCashCombined}</span></div>
+        <div class="stmt-row"><span>📱 ഓൺലൈൻ (GPay/PhonePe + Split)</span><span>₹${stmt.totalOnlineCombined}</span></div>
+        <div class="stmt-row"><span>🔀 Split (ഓൺലൈൻ ₹${stmt.onlineSplitTotal} + ക്യാഷ് ₹${stmt.cashSplitTotal})</span><span>₹${stmt.paymentTotals.split || 0}</span></div>
+        <div class="stmt-row"><span>📒 കടം</span><span>₹${stmt.paymentTotals.credit || 0}</span></div>
+      `;
+      document.getElementById('stmtRowsContainer').innerHTML = `${rowsHtml}${payHtml}<div class="stmt-row total"><span>ആകെ കച്ചവടം</span><span>₹${stmt.grandTotal}</span></div>`;
     }
 
     function sendStatementWhatsApp() {
@@ -2725,7 +1657,8 @@
         if (key === 'other' && val === 0) return null;
         return `${CATEGORY_LABELS[key]}: *₹${val}*`;
       }).filter(Boolean).join('\n');
-      const msg = `*${shopInfo.name}*\n*കാറ്റഗറി സ്റ്റേറ്റ്മെന്റ്*\nതീയതി: ${stmt.date}\nആകെ ബില്ലുകൾ: ${stmt.billCount}\n\n${lines}\n\n*ആകെ കച്ചവടം: ₹${stmt.grandTotal}*`;
+      const payLines = `💵 ക്യാഷ്: *₹${stmt.totalCashCombined}*\n📱 ഓൺലൈൻ: *₹${stmt.totalOnlineCombined}*\n🔀 Split: *₹${stmt.paymentTotals.split || 0}* (ഓൺലൈൻ ₹${stmt.onlineSplitTotal} + ക്യാഷ് ₹${stmt.cashSplitTotal})\n📒 കടം: *₹${stmt.paymentTotals.credit || 0}*`;
+      const msg = `*${shopInfo.name}*\n*കാറ്റഗറി സ്റ്റേറ്റ്മെന്റ്*\nതീയതി: ${stmt.date}\nആകെ ബില്ലുകൾ: ${stmt.billCount}\n\n${lines}\n\n${payLines}\n\n*ആകെ കച്ചവടം: ₹${stmt.grandTotal}*`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
@@ -2736,7 +1669,7 @@
       const ctx = canvas.getContext('2d');
       const activeCats = Object.keys(CATEGORY_LABELS).filter(k => k !== 'other' || (stmt.totals[k] || 0) > 0);
       canvas.width = 384;
-      canvas.height = 220 + activeCats.length * 40;
+      canvas.height = 420 + activeCats.length * 38;
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#000000';
@@ -2754,6 +1687,18 @@
         ctx.fillText(CATEGORY_LABELS[k].replace(/^[^\w\u0D00-\u0D7F]+/, '').trim(), 16, y);
         ctx.textAlign = 'right'; ctx.fillText(`₹${stmt.totals[k] || 0}`, 368, y);
         y += 38;
+      });
+      ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('------------------------------------', 192, y); y += 32;
+      [
+        ['ക്യാഷ്', stmt.totalCashCombined],
+        ['ഓൺലൈൻ', stmt.totalOnlineCombined],
+        ['Split (O+C)', `₹${stmt.onlineSplitTotal}+₹${stmt.cashSplitTotal}`],
+        ['കടം', stmt.paymentTotals.credit || 0]
+      ].forEach(([lbl, v]) => {
+        ctx.textAlign = 'left'; ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(lbl, 16, y);
+        ctx.textAlign = 'right'; ctx.fillText(typeof v === 'string' ? v : `₹${v}`, 368, y);
+        y += 32;
       });
       ctx.textAlign = 'center'; ctx.font = 'bold 15px sans-serif'; ctx.fillText('------------------------------------', 192, y); y += 34;
       ctx.textAlign = 'left'; ctx.font = 'bold 22px sans-serif'; ctx.fillText('ആകെ കച്ചവടം:', 16, y);
@@ -2924,10 +1869,13 @@
       }
     }
 
-    function saveCompletedBillToHistory(billRows, totalAmt, totalQty, paymentInfo = null, customerName = '') {
+    function saveCompletedBillToHistory(billRows, totalAmt, totalQty, paymentInfo = null, customerName = '', paymentMethod = 'cash', splitAmounts = null) {
       const entry = {
         id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
         date: getFormattedDate(), time: getFormattedTime(), customerName: String(customerName || '').trim(),
+        paymentMethod: PAYMENT_METHOD_LABELS[paymentMethod] ? paymentMethod : 'cash',
+        onlinePaid: splitAmounts ? Number(splitAmounts.online) || 0 : 0,
+        cashPaid: splitAmounts ? Number(splitAmounts.cash) || 0 : 0,
         rows: billRows.map(r => ({ name: formatCleanItemText(r.name), category: r.category || 'other', unitPrice: Number(r.unitPrice), qty: Number(r.qty), total: Number(r.total) })),
         totalQty: Number(totalQty), total: Math.round(Number(totalAmt || 0) * 100) / 100,
         cashReceived: paymentInfo ? Number(paymentInfo.cashReceived) : null, balanceAmount: paymentInfo ? Number(paymentInfo.balanceAmount) : 0, creditAmount: paymentInfo ? Number(paymentInfo.creditAmount) : 0
@@ -3370,30 +2318,75 @@
       if (row.qty <= 0) cart = cart.filter(c => c.cartId !== cartId);
       else row.total = Math.round(row.qty * row.unitPrice * 100) / 100;
       updateBottomBar();
-      if (cart.length === 0) {
-        closeModal('billModal');
-        return;
-      }
-      updatePaymentBannerUI();
-      renderTextBill();
-      renderThermalCanvas();
+      if (cart.length === 0) { closeModal('billModal'); return; }
+      updatePaymentBannerUI(); renderTextBill(); renderThermalCanvas();
     }
 
     function removeBillRow(cartId) {
       cart = cart.filter(c => c.cartId !== cartId);
       updateBottomBar();
-      if (cart.length === 0) {
-        closeModal('billModal');
-        return;
+      if (cart.length === 0) { closeModal('billModal'); return; }
+      updatePaymentBannerUI(); renderTextBill(); renderThermalCanvas();
+    }
+
+    function getSplitAmounts() {
+      const online = Math.max(0, Math.round((parseFloat(document.getElementById('splitOnlineInput')?.value) || 0) * 100) / 100);
+      const cash = Math.max(0, Math.round((parseFloat(document.getElementById('splitCashInput')?.value) || 0) * 100) / 100);
+      return { online, cash, totalPaid: Math.round((online + cash) * 100) / 100 };
+    }
+
+    function handleSplitInputChange() {
+      const { totalPaid } = getSplitAmounts();
+      const cashReceivedEl = document.getElementById('cashReceivedInput');
+      if (cashReceivedEl) cashReceivedEl.value = totalPaid > 0 ? String(totalPaid) : '';
+      handlePaymentInputChange();
+    }
+
+    function setPaymentMethod(method) {
+      selectedPaymentMethod = PAYMENT_METHOD_LABELS[method] ? method : 'cash';
+      document.querySelectorAll('#paymentMethodToggle .type-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.method === selectedPaymentMethod);
+      });
+      const splitBox = document.getElementById('splitPaymentBox');
+      if (splitBox) splitBox.style.display = selectedPaymentMethod === 'split' ? 'block' : 'none';
+      if (selectedPaymentMethod === 'credit') {
+        setFullCreditAmount();
+      } else if (selectedPaymentMethod === 'split') {
+        handleSplitInputChange();
+      } else if (document.getElementById('cashReceivedInput').value === '0') {
+        document.getElementById('cashReceivedInput').value = '';
+        handlePaymentInputChange();
+      } else {
+        renderTextBill();
+        renderThermalCanvas();
       }
-      updatePaymentBannerUI();
-      renderTextBill();
-      renderThermalCanvas();
     }
 
     function getActiveBillData() {
-      if (viewingBillSnapshot) return { rows: viewingBillSnapshot.rows || [], total: Number(viewingBillSnapshot.total) || 0, totalQty: Number(viewingBillSnapshot.totalQty) || 0, dateStr: viewingBillSnapshot.date || getFormattedDate(), timeStr: viewingBillSnapshot.time || getFormattedTime(), cashReceived: viewingBillSnapshot.cashReceived !== undefined ? viewingBillSnapshot.cashReceived : null, balanceAmount: Number(viewingBillSnapshot.balanceAmount) || 0, creditAmount: Number(viewingBillSnapshot.creditAmount) || 0, customerName: viewingBillSnapshot.customerName || '', isHistory: true };
-      return { rows: cart, total: getCartTotal(), totalQty: getCartTotalQty(), dateStr: getFormattedDate(), timeStr: getFormattedTime(), cashReceived: null, balanceAmount: 0, creditAmount: 0, customerName: '', isHistory: false };
+      if (viewingBillSnapshot) return {
+        rows: viewingBillSnapshot.rows || [],
+        total: Number(viewingBillSnapshot.total) || 0,
+        totalQty: Number(viewingBillSnapshot.totalQty) || 0,
+        dateStr: viewingBillSnapshot.date || getFormattedDate(),
+        timeStr: viewingBillSnapshot.time || getFormattedTime(),
+        cashReceived: viewingBillSnapshot.cashReceived !== undefined ? viewingBillSnapshot.cashReceived : null,
+        balanceAmount: Number(viewingBillSnapshot.balanceAmount) || 0,
+        creditAmount: Number(viewingBillSnapshot.creditAmount) || 0,
+        customerName: viewingBillSnapshot.customerName || '',
+        paymentMethod: viewingBillSnapshot.paymentMethod || 'cash',
+        onlinePaid: Number(viewingBillSnapshot.onlinePaid) || 0,
+        cashPaid: Number(viewingBillSnapshot.cashPaid) || 0,
+        isHistory: true
+      };
+      const split = selectedPaymentMethod === 'split' ? getSplitAmounts() : { online: 0, cash: 0, totalPaid: 0 };
+      return {
+        rows: cart, total: getCartTotal(), totalQty: getCartTotalQty(),
+        dateStr: getFormattedDate(), timeStr: getFormattedTime(),
+        cashReceived: null, balanceAmount: 0, creditAmount: 0, customerName: '',
+        paymentMethod: selectedPaymentMethod,
+        onlinePaid: split.online, cashPaid: split.cash,
+        isHistory: false
+      };
     }
 
     function getPaymentSummary(billTotal) {
@@ -3408,7 +2401,13 @@
 
     function updatePaymentBannerUI() {
       const bill = getActiveBillData(); const banner = document.getElementById('paymentStatusBanner'); const creditBox = document.getElementById('creditCustomerInputBox'); if (!banner) return;
-      const info = getPaymentSummary(bill.total); banner.textContent = info.statusText; banner.className = 'payment-status-box' + (info.statusClass ? ` ${info.statusClass}` : '');
+      const info = getPaymentSummary(bill.total);
+      let text = info.statusText;
+      if (bill.paymentMethod === 'split') {
+        text = `ഓൺലൈൻ: ₹${bill.onlinePaid || 0} + ക്യാഷ്: ₹${bill.cashPaid || 0} • ${info.statusText}`;
+      }
+      banner.textContent = text;
+      banner.className = 'payment-status-box' + (info.statusClass ? ` ${info.statusClass}` : '');
       if (creditBox) creditBox.style.display = (!bill.isHistory && info.creditAmount > 0) ? 'block' : 'none';
     }
 
@@ -3418,18 +2417,57 @@
     function updatePrinterBadge() { document.getElementById('billPrinterBadge').textContent = `പ്രിന്റർ: ${Number(shopInfo.paperWidth) === 80 ? '80mm' : '58mm'} • അക്ഷരം: ${shopInfo.fontSize === 'large' ? 'വലിയത്' : 'സാധാരണ'}`; }
 
     function openBillModal(historyEntry = null) {
-      const cashInput = document.getElementById('cashReceivedInput'); const creditNameInput = document.getElementById('billCreditCustomerName');
-      if (cashInput) cashInput.value = ''; if (creditNameInput) creditNameInput.value = '';
-      if (historyEntry) { viewingBillSnapshot = historyEntry; document.getElementById('billModalTitle').textContent = 'പഴയ ബിൽ പ്രിവ്യൂ (ഹിസ്റ്ററി)'; document.getElementById('btnNextOrCloseBill').textContent = '✓ അടയ്ക്കുക'; if (cashInput && historyEntry.cashReceived !== null && historyEntry.cashReceived !== undefined) cashInput.value = String(historyEntry.cashReceived); }
-      else { viewingBillSnapshot = null; if (!cart.length) { alert('ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക.'); return; } document.getElementById('billModalTitle').textContent = 'മലയാളം ബിൽ പ്രിവ്യൂ'; document.getElementById('btnNextOrCloseBill').textContent = '✓ അടുത്ത ബിൽ തുടങ്ങുക'; }
+      const cashInput = document.getElementById('cashReceivedInput');
+      const creditNameInput = document.getElementById('billCreditCustomerName');
+      const splitOnlineEl = document.getElementById('splitOnlineInput');
+      const splitCashEl = document.getElementById('splitCashInput');
+      if (cashInput) cashInput.value = '';
+      if (creditNameInput) creditNameInput.value = '';
+      if (splitOnlineEl) splitOnlineEl.value = '';
+      if (splitCashEl) splitCashEl.value = '';
+      if (historyEntry) {
+        viewingBillSnapshot = historyEntry;
+        currentBillCommitted = true;
+        if (splitOnlineEl) splitOnlineEl.value = historyEntry.onlinePaid || '';
+        if (splitCashEl) splitCashEl.value = historyEntry.cashPaid || '';
+        setPaymentMethod(historyEntry.paymentMethod || 'cash');
+        document.getElementById('billModalTitle').textContent = 'പഴയ ബിൽ പ്രിവ്യൂ (ഹിസ്റ്ററി)';
+        document.getElementById('btnNextOrCloseBill').textContent = '✓ അടയ്ക്കുക';
+        if (cashInput && historyEntry.cashReceived !== null && historyEntry.cashReceived !== undefined) cashInput.value = String(historyEntry.cashReceived);
+      } else {
+        viewingBillSnapshot = null;
+        currentBillCommitted = false;
+        if (!cart.length) { alert('ആദ്യം ബില്ലിലേക്ക് സാധനങ്ങൾ ചേർക്കുക.'); return; }
+        setPaymentMethod('cash');
+        document.getElementById('billModalTitle').textContent = 'മലയാളം ബിൽ പ്രിവ്യൂ';
+        document.getElementById('btnNextOrCloseBill').textContent = '✓ അടുത്ത ബിൽ തുടങ്ങുക';
+      }
       updatePrinterBadge(); updatePaymentBannerUI(); switchBillMode('text'); renderTextBill(); renderThermalCanvas();
       document.getElementById('billModal').classList.add('show'); pushNavState(historyEntry ? 'modal_history_bill' : 'modal_bill');
+    }
+
+    function commitCurrentBillOnce() {
+      if (viewingBillSnapshot || currentBillCommitted) return;
+      const billTotal = getCartTotal(); const billQty = getCartTotalQty();
+      if (billTotal <= 0 || !cart.length) return;
+      const payInfo = getPaymentSummary(billTotal);
+      const splitAmounts = selectedPaymentMethod === 'split' ? getSplitAmounts() : null;
+      const customerName = (document.getElementById('billCreditCustomerName')?.value || '').trim();
+      const customerPhone = (document.getElementById('customerPhone')?.value || '').trim();
+      if (payInfo.creditAmount > 0) {
+        addCreditEntry({ customerName: customerName || 'പേരില്ലാത്ത കസ്റ്റമർ', phone: customerPhone, amount: payInfo.creditAmount, summary: cart.map(r => `${formatCleanItemText(r.name)} × ${r.qty}`).join(', ') });
+      }
+      saveCompletedBillToHistory(cart, billTotal, billQty, payInfo, customerName, selectedPaymentMethod, splitAmounts);
+      deductCartStockFromItems();
+      recordCompletedBill(billTotal);
+      currentBillCommitted = true;
     }
 
     function switchBillMode(mode) { document.getElementById('modeTextBtn').classList.toggle('active', mode === 'text'); document.getElementById('modeImageBtn').classList.toggle('active', mode === 'image'); document.getElementById('textBillView').style.display = mode === 'text' ? 'block' : 'none'; document.getElementById('imageBillView').style.display = mode === 'image' ? 'block' : 'none'; if (mode === 'image') renderThermalCanvas(); }
 
     function renderTextBill() {
       const bill = getActiveBillData(); const footerText = shopInfo.footerNote || defaultShop.footerNote; const payInfo = getPaymentSummary(bill.total);
+      const methodLabel = PAYMENT_METHOD_LABELS[bill.paymentMethod] || '💵 ക്യാഷ്';
       const linesHtml = bill.rows.map(row => {
         const controlsHtml = (!bill.isHistory && row.cartId)
           ? `<div style="display:flex; align-items:center; gap:5px; margin-top:4px;">
@@ -3441,9 +2479,13 @@
           : '';
         return `<div class="bill-line" style="align-items:flex-start;"><div><div>${escapeHtml(formatCleanItemText(row.name))} × ${row.qty}</div><div style="font-size:0.8rem; color:#6b7280;">നിരക്ക്: ₹${row.unitPrice}</div>${controlsHtml}</div><div style="font-weight:700; white-space:nowrap;">= ₹${row.total}</div></div>`;
       }).join('');
-      let paymentLinesHtml = '';
+      let paymentLinesHtml = `<div class="bill-line" style="margin-top:6px; font-weight:700;"><span>പേയ്‌മെന്റ് രീതി</span><span>${escapeHtml(methodLabel)}</span></div>`;
+      if (bill.paymentMethod === 'split') {
+        paymentLinesHtml += `<div class="bill-line" style="font-weight:700; color:#1e3a8a;"><span>ഓൺലൈൻ (GPay/PhonePe)</span><span>₹${bill.onlinePaid || 0}</span></div>`;
+        paymentLinesHtml += `<div class="bill-line" style="font-weight:700; color:#0b6b3a;"><span>ക്യാഷ് (Cash)</span><span>₹${bill.cashPaid || 0}</span></div>`;
+      }
       if (payInfo.hasCustomInput) {
-        paymentLinesHtml += `<div class="bill-line" style="margin-top:6px; font-weight:700;"><span>വാങ്ങിയ പണം</span><span>₹${payInfo.cashReceived}</span></div>`;
+        paymentLinesHtml += `<div class="bill-line" style="font-weight:700;"><span>വാങ്ങിയ പണം</span><span>₹${payInfo.cashReceived}</span></div>`;
         if (payInfo.balanceAmount > 0) paymentLinesHtml += `<div class="bill-line" style="font-weight:800; color:#065f46;"><span>കൊടുക്കാനുള്ള ബാക്കി</span><span>₹${payInfo.balanceAmount}</span></div>`;
         else if (payInfo.creditAmount > 0) paymentLinesHtml += `<div class="bill-line" style="font-weight:800; color:#dc2626;"><span>കടം / കിട്ടാനുള്ളത്</span><span>₹${payInfo.creditAmount}</span></div>`;
       }
@@ -3453,8 +2495,9 @@
     function renderThermalCanvas() {
       const canvas = document.getElementById('thermalCanvas'); const ctx = canvas.getContext('2d'); const bill = getActiveBillData(); const payInfo = getPaymentSummary(bill.total);
       const is80mm = Number(shopInfo.paperWidth) === 80; const isLarge = shopInfo.fontSize === 'large'; const targetWidth = is80mm ? 576 : 384; const scale = is80mm ? 1.45 : 1; const fontScale = isLarge ? 1.32 : 1.12;
-      const extraPaymentLines = payInfo.hasCustomInput ? (payInfo.balanceAmount > 0 || payInfo.creditAmount > 0 ? 2 : 1) : 0;
-      canvas.width = targetWidth; canvas.height = Math.max(Math.round(460 * scale), Math.round((360 + extraPaymentLines * 38) * scale * fontScale) + bill.rows.length * Math.round(96 * scale * fontScale));
+      const splitExtra = bill.paymentMethod === 'split' ? 2 : 0;
+      const extraPaymentLines = 1 + splitExtra + (payInfo.hasCustomInput ? (payInfo.balanceAmount > 0 || payInfo.creditAmount > 0 ? 3 : 2) : 0);
+      canvas.width = targetWidth; canvas.height = Math.max(Math.round(460 * scale), Math.round((360 + extraPaymentLines * 36) * scale * fontScale) + bill.rows.length * Math.round(96 * scale * fontScale));
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       const padX = Math.round(12 * scale), indentX = Math.round(20 * scale), rightEdge = canvas.width - padX, maxSingleLineWidth = Math.round(215 * scale);
       ctx.fillStyle = '#000000'; ctx.textAlign = 'center';
@@ -3474,13 +2517,14 @@
         y += Math.round(26 * scale * fontScale); ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(17 * scale * fontScale)}px sans-serif`; ctx.fillText(`നിരക്ക്: ₹${row.unitPrice}`, indentX, y); y += Math.round(36 * scale * fontScale);
       });
       ctx.textAlign = 'center'; ctx.font = `bold ${Math.round(17 * scale * fontScale)}px sans-serif`; ctx.fillText(dashLine, canvas.width / 2, y); y += Math.round(30 * scale * fontScale);
-      let qtyFontPx = Math.round(19 * scale * fontScale);
-      const qtyLeftLabel = 'ആകെ സാധനങ്ങൾ:';
-      const qtyRightLabel = `${bill.totalQty} എണ്ണം`;
-      ctx.font = `bold ${qtyFontPx}px sans-serif`;
-      while (qtyFontPx > Math.round(14 * scale) && (ctx.measureText(qtyLeftLabel).width + ctx.measureText(qtyRightLabel).width + Math.round(14 * scale)) > (canvas.width - padX * 2)) { qtyFontPx -= 1; ctx.font = `bold ${qtyFontPx}px sans-serif`; }
-      ctx.textAlign = 'left'; ctx.fillText(qtyLeftLabel, padX, y); ctx.textAlign = 'right'; ctx.fillText(qtyRightLabel, rightEdge, y); y += Math.round(36 * scale * fontScale);
-      ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(26 * scale * fontScale)}px sans-serif`; ctx.fillText('ആകെ തുക:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${bill.total}`, rightEdge, y); y += Math.round(36 * scale * fontScale);
+      ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(19 * scale * fontScale)}px sans-serif`; ctx.fillText('ആകെ സാധനങ്ങൾ:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`${bill.totalQty} എണ്ണം`, rightEdge, y); y += Math.round(36 * scale * fontScale);
+      ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(26 * scale * fontScale)}px sans-serif`; ctx.fillText('ആകെ തുക:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${bill.total}`, rightEdge, y); y += Math.round(34 * scale * fontScale);
+      const methodText = (PAYMENT_METHOD_LABELS[bill.paymentMethod] || 'ക്യാഷ്').replace(/^[^\w\u0D00-\u0D7F]+/, '').trim();
+      ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(19 * scale * fontScale)}px sans-serif`; ctx.fillText('പേയ്‌മെന്റ് രീതി:', padX, y); ctx.textAlign = 'right'; ctx.fillText(methodText, rightEdge, y); y += Math.round(32 * scale * fontScale);
+      if (bill.paymentMethod === 'split') {
+        ctx.textAlign = 'left'; ctx.fillText('ഓൺലൈൻ:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${bill.onlinePaid || 0}`, rightEdge, y); y += Math.round(32 * scale * fontScale);
+        ctx.textAlign = 'left'; ctx.fillText('ക്യാഷ്:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${bill.cashPaid || 0}`, rightEdge, y); y += Math.round(32 * scale * fontScale);
+      }
       if (payInfo.hasCustomInput) {
         ctx.textAlign = 'left'; ctx.font = `bold ${Math.round(21 * scale * fontScale)}px sans-serif`; ctx.fillText('വാങ്ങിയ പണം:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${payInfo.cashReceived}`, rightEdge, y); y += Math.round(34 * scale * fontScale);
         if (payInfo.balanceAmount > 0) { ctx.textAlign = 'left'; ctx.fillText('കൊടുക്കാനുള്ള ബാക്കി:', padX, y); ctx.textAlign = 'right'; ctx.fillText(`₹${payInfo.balanceAmount}`, rightEdge, y); y += Math.round(34 * scale * fontScale); }
@@ -3490,6 +2534,7 @@
     }
 
     async function shareThermalImage() {
+      commitCurrentBillOnce();
       renderThermalCanvas(); const canvas = document.getElementById('thermalCanvas'); const bill = getActiveBillData();
       canvas.toBlob(async (blob) => {
         if (!blob) { alert('ഇമേജ് തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.'); return; }
@@ -3501,17 +2546,31 @@
 
     function buildThermalReceiptText() {
       const bill = getActiveBillData(); const footerText = shopInfo.footerNote || defaultShop.footerNote; const dash = '-'.repeat(Number(shopInfo.paperWidth) === 80 ? 42 : 30); const payInfo = getPaymentSummary(bill.total);
-      const itemLines = bill.rows.map(r => `${formatCleanItemText(r.name)} x${r.qty} = ₹${r.total}`); const paymentLines = [];
+      const methodText = (PAYMENT_METHOD_LABELS[bill.paymentMethod] || 'ക്യാഷ്').replace(/^[^\w\u0D00-\u0D7F]+/, '').trim();
+      const itemLines = bill.rows.map(r => `${formatCleanItemText(r.name)} x${r.qty} = ₹${r.total}`); const paymentLines = [`പേയ്‌മെന്റ്: ${methodText}`];
+      if (bill.paymentMethod === 'split') {
+        paymentLines.push(`ഓൺലൈൻ: ₹${bill.onlinePaid || 0}`);
+        paymentLines.push(`ക്യാഷ്: ₹${bill.cashPaid || 0}`);
+      }
       if (payInfo.hasCustomInput) { paymentLines.push(`വാങ്ങിയ പണം: ₹${payInfo.cashReceived}`); if (payInfo.balanceAmount > 0) paymentLines.push(`കൊടുക്കാനുള്ള ബാക്കി: ₹${payInfo.balanceAmount}`); else if (payInfo.creditAmount > 0) paymentLines.push(`കടം / കിട്ടാനുള്ളത്: ₹${payInfo.creditAmount}`); }
       return [shopInfo.name, `${shopInfo.place} | ${shopInfo.phone}`, `തീയതി: ${bill.dateStr} ${bill.timeStr}`, dash, ...itemLines, dash, `ആകെ സാധനങ്ങൾ: ${bill.totalQty} എണ്ണം`, `ആകെ തുക: ₹${bill.total}`, ...paymentLines, dash, footerText].join('\n');
     }
 
-    function sendToMalayalamPrinterApp() { const receiptText = buildThermalReceiptText(); if (!receiptText.trim()) return; window.location.href = 'myprint://print?text=' + encodeURIComponent(receiptText); }
+    function sendToMalayalamPrinterApp() {
+      commitCurrentBillOnce();
+      const receiptText = buildThermalReceiptText(); if (!receiptText.trim()) return;
+      window.location.href = 'myprint://print?text=' + encodeURIComponent(receiptText);
+    }
 
     function sendWhatsAppBill() {
+      commitCurrentBillOnce();
       const bill = getActiveBillData(); const footerText = shopInfo.footerNote || defaultShop.footerNote; const payInfo = getPaymentSummary(bill.total);
+      const methodLabel = PAYMENT_METHOD_LABELS[bill.paymentMethod] || '💵 ക്യാഷ്';
       const lines = bill.rows.map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
-      let extraPayText = '';
+      let extraPayText = `\nപേയ്‌മെന്റ് രീതി: *${methodLabel}*`;
+      if (bill.paymentMethod === 'split') {
+        extraPayText += `\nഓൺലൈൻ (GPay/PhonePe): *₹${bill.onlinePaid || 0}*\nക്യാഷ് (Cash): *₹${bill.cashPaid || 0}*`;
+      }
       if (payInfo.hasCustomInput) { extraPayText += `\nവാങ്ങിയ പണം: *₹${payInfo.cashReceived}*`; if (payInfo.balanceAmount > 0) extraPayText += `\nകൊടുക്കാനുള്ള ബാക്കി: *₹${payInfo.balanceAmount}*`; else if (payInfo.creditAmount > 0) extraPayText += `\nകടം / കിട്ടാനുള്ളത്: *₹${payInfo.creditAmount}*`; }
       const msg = `*${shopInfo.name}*\nതീയതി: ${bill.dateStr}\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${bill.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${bill.total}*${extraPayText}\n${footerText}.`;
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
@@ -3520,13 +2579,13 @@
 
     function startNextBill() {
       if (viewingBillSnapshot) { viewingBillSnapshot = null; document.getElementById('customerPhone').value = ''; if (document.getElementById('cashReceivedInput')) document.getElementById('cashReceivedInput').value = ''; closeModal('billModal'); return; }
-      const billTotal = getCartTotal(); const billQty = getCartTotalQty(); const payInfo = getPaymentSummary(billTotal);
-      const customerName = (document.getElementById('billCreditCustomerName')?.value || '').trim(); const customerPhone = (document.getElementById('customerPhone')?.value || '').trim();
-      if (billTotal > 0 && cart.length > 0) {
-        if (payInfo.creditAmount > 0) addCreditEntry({ customerName: customerName || 'പേരില്ലാത്ത കസ്റ്റമർ', phone: customerPhone, amount: payInfo.creditAmount, summary: cart.map(r => `${formatCleanItemText(r.name)} × ${r.qty}`).join(', ') });
-        saveCompletedBillToHistory(cart, billTotal, billQty, payInfo, customerName); deductCartStockFromItems(); recordCompletedBill(billTotal);
-      }
-      cart = []; if (document.getElementById('customerPhone')) document.getElementById('customerPhone').value = ''; if (document.getElementById('billCreditCustomerName')) document.getElementById('billCreditCustomerName').value = ''; if (document.getElementById('cashReceivedInput')) document.getElementById('cashReceivedInput').value = '';
+      commitCurrentBillOnce();
+      cart = []; currentBillCommitted = false; setPaymentMethod('cash');
+      if (document.getElementById('customerPhone')) document.getElementById('customerPhone').value = '';
+      if (document.getElementById('billCreditCustomerName')) document.getElementById('billCreditCustomerName').value = '';
+      if (document.getElementById('cashReceivedInput')) document.getElementById('cashReceivedInput').value = '';
+      if (document.getElementById('splitOnlineInput')) document.getElementById('splitOnlineInput').value = '';
+      if (document.getElementById('splitCashInput')) document.getElementById('splitCashInput').value = '';
       updatePaymentBannerUI(); updateBottomBar(); closeModal('billModal');
       if (currentTab !== 'billing') switchTab('billing'); else renderCurrentTab();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3540,9 +2599,13 @@
       if (!billHistory.length) { container.innerHTML = `<div class="empty-msg">പൂർത്തിയാക്കിയ ബില്ലുകളൊന്നും ഹിസ്റ്ററിയിൽ ഇല്ല.</div>`; return; }
       container.innerHTML = billHistory.slice(0, 40).map(entry => {
         const summaryText = (entry.rows || []).map(r => `${formatCleanItemText(r.name)} × ${r.qty}`).join(', ');
-        let payBadge = '';
-        if (Number(entry.creditAmount) > 0) payBadge = ` • <span style="color:#dc2626; font-weight:700;">കടം${entry.customerName ? ` (${escapeHtml(entry.customerName)})` : ''}: ₹${Number(entry.creditAmount)}</span>`;
-        else if (Number(entry.balanceAmount) > 0) payBadge = ` • <span style="color:#065f46; font-weight:700;">ബാക്കി: ₹${Number(entry.balanceAmount)}</span>`;
+        const methodLabel = PAYMENT_METHOD_LABELS[entry.paymentMethod] || '💵 ക്യാഷ്';
+        let payBadge = ` • <span style="color:#0b6b3a; font-weight:700;">${escapeHtml(methodLabel)}</span>`;
+        if (entry.paymentMethod === 'split') {
+          payBadge += ` <span style="color:#1e3a8a; font-weight:700;">(ഓൺലൈൻ ₹${Number(entry.onlinePaid || 0)} + ക്യാഷ് ₹${Number(entry.cashPaid || 0)})</span>`;
+        }
+        if (Number(entry.creditAmount) > 0) payBadge += ` • <span style="color:#dc2626; font-weight:700;">കടം${entry.customerName ? ` (${escapeHtml(entry.customerName)})` : ''}: ₹${Number(entry.creditAmount)}</span>`;
+        else if (Number(entry.balanceAmount) > 0) payBadge += ` • <span style="color:#065f46; font-weight:700;">ബാക്കി: ₹${Number(entry.balanceAmount)}</span>`;
         return `<div class="history-card"><div class="history-top"><div style="font-weight:700; font-size:0.88rem;">${escapeHtml(entry.date)} • ${escapeHtml(entry.time)}</div><div class="history-amt">₹${Number(entry.total)}</div></div><div class="history-meta">ആകെ സാധനങ്ങൾ: ${Number(entry.totalQty)} എണ്ണം${payBadge}</div><div class="history-items">${escapeHtml(summaryText || '-')}</div><div class="history-actions"><button type="button" class="btn-mini-print" onclick="openHistoryBillById('${entry.id}')">🖨️ ബിൽ / പ്രിന്റ്</button><button type="button" class="btn-mini-wa" onclick="sendHistoryBillWhatsAppById('${entry.id}')">💬 വാട്സ്ആപ്പ്</button></div></div>`;
       }).join('');
     }
@@ -3552,7 +2615,12 @@
     function sendHistoryBillWhatsAppById(id) {
       const entry = billHistory.find(b => b.id === id); if (!entry) return;
       const footerText = shopInfo.footerNote || defaultShop.footerNote; const lines = (entry.rows || []).map(r => `${formatCleanItemText(r.name)} × ${r.qty} = ₹${r.total}`).join('\n');
-      let extraPayText = ''; if (Number(entry.creditAmount) > 0) extraPayText = `\nകടം / കിട്ടാനുള്ളത്: *₹${Number(entry.creditAmount)}*`; else if (Number(entry.balanceAmount) > 0) extraPayText = `\nകൊടുക്കാനുള്ള ബാക്കി: *₹${Number(entry.balanceAmount)}*`;
+      const methodLabel = PAYMENT_METHOD_LABELS[entry.paymentMethod] || '💵 ക്യാഷ്';
+      let extraPayText = `\nപേയ്‌മെന്റ് രീതി: *${methodLabel}*`;
+      if (entry.paymentMethod === 'split') {
+        extraPayText += `\nഓൺലൈൻ: *₹${Number(entry.onlinePaid || 0)}*\nക്യാഷ്: *₹${Number(entry.cashPaid || 0)}*`;
+      }
+      if (Number(entry.creditAmount) > 0) extraPayText += `\nകടം / കിട്ടാനുള്ളത്: *₹${Number(entry.creditAmount)}*`; else if (Number(entry.balanceAmount) > 0) extraPayText += `\nകൊടുക്കാനുള്ള ബാക്കി: *₹${Number(entry.balanceAmount)}*`;
       const msg = `*${shopInfo.name}*\nതീയതി: ${entry.date} (${entry.time})\n\n${lines}\n\nആകെ സാധനങ്ങൾ: *${entry.totalQty} എണ്ണം*\n*ആകെ തുക: ₹${entry.total}*${extraPayText}\n${footerText}.`;
       let phone = (document.getElementById('customerPhone').value || '').replace(/\D/g, ''); if (phone.length === 10) phone = '91' + phone;
       window.open(phone ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : `https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
@@ -3579,6 +2647,7 @@
         fontSize: document.getElementById('settingFontSize').value === 'large' ? 'large' : 'normal'
       };
       localStorage.setItem(SHOP_KEY, JSON.stringify(shopInfo));
+      syncUrlStoreParam(nextStoreId);
       document.getElementById('displayShopName').textContent = shopInfo.name;
       updateDateAndSyncLabel(); updatePrinterBadge();
       if (prevStoreId !== nextStoreId) {
@@ -3594,21 +2663,12 @@
       closeModal('settingsModal');
     }
 
-    // =========================================================================
-    // AI ASSISTANT MODULE — Works offline with local parser OR via Firebase URL
-    // =========================================================================
+    // AI Assistant Module
     function openAiAssistantModal() {
       const badge = document.getElementById('aiModeBadge');
-      if (badge) {
-        badge.textContent = shopInfo.aiEndpoint
-          ? 'Firebase AI കണക്ട് ചെയ്തു'
-          : 'ഓഫ്‌ലൈൻ മോഡ് (സെർവർ URL ഇല്ലാതെ പ്രവർത്തിക്കും)';
-      }
+      if (badge) badge.textContent = shopInfo.aiEndpoint ? 'Firebase AI കണക്ട് ചെയ്തു' : 'ഓഫ്‌ലൈൻ മോഡ് (സെർവർ URL ഇല്ലാതെ പ്രവർത്തിക്കും)';
       if (aiMessages.length === 0) {
-        aiMessages.push({
-          role: 'bot',
-          text: 'നമസ്കാരം! മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുകയോ 🎤 തൊട്ട് സംസാരിക്കുകയോ ചെയ്യൂ.\nഉദാ: "2 ചായ, 2 പഴംപൊരി", "പൊറോട്ട 15 രൂപ ചേർക്കൂ", "ഇന്നത്തെ കച്ചവടം എത്ര?"'
-        });
+        aiMessages.push({ role: 'bot', text: 'നമസ്കാരം! മലയാളത്തിൽ ടൈപ്പ് ചെയ്യുകയോ 🎤 തൊട്ട് സംസാരിക്കുകയോ ചെയ്യൂ.\nഉദാ: "2 ചായ, 2 പഴംപൊരി", "പൊറോട്ട 15 രൂപ ചേർക്കൂ", "ഇന്നത്തെ കച്ചവടം എത്ര?"' });
       }
       renderAiChat();
       document.getElementById('aiAssistantModal').classList.add('show');
@@ -3643,7 +2703,7 @@
         return;
       }
       const res = executePosAiCommand({ action: 'ADD_NEW_ITEM', name, price, qty: 1, addToCart: false });
-      aiMessages.push({ role: 'bot', text: res.text });
+      aiMessages.push({ role: 'bot', text: res.text || res });
       renderAiChat();
     }
 
@@ -3658,58 +2718,30 @@
     async function sendAiPrompt(userText) {
       aiMessages.push({ role: 'user', text: userText });
       renderAiChat();
-
       let parsed = null;
-      // 1. If a Firebase Cloud Function URL is set in Settings, use real Gemini AI
       if (shopInfo.aiEndpoint && /^https:\/\//i.test(shopInfo.aiEndpoint)) {
         try {
           const res = await fetch(shopInfo.aiEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              appType: 'smart_pos',
-              userMessage: userText,
-              catalog: items.map(i => ({ id: i.id, name: i.name, type: i.type, packSize: i.packSize || '' }))
-            })
+            body: JSON.stringify({ appType: 'smart_pos', userMessage: userText, catalog: items.map(i => ({ id: i.id, name: i.name, type: i.type, packSize: i.packSize || '' })) })
           });
           if (res.ok) parsed = await res.json();
-        } catch (err) {
-          // Gracefully fall back to local offline parser
-        }
+        } catch (err) {}
       }
-
-      // 2. Local offline fallback parser (works immediately with zero internet!)
-      if (!parsed || !parsed.action) {
-        parsed = parsePosCommandOffline(userText);
-      }
-
+      if (!parsed || !parsed.action) parsed = parsePosCommandOffline(userText);
       const result = executePosAiCommand(parsed);
-      if (typeof result === 'string') {
-        aiMessages.push({ role: 'bot', text: result });
-      } else {
-        aiMessages.push({
-          role: 'bot',
-          text: result.text,
-          showQuickAdd: Boolean(result.showQuickAdd),
-          suggestedName: result.suggestedName || ''
-        });
-      }
+      if (typeof result === 'string') aiMessages.push({ role: 'bot', text: result });
+      else aiMessages.push({ role: 'bot', text: result.text, showQuickAdd: Boolean(result.showQuickAdd), suggestedName: result.suggestedName || '' });
       renderAiChat();
     }
 
     function parsePosCommandOffline(text) {
       const lower = String(text || '').toLowerCase();
-      // Convert common Malayalam/English number words to digits
       const wordMap = [
-        [/പത്ത്|പത്തു|ten/g, '10'],
-        [/ഒമ്പത്|ഒൻപത്|nine/g, '9'],
-        [/എട്ട്|എട്ടു|eight/g, '8'],
-        [/ഏഴ്|ഏഴു|seven/g, '7'],
-        [/ആറ്|ആറു|six/g, '6'],
-        [/അഞ്ച്|അഞ്ചു|five/g, '5'],
-        [/നാല്|നാലു|four/g, '4'],
-        [/മൂന്ന്|മൂന്നു|three/g, '3'],
-        [/രണ്ട്|രണ്ടു|two/g, '2'],
+        [/പത്ത്|പത്തു|ten/g, '10'], [/ഒമ്പത്|ഒൻപത്|nine/g, '9'], [/എട്ട്|എട്ടു|eight/g, '8'],
+        [/ഏഴ്|ഏഴു|seven/g, '7'], [/ആറ്|ആറു|six/g, '6'], [/അഞ്ച്|അഞ്ചു|five/g, '5'],
+        [/നാല്|നാലു|four/g, '4'], [/മൂന്ന്|മൂന്നു|three/g, '3'], [/രണ്ട്|രണ്ടു|two/g, '2'],
         [/ഒരു|ഒന്ന്|one/g, '1']
       ];
       let norm = lower;
@@ -3722,7 +2754,6 @@
       if (/സ്റ്റേറ്റ്മെന്റ്|statement/.test(norm)) return { action: 'OPEN_STATEMENT' };
       if (/ബിൽ തരൂ|ബിൽ കാണിക്കൂ|open bill|print bill/.test(norm)) return { action: 'OPEN_BILL' };
 
-      // Extract matching items from the live `items` list
       const matchedItems = [];
       items.forEach(item => {
         const nameLower = item.name.toLowerCase();
@@ -3736,8 +2767,6 @@
         };
         const _cands = [nameLower, ...(_sttAliases[item.name] || []).map(a => a.toLowerCase())];
         if (!_cands.some(c => norm.includes(c))) return;
-
-        // Weight item parsing (e.g. "500g", "1kg", "അര കിലോ", "കാൽ കിലോ")
         if (item.type === 'weight') {
           let grams = 1000;
           const _matchedAlias = _cands.find(c => norm.includes(c)) || nameLower;
@@ -3752,25 +2781,19 @@
           matchedItems.push({ id: item.id, grams });
           return;
         }
-
-        // Portion item parsing (quarter / half / full)
         if (item.type === 'portion' && item.prices) {
           let portion = 'quarter';
           if (/ഫുൾ|full/.test(norm)) portion = 'full';
           else if (/ഹാഫ്|half/.test(norm)) portion = 'half';
-          else if (/ക്വാർട്ടർ|quarter/.test(norm)) portion = 'quarter';
           matchedItems.push({ id: item.id, portion, qty: 1 });
           return;
         }
-
-        // Packet / unit item parsing
         const esc = nameLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const qMatch = norm.match(new RegExp(`(\\d+)\\s*${esc}|${esc}\\s*(\\d+)`));
         const qty = qMatch ? parseInt(qMatch[1] || qMatch[2], 10) : 1;
         matchedItems.push({ id: item.id, qty });
       });
 
-      // Avoid duplicating same item name with different pack sizes if user didn't specify pack size
       const uniqueByName = [];
       const seenNames = new Set();
       matchedItems.forEach(entry => {
@@ -3787,36 +2810,22 @@
         }
       });
 
-      // Detect explicit new item creation with price: e.g. "പൊറോട്ട 15 രൂപ ചേർക്കൂ" or "2 കടല കറി 40 രൂപ"
       const pricePattern = norm.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(?:രൂപ|rs|₹)(?:\s*(?:ചേർക്കൂ|ആഡ് ചെയ്യൂ|പുതിയ|ലിസ്റ്റിൽ|സേവ്|add))?$/i);
       if (pricePattern) {
         let rawName = pricePattern[1].replace(/^(?:പുതിയ|add|new)\s+/i, '').trim();
         let qty = 1;
         const qtyPrefix = rawName.match(/^(\d+)\s+(.+)$/);
-        if (qtyPrefix) {
-          qty = Math.max(1, parseInt(qtyPrefix[1], 10));
-          rawName = qtyPrefix[2].trim();
-        }
+        if (qtyPrefix) { qty = Math.max(1, parseInt(qtyPrefix[1], 10)); rawName = qtyPrefix[2].trim(); }
         const priceVal = parseFloat(pricePattern[2]);
         const alreadyExists = items.some(i => i.name.toLowerCase() === rawName.toLowerCase());
-        if (rawName && !alreadyExists && priceVal > 0) {
-          return { action: 'ADD_NEW_ITEM', name: rawName, price: priceVal, qty, addToCart: false };
-        }
+        if (rawName && !alreadyExists && priceVal > 0) return { action: 'ADD_NEW_ITEM', name: rawName, price: priceVal, qty, addToCart: false };
       }
 
-      // Detect item removal / return from current bill
       if (/കുറയ്ക്കൂ|കുറക്കുക|ഒഴിവാക്കൂ|ഒഴിവാക്കുക|റിട്ടേൺ|വേണ്ട|മാറ്റി|remove|return|minus|delete/.test(norm) && uniqueByName.length > 0) {
         return { action: 'REMOVE_FROM_CART', items: uniqueByName, removeAll: /ഒഴിവാക്കൂ|ഒഴിവാക്കുക|വേണ്ട|മാറ്റി|remove|delete/.test(norm) && !/\d/.test(norm) };
       }
-
-      if (/വില|rate|price/.test(norm) && uniqueByName.length > 0) {
-        return { action: 'GET_PRICE', id: uniqueByName[0].id };
-      }
-
-      if (uniqueByName.length > 0) {
-        return { action: 'ADD_TO_CART', items: uniqueByName };
-      }
-
+      if (/വില|rate|price/.test(norm) && uniqueByName.length > 0) return { action: 'GET_PRICE', id: uniqueByName[0].id };
+      if (uniqueByName.length > 0) return { action: 'ADD_TO_CART', items: uniqueByName };
       return { action: 'UNKNOWN', rawText: text };
     }
 
@@ -3826,17 +2835,11 @@
         parsed.items.forEach(req => {
           const item = items.find(i => i.id === req.id);
           if (!item) return;
-
           if (item.type === 'weight') {
             const grams = Number(req.grams) > 0 ? Number(req.grams) : 1000;
             const amount = Math.round((Number(item.price) / 1000) * grams * 100) / 100;
             const label = grams === 1000 ? `${item.name} 1 Kg` : `${item.name} ${grams}g`;
-            cart.push({
-              cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
-              kind: 'weight', itemId: item.id, category: item.category || 'grocery',
-              name: formatCleanItemText(label), unitPrice: amount, qty: 1,
-              stockDeductPerUnit: grams, total: amount
-            });
+            cart.push({ cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5), kind: 'weight', itemId: item.id, category: item.category || 'grocery', name: formatCleanItemText(label), unitPrice: amount, qty: 1, stockDeductPerUnit: grams, total: amount });
             added.push(`${label} (₹${amount})`);
           } else if (item.type === 'portion' && item.prices) {
             const pKey = req.portion || 'quarter';
@@ -3845,353 +2848,158 @@
             const fullName = formatCleanItemText(`${item.name} - ${pLabel}`);
             const existing = cart.find(c => c.kind === 'portion' && c.itemId === item.id && c.portionKey === pKey);
             if (existing) { existing.qty += 1; existing.total = Math.round(existing.qty * existing.unitPrice * 100) / 100; }
-            else cart.push({
-              cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
-              kind: 'portion', portionKey: pKey, itemId: item.id, category: item.category || 'tea_snack',
-              name: fullName, unitPrice: price, qty: 1, stockDeductPerUnit: 0, total: price
-            });
+            else cart.push({ cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5), kind: 'portion', portionKey: pKey, itemId: item.id, category: item.category || 'tea_snack', name: fullName, unitPrice: price, qty: 1, stockDeductPerUnit: 0, total: price });
             added.push(`${fullName} (₹${price})`);
           } else {
             const qty = Math.max(1, parseInt(req.qty, 10) || 1);
             const label = formatCleanItemText(formatItemLabel(item));
             const existing = cart.find(c => c.kind === 'packet' && c.itemId === item.id);
             if (existing) { existing.qty += qty; existing.total = Math.round(existing.qty * existing.unitPrice * 100) / 100; }
-            else cart.push({
-              cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
-              kind: 'packet', itemId: item.id, category: item.category || 'other',
-              name: label, unitPrice: Number(item.price), qty, stockDeductPerUnit: 1,
-              total: Math.round(qty * Number(item.price) * 100) / 100
-            });
+            else cart.push({ cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5), kind: 'packet', itemId: item.id, category: item.category || 'other', name: label, unitPrice: Number(item.price), qty, stockDeductPerUnit: 1, total: Math.round(qty * Number(item.price) * 100) / 100 });
             added.push(`${qty} × ${label} (₹${Math.round(qty * Number(item.price) * 100) / 100})`);
           }
         });
         updateBottomBar();
-        return added.length
-          ? `ബില്ലിൽ ചേർത്തു:\n${added.join('\n')}\n\nഇപ്പോഴത്തെ ആകെ: ₹${getCartTotal()}`
-          : 'സാധനം ലിസ്റ്റിൽ കണ്ടെത്താനായില്ല.';
+        return added.length ? `ബില്ലിൽ ചേർത്തു:\n${added.join('\n')}\n\nഇപ്പോഴത്തെ ആകെ: ₹${getCartTotal()}` : 'സാധനം ലിസ്റ്റിൽ കണ്ടെത്താനായില്ല.';
       }
-
-      if (parsed.action === 'GET_TODAY_SALES') {
-        return `ഇന്നത്തെ കണക്ക് (${dailySales.date}):\nആകെ ബില്ലുകൾ: ${dailySales.billCount}\nആകെ കച്ചവടം: ₹${dailySales.totalAmount}`;
-      }
-
+      if (parsed.action === 'GET_TODAY_SALES') return `ഇന്നത്തെ കണക്ക് (${dailySales.date}):\nആകെ ബില്ലുകൾ: ${dailySales.billCount}\nആകെ കച്ചവടം: ₹${dailySales.totalAmount}`;
       if (parsed.action === 'GET_CREDIT_LIST') {
         if (!creditList.length) return 'നിലവിൽ കടം തരാനുള്ളവർ ആരുമില്ല ✅';
-        const lines = creditList.slice(0, 6).map(c => `• ${c.customerName}: ₹${Number(c.amount)}`).join('\n');
-        return `ആകെ കിട്ടാനുള്ള കടം: ₹${getTotalPendingCredit()}\n${lines}`;
+        return `ആകെ കിട്ടാനുള്ള കടം: ₹${getTotalPendingCredit()}\n${creditList.slice(0, 6).map(c => `• ${c.customerName}: ₹${Number(c.amount)}`).join('\n')}`;
       }
-
       if (parsed.action === 'LOW_STOCK') {
         const lows = items.filter(i => isLowStock(i));
         if (!lows.length) return 'എല്ലാ സാധനങ്ങൾക്കും ആവശ്യത്തിന് സ്റ്റോക്ക് ഉണ്ട് ✅';
         return `സ്റ്റോക്ക് കുറഞ്ഞ സാധനങ്ങൾ:\n${lows.map(i => `• ${formatCleanItemText(formatItemLabel(i))}: ${formatStockDisplay(i).replace('സ്റ്റോക്ക്: ', '')}`).join('\n')}`;
       }
-
       if (parsed.action === 'GET_PRICE') {
         const item = items.find(i => i.id === parsed.id);
         if (!item) return 'സാധനം കണ്ടെത്താനായില്ല.';
-        if (item.type === 'portion' && item.prices) {
-          return `${item.name}: Q ₹${item.prices.quarter || 0}, H ₹${item.prices.half || 0}, F ₹${item.prices.full || 0}`;
-        }
+        if (item.type === 'portion' && item.prices) return `${item.name}: Q ₹${item.prices.quarter || 0}, H ₹${item.prices.half || 0}, F ₹${item.prices.full || 0}`;
         return `${formatCleanItemText(formatItemLabel(item))}: ₹${Number(item.price)}${item.type === 'weight' ? '/Kg' : ''} (${formatStockDisplay(item)})`;
       }
-
       if (parsed.action === 'ADD_NEW_ITEM' && parsed.name && Number(parsed.price) > 0) {
-        const cleanName = String(parsed.name).trim();
-        const priceVal = Math.round(Number(parsed.price) * 100) / 100;
-        const qty = Math.max(1, parseInt(parsed.qty, 10) || 1);
-        const category = parsed.category || 'tea_snack';
+        const cleanName = String(parsed.name).trim(); const priceVal = Math.round(Number(parsed.price) * 100) / 100; const qty = Math.max(1, parseInt(parsed.qty, 10) || 1); const category = parsed.category || 'tea_snack';
         let item = items.find(i => i.name.toLowerCase() === cleanName.toLowerCase());
         let createdMsg = '';
-
         if (!item) {
-          item = {
-            id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6),
-            name: cleanName,
-            packSize: '',
-            category,
-            type: 'packet',
-            price: priceVal,
-            stock: 50,
-            barcode: ''
-          };
-          items.unshift(item);
-          persistItems();
-          renderCurrentTab();
+          item = { id: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 6), name: cleanName, packSize: '', category, type: 'packet', price: priceVal, stock: 50, barcode: '' };
+          items.unshift(item); persistItems(); renderCurrentTab();
           createdMsg = `പുതിയ സാധനം ലിസ്റ്റിൽ സേവ് ചെയ്തു: ${cleanName} (₹${priceVal}) ✅`;
-        } else {
-          createdMsg = `${cleanName} ലിസ്റ്റിൽ ഇതിനകം ഉണ്ട് (₹${Number(item.price)}).`;
-        }
-
+        } else createdMsg = `${cleanName} ലിസ്റ്റിൽ ഇതിനകം ഉണ്ട് (₹${Number(item.price)}).`;
         if (parsed.addToCart === true) {
           const label = formatCleanItemText(formatItemLabel(item));
           const existing = cart.find(c => c.kind === 'packet' && c.itemId === item.id);
           if (existing) { existing.qty += qty; existing.total = Math.round(existing.qty * existing.unitPrice * 100) / 100; }
-          else cart.push({
-            cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5),
-            kind: 'packet', itemId: item.id, category: item.category || category,
-            name: label, unitPrice: Number(item.price), qty, stockDeductPerUnit: 1,
-            total: Math.round(qty * Number(item.price) * 100) / 100
-          });
+          else cart.push({ cartId: String(Date.now()) + '_' + Math.random().toString(36).slice(2, 5), kind: 'packet', itemId: item.id, category: item.category || category, name: label, unitPrice: Number(item.price), qty, stockDeductPerUnit: 1, total: Math.round(qty * Number(item.price) * 100) / 100 });
           updateBottomBar();
           return `${createdMsg}\nബില്ലിൽ ചേർത്തു: ${qty} × ${label} (₹${Math.round(qty * Number(item.price) * 100) / 100})\nഇപ്പോഴത്തെ ആകെ: ₹${getCartTotal()}`;
         }
         return createdMsg;
       }
-
       if (parsed.action === 'REMOVE_FROM_CART' && Array.isArray(parsed.items)) {
         const removed = [];
         parsed.items.forEach(req => {
-          const item = items.find(i => i.id === req.id);
-          if (!item) return;
-          const idx = cart.findIndex(c => c.itemId === item.id);
-          if (idx === -1) return;
-          const row = cart[idx];
-          const qtyToRemove = parsed.removeAll ? row.qty : Math.max(1, parseInt(req.qty, 10) || 1);
-          if (qtyToRemove >= row.qty) {
-            cart.splice(idx, 1);
-            removed.push(`${formatCleanItemText(row.name)} (മുഴുവൻ ഒഴിവാക്കി)`);
-          } else {
-            row.qty -= qtyToRemove;
-            row.total = Math.round(row.qty * row.unitPrice * 100) / 100;
-            removed.push(`${qtyToRemove} × ${formatCleanItemText(row.name)} കുറച്ചു (ബാക്കി: ${row.qty})`);
-          }
+          const item = items.find(i => i.id === req.id); if (!item) return;
+          const idx = cart.findIndex(c => c.itemId === item.id); if (idx === -1) return;
+          const row = cart[idx]; const qtyToRemove = parsed.removeAll ? row.qty : Math.max(1, parseInt(req.qty, 10) || 1);
+          if (qtyToRemove >= row.qty) { cart.splice(idx, 1); removed.push(`${formatCleanItemText(row.name)} (മുഴുവൻ ഒഴിവാക്കി)`); }
+          else { row.qty -= qtyToRemove; row.total = Math.round(row.qty * row.unitPrice * 100) / 100; removed.push(`${qtyToRemove} × ${formatCleanItemText(row.name)} കുറച്ചു (ബാക്കി: ${row.qty})`); }
         });
         updateBottomBar();
-        if (document.getElementById('billModal').classList.contains('show')) {
-          updatePaymentBannerUI();
-          renderTextBill();
-          renderThermalCanvas();
-        }
-        return removed.length
-          ? `ബില്ലിൽ നിന്ന് മാറ്റി:\n${removed.join('\n')}\n\nപുതിയ ആകെ: ₹${getCartTotal()}`
-          : 'ഈ സാധനം നിലവിലെ ബില്ലിൽ ഇല്ല.';
+        if (document.getElementById('billModal').classList.contains('show')) { updatePaymentBannerUI(); renderTextBill(); renderThermalCanvas(); }
+        return removed.length ? `ബില്ലിൽ നിന്ന് മാറ്റി:\n${removed.join('\n')}\n\nപുതിയ ആകെ: ₹${getCartTotal()}` : 'ഈ സാധനം നിലവിലെ ബില്ലിൽ ഇല്ല.';
       }
-
       if (parsed.action === 'OPEN_BILL') { closeModal('aiAssistantModal'); openBillModal(); return 'ബിൽ തുറന്നു.'; }
       if (parsed.action === 'OPEN_PNL') { closeModal('aiAssistantModal'); openProfitLossModal(); return 'ലാഭനഷ്ട കണക്ക് തുറന്നു.'; }
       if (parsed.action === 'OPEN_STATEMENT') { closeModal('aiAssistantModal'); openCategoryStatementModal(); return 'സ്റ്റേറ്റ്മെന്റ് തുറന്നു.'; }
-
-      return {
-        text: 'ഈ സാധനം ലിസ്റ്റിൽ കണ്ടെത്താനായില്ല. ആദ്യം വില സഹിതം താഴെ കൊടുത്ത് ലിസ്റ്റിൽ സേവ് ചെയ്യാം—പിന്നീട് ബില്ലിൽ ചേർക്കാം.\n(ഉദാ: "പൊറോട്ട 15 രൂപ ചേർക്കൂ")',
-        showQuickAdd: true,
-        suggestedName: (parsed.rawText || '').replace(/\d+|രൂപ|rs|₹|ചേർക്കൂ|വേണം|തരൂ/gi, '').trim()
-      };
+      return { text: 'ഈ സാധനം ലിസ്റ്റിൽ കണ്ടെത്താനായില്ല. ആദ്യം വില സഹിതം താഴെ കൊടുത്ത് ലിസ്റ്റിൽ സേവ് ചെയ്യാം—പിന്നീട് ബില്ലിൽ ചേർക്കാം.\n(ഉദാ: "പൊറോട്ട 15 രൂപ ചേർക്കൂ")', showQuickAdd: true, suggestedName: (parsed.rawText || '').replace(/\d+|രൂപ|rs|₹|ചേർക്കൂ|വേണം|തരൂ/gi, '').trim() };
     }
-
-    let aiMicActive = false;
 
     function normalizeAiVoiceText(s) {
       let t = String(s || '').trim().replace(/\s+/g, ' ');
       const words = t.split(' ');
       for (let len = Math.floor(words.length / 2); len >= 2; len--) {
-        const out = [];
-        let i = 0;
+        const out = []; let i = 0;
         while (i < words.length) {
           const cur = words.slice(i, i + len).join(' ');
           const next = words.slice(i + len, i + 2 * len).join(' ');
-          if (i + 2 * len <= words.length && cur.toLowerCase() === next.toLowerCase()) {
-            out.push(...words.slice(i, i + len));
-            i += 2 * len;
-          } else {
-            out.push(words[i]);
-            i += 1;
-          }
+          if (i + 2 * len <= words.length && cur.toLowerCase() === next.toLowerCase()) { out.push(...words.slice(i, i + len)); i += 2 * len; }
+          else { out.push(words[i]); i += 1; }
         }
         if (out.length < words.length) return out.join(' ');
       }
       return t;
     }
 
-    function resetAiMicButton() {
-      aiMicActive = false;
-      aiRecognition = null;
-      const btn = document.getElementById('aiMicBtn');
-      if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; }
-    }
+    function resetAiMicButton() { aiMicActive = false; aiRecognition = null; const btn = document.getElementById('aiMicBtn'); if (btn) { btn.classList.remove('listening'); btn.textContent = '🎤'; } }
 
     function toggleAiVoiceInput() {
       const btn = document.getElementById('aiMicBtn');
-      const inputEl = document.getElementById('aiInput');
+      const inputEl = document.getElementById('aiChatInput');
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        aiMessages.push({ role: 'bot', text: 'ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല. താഴെ ടൈപ്പ് ചെയ്ത് അയക്കാം.' });
-        renderAiChat();
-        return;
-      }
-      if (aiRecognition || aiMicActive) {
-        try { if (aiRecognition) aiRecognition.stop(); } catch (e) {}
-        resetAiMicButton();
-        return;
-      }
+      if (!SpeechRec) { aiMessages.push({ role: 'bot', text: 'ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല. താഴെ ടൈപ്പ് ചെയ്ത് അയക്കാം.' }); renderAiChat(); return; }
+      if (aiRecognition || aiMicActive) { try { if (aiRecognition) aiRecognition.stop(); } catch (e) {} resetAiMicButton(); return; }
       const rec = new SpeechRec();
-      rec.lang = 'ml-IN';
-      rec.continuous = false;
-      rec.interimResults = true;
-      rec.maxAlternatives = 1;
-      aiRecognition = rec;
-      aiMicActive = true;
-      btn.classList.add('listening');
-      btn.textContent = '⏹️';
-      let sentAlready = false;
-      let latestText = '';
-
+      rec.lang = 'ml-IN'; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 1;
+      aiRecognition = rec; aiMicActive = true; btn.classList.add('listening'); btn.textContent = '⏹️';
+      let sentAlready = false; let latestText = '';
       rec.onresult = (e) => {
-        let interim = '';
-        let finalTxt = '';
+        let interim = ''; let finalTxt = '';
         for (let i = 0; i < e.results.length; i++) {
-          const t = (e.results[i][0]?.transcript || '').trim();
-          if (!t) continue;
-          if (e.results[i].isFinal) finalTxt += (finalTxt ? ' ' : '') + t;
-          else interim += (interim ? ' ' : '') + t;
+          const t = (e.results[i][0]?.transcript || '').trim(); if (!t) continue;
+          if (e.results[i].isFinal) finalTxt += (finalTxt ? ' ' : '') + t; else interim += (interim ? ' ' : '') + t;
         }
         latestText = normalizeAiVoiceText(finalTxt || interim);
         if (inputEl && latestText) inputEl.value = latestText;
-        if (finalTxt && !sentAlready) {
-          sentAlready = true;
-          try { rec.stop(); } catch (err) {}
-          resetAiMicButton();
-          if (inputEl) inputEl.value = '';
-          sendAiPrompt(normalizeAiVoiceText(finalTxt));
-        }
+        if (finalTxt && !sentAlready) { sentAlready = true; try { rec.stop(); } catch (err) {} resetAiMicButton(); if (inputEl) inputEl.value = ''; sendAiPrompt(normalizeAiVoiceText(finalTxt)); }
       };
-
       rec.onerror = () => { resetAiMicButton(); };
-
-      rec.onend = () => {
-        const leftover = latestText;
-        resetAiMicButton();
-        if (!sentAlready && leftover) {
-          sentAlready = true;
-          if (inputEl) inputEl.value = '';
-          sendAiPrompt(leftover);
-        }
-      };
-
+      rec.onend = () => { const leftover = latestText; resetAiMicButton(); if (!sentAlready && leftover) { sentAlready = true; if (inputEl) inputEl.value = ''; sendAiPrompt(leftover); } };
       try { rec.start(); } catch (err) { resetAiMicButton(); }
     }
 
     function closeModal(id) { if (id === 'billModal') viewingBillSnapshot = null; document.getElementById(id).classList.remove('show'); }
     function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
-    // ========== SUBSCRIPTION & ADMIN SYNC MODULE ==========
+    // Subscription & Admin Sync Module
     const DEFAULT_TRIAL_DAYS = 15;
     const SUB_REMINDER_DAYS = 3;
     const DEFAULT_ADMIN_WHATSAPP = '919847000000';
     let currentSubscription = null;
     let adminConfig = { defaultTrialDays: DEFAULT_TRIAL_DAYS, adminWhatsApp: DEFAULT_ADMIN_WHATSAPP };
 
-    function addDaysIso(isoDate, days) {
-      const d = new Date(isoDate + 'T00:00:00');
-      d.setDate(d.getDate() + Number(days || 0));
-      return getIsoDateString(d);
-    }
-
-    function diffDaysFromToday(expiryIso) {
-      if (!expiryIso || !/^\d{4}-\d{2}-\d{2}$/.test(expiryIso)) return 0;
-      const today = new Date(getIsoDateString() + 'T00:00:00');
-      const exp = new Date(expiryIso + 'T00:00:00');
-      return Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function subCacheKey() {
-      return `smart_pos_sub_v1__${getStoreId()}`;
-    }
-
-    function loadCachedSubscription() {
-      try {
-        const raw = localStorage.getItem(subCacheKey());
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return null;
-    }
-
-    function saveCachedSubscription(sub) {
-      try { localStorage.setItem(subCacheKey(), JSON.stringify(sub)); } catch (e) {}
-    }
+    function addDaysIso(isoDate, days) { const d = new Date(isoDate + 'T00:00:00'); d.setDate(d.getDate() + Number(days || 0)); return getIsoDateString(d); }
+    function diffDaysFromToday(expiryIso) { if (!expiryIso || !/^\d{4}-\d{2}-\d{2}$/.test(expiryIso)) return 0; return Math.ceil((new Date(expiryIso + 'T00:00:00') - new Date(getIsoDateString() + 'T00:00:00')) / 86400000); }
+    function subCacheKey() { return `smart_pos_sub_v1__${getStoreId()}`; }
+    function loadCachedSubscription() { try { const raw = localStorage.getItem(subCacheKey()); if (raw) return JSON.parse(raw); } catch (e) {} return null; }
+    function saveCachedSubscription(sub) { try { localStorage.setItem(subCacheKey(), JSON.stringify(sub)); } catch (e) {} }
 
     async function checkSubscriptionStatus(showToast = false) {
-      const storeId = getStoreId();
-      const todayIso = getIsoDateString();
-      let sub = loadCachedSubscription();
-
+      const storeId = getStoreId(); const todayIso = getIsoDateString(); let sub = loadCachedSubscription();
       if (db && firebaseConnected) {
         try {
           const cfgDoc = await db.collection('pos_admin').doc('config').get();
-          if (cfgDoc.exists) {
-            const c = cfgDoc.data() || {};
-            adminConfig = {
-              defaultTrialDays: Number(c.defaultTrialDays) > 0 ? Number(c.defaultTrialDays) : DEFAULT_TRIAL_DAYS,
-              adminWhatsApp: String(c.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP).replace(/\D/g, '') || DEFAULT_ADMIN_WHATSAPP
-            };
-          }
+          if (cfgDoc.exists) { const c = cfgDoc.data() || {}; adminConfig = { defaultTrialDays: Number(c.defaultTrialDays) > 0 ? Number(c.defaultTrialDays) : DEFAULT_TRIAL_DAYS, adminWhatsApp: String(c.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP).replace(/\D/g, '') || DEFAULT_ADMIN_WHATSAPP }; }
         } catch (e) {}
-
         try {
-          const subRef = getStoreRef().collection('meta').doc('subscription');
-          const snap = await subRef.get();
-          if (snap.exists) {
-            sub = { ...snap.data(), storeId };
-          } else {
+          const subRef = getStoreRef().collection('meta').doc('subscription'); const snap = await subRef.get();
+          if (snap.exists) sub = { ...snap.data(), storeId };
+          else {
             const trialDays = adminConfig.defaultTrialDays || DEFAULT_TRIAL_DAYS;
-            sub = {
-              storeId,
-              shopName: shopInfo.name || defaultShop.name,
-              phone: shopInfo.phone || '',
-              status: 'trial',
-              planName: `സൗജന്യ ട്രയൽ (${trialDays} ദിവസം)`,
-              trialDays,
-              startedAt: todayIso,
-              expiresAt: addDaysIso(todayIso, trialDays),
-              reminderDays: SUB_REMINDER_DAYS,
-              adminWhatsApp: adminConfig.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP,
-              updatedAt: new Date().toISOString()
-            };
+            sub = { storeId, shopName: shopInfo.name || defaultShop.name, phone: shopInfo.phone || '', status: 'trial', planName: `സൗജന്യ ട്രയൽ (${trialDays} ദിവസം)`, trialDays, startedAt: todayIso, expiresAt: addDaysIso(todayIso, trialDays), reminderDays: SUB_REMINDER_DAYS, adminWhatsApp: adminConfig.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP, updatedAt: new Date().toISOString() };
             await subRef.set(sub, { merge: true });
           }
-          // Mirror store summary to admin registry so admin.html lists all shops without indexes
-          await db.collection('pos_admin_stores').doc(storeId).set({
-            storeId,
-            shopName: shopInfo.name || sub.shopName || storeId,
-            phone: shopInfo.phone || sub.phone || '',
-            status: sub.status || 'trial',
-            planName: sub.planName || '',
-            startedAt: sub.startedAt || todayIso,
-            expiresAt: sub.expiresAt || addDaysIso(todayIso, DEFAULT_TRIAL_DAYS),
-            lastSeenAt: new Date().toISOString()
-          }, { merge: true });
+          await db.collection('pos_admin_stores').doc(storeId).set({ storeId, shopName: shopInfo.name || sub.shopName || storeId, phone: shopInfo.phone || sub.phone || '', status: sub.status || 'trial', planName: sub.planName || '', startedAt: sub.startedAt || todayIso, expiresAt: sub.expiresAt || addDaysIso(todayIso, DEFAULT_TRIAL_DAYS), lastSeenAt: new Date().toISOString() }, { merge: true });
           saveCachedSubscription(sub);
         } catch (e) {
-          if (!sub) {
-            sub = {
-              storeId,
-              shopName: shopInfo.name || defaultShop.name,
-              status: 'trial',
-              planName: `സൗജന്യ ട്രയൽ (${DEFAULT_TRIAL_DAYS} ദിവസം)`,
-              startedAt: todayIso,
-              expiresAt: addDaysIso(todayIso, DEFAULT_TRIAL_DAYS),
-              reminderDays: SUB_REMINDER_DAYS,
-              adminWhatsApp: DEFAULT_ADMIN_WHATSAPP
-            };
-            saveCachedSubscription(sub);
-          }
+          if (!sub) { sub = { storeId, shopName: shopInfo.name || defaultShop.name, status: 'trial', planName: `സൗജന്യ ട്രയൽ (${DEFAULT_TRIAL_DAYS} ദിവസം)`, startedAt: todayIso, expiresAt: addDaysIso(todayIso, DEFAULT_TRIAL_DAYS), reminderDays: SUB_REMINDER_DAYS, adminWhatsApp: DEFAULT_ADMIN_WHATSAPP }; saveCachedSubscription(sub); }
         }
       } else if (!sub) {
-        sub = {
-          storeId,
-          shopName: shopInfo.name || defaultShop.name,
-          status: 'trial',
-          planName: `സൗജന്യ ട്രയൽ (${DEFAULT_TRIAL_DAYS} ദിവസം)`,
-          startedAt: todayIso,
-          expiresAt: addDaysIso(todayIso, DEFAULT_TRIAL_DAYS),
-          reminderDays: SUB_REMINDER_DAYS,
-          adminWhatsApp: DEFAULT_ADMIN_WHATSAPP
-        };
+        sub = { storeId, shopName: shopInfo.name || defaultShop.name, status: 'trial', planName: `സൗജന്യ ട്രയൽ (${DEFAULT_TRIAL_DAYS} ദിവസം)`, startedAt: todayIso, expiresAt: addDaysIso(todayIso, DEFAULT_TRIAL_DAYS), reminderDays: SUB_REMINDER_DAYS, adminWhatsApp: DEFAULT_ADMIN_WHATSAPP };
         saveCachedSubscription(sub);
       }
-
-      currentSubscription = sub;
-      applySubscriptionUI();
+      currentSubscription = sub; applySubscriptionUI();
       if (showToast) {
         const rem = diffDaysFromToday(sub.expiresAt);
         if (sub.status === 'blocked') alert('ഈ അക്കൗണ്ട് താൽക്കാലികമായി ബ്ലോക്ക് ചെയ്തിട്ടുണ്ട്. അഡ്മിനുമായി ബന്ധപ്പെടുക.');
@@ -4201,71 +3009,36 @@
     }
 
     function applySubscriptionUI() {
-      const banner = document.getElementById('subReminderBanner');
-      const bannerText = document.getElementById('subReminderText');
-      const overlay = document.getElementById('subLockOverlay');
-      const settingsBox = document.getElementById('settingsSubInfo');
+      const banner = document.getElementById('subReminderBanner'); const bannerText = document.getElementById('subReminderText'); const overlay = document.getElementById('subLockOverlay'); const settingsBox = document.getElementById('settingsSubInfo');
       if (!currentSubscription) return;
-
-      const sub = currentSubscription;
-      const daysLeft = diffDaysFromToday(sub.expiresAt);
-      const isBlocked = sub.status === 'blocked';
-      const isExpired = isBlocked || daysLeft < 0;
-      const reminderLimit = Number(sub.reminderDays) || SUB_REMINDER_DAYS;
-
+      const sub = currentSubscription; const daysLeft = diffDaysFromToday(sub.expiresAt); const isBlocked = sub.status === 'blocked'; const isExpired = isBlocked || daysLeft < 0; const reminderLimit = Number(sub.reminderDays) || SUB_REMINDER_DAYS;
       if (settingsBox) {
         const stLabel = isBlocked ? 'ബ്ലോക്ക് ചെയ്തത്' : (daysLeft < 0 ? 'കാലാവധി കഴിഞ്ഞു' : (sub.status === 'active' ? 'ആക്റ്റീവ് പ്ലാൻ' : 'സൗജന്യ ട്രയൽ'));
         settingsBox.innerHTML = `<strong>പ്ലാൻ:</strong> ${escapeHtml(sub.planName || stLabel)}<br/><strong>സ്റ്റാറ്റസ്:</strong> ${stLabel} • <strong>അവസാന തീയതി:</strong> ${isoToDisplayDate(sub.expiresAt)}<br/><strong>ബാക്കി ദിവസങ്ങൾ:</strong> ${daysLeft >= 0 ? daysLeft + ' ദിവസം' : 'കാലാവധി കഴിഞ്ഞു'}`;
       }
-
       if (banner && bannerText) {
-        if (!isExpired && daysLeft <= reminderLimit) {
-          banner.classList.add('show');
-          banner.classList.toggle('urgent', daysLeft <= 1);
-          bannerText.textContent = daysLeft === 0
-            ? '⚠️ നിങ്ങളുടെ പ്ലാൻ ഇന്ന് അവസാനിക്കും! ഉടൻ പുതുക്കുക.'
-            : `⏳ കാലാവധി തീരാൻ ${daysLeft} ദിവസം മാത്രം (${isoToDisplayDate(sub.expiresAt)})`;
-        } else {
-          banner.classList.remove('show', 'urgent');
-        }
+        if (!isExpired && daysLeft <= reminderLimit) { banner.classList.add('show'); banner.classList.toggle('urgent', daysLeft <= 1); bannerText.textContent = daysLeft === 0 ? '⚠️ നിങ്ങളുടെ പ്ലാൻ ഇന്ന് അവസാനിക്കും! ഉടൻ പുതുക്കുക.' : `⏳ കാലാവധി തീരാൻ ${daysLeft} ദിവസം മാത്രം (${isoToDisplayDate(sub.expiresAt)})`; }
+        else banner.classList.remove('show', 'urgent');
       }
-
       if (overlay) {
         if (isExpired) {
           overlay.classList.add('show');
           document.getElementById('subLockIcon').textContent = isBlocked ? '🚫' : '⏳';
           document.getElementById('subLockTitle').textContent = isBlocked ? 'അക്കൗണ്ട് താൽക്കാലികമായി നിർത്തിവച്ചു' : 'സബ്സ്ക്രിപ്ഷൻ കാലാവധി കഴിഞ്ഞു';
-          document.getElementById('subLockDesc').textContent = isBlocked
-            ? 'ഈ കടയുടെ ആക്സസ് അഡ്മിൻ താൽക്കാലികമായി ബ്ലോക്ക് ചെയ്തിട്ടുണ്ട്. പഴയ ബില്ലുകളും കടം ലിസ്റ്റും സുരക്ഷിതമാണ്.'
-            : 'പുതിയ ബില്ലിംഗ് തുടരാൻ ദയവായി പ്ലാൻ പുതുക്കുക. പഴയ ബില്ലുകളും കടം ലിസ്റ്റും സുരക്ഷിതമാണ്.';
-          document.getElementById('subLockMeta').innerHTML =
-            `<strong>കട:</strong> ${escapeHtml(shopInfo.name)}<br/>` +
-            `<strong>Store ID:</strong> ${escapeHtml(getStoreId())}<br/>` +
-            `<strong>അവസാന തീയതി:</strong> ${isoToDisplayDate(sub.expiresAt)}`;
-        } else {
-          overlay.classList.remove('show');
-        }
+          document.getElementById('subLockDesc').textContent = isBlocked ? 'ഈ കടയുടെ ആക്സസ് അഡ്മിൻ താൽക്കാലികമായി ബ്ലോക്ക് ചെയ്തിട്ടുണ്ട്. പഴയ ബില്ലുകളും കടം ലിസ്റ്റും സുരക്ഷിതമാണ്.' : 'പുതിയ ബില്ലിംഗ് തുടരാൻ ദയവായി പ്ലാൻ പുതുക്കുക. പഴയ ബില്ലുകളും കടം ലിസ്റ്റും സുരക്ഷിതമാണ്.';
+          document.getElementById('subLockMeta').innerHTML = `<strong>കട:</strong> ${escapeHtml(shopInfo.name)}<br/><strong>Store ID:</strong> ${escapeHtml(getStoreId())}<br/><strong>അവസാന തീയതി:</strong> ${isoToDisplayDate(sub.expiresAt)}`;
+        } else overlay.classList.remove('show');
       }
     }
 
     function openRenewWhatsApp() {
-      const sub = currentSubscription || {};
-      const phone = String(sub.adminWhatsApp || adminConfig.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP).replace(/\D/g, '') || DEFAULT_ADMIN_WHATSAPP;
+      const sub = currentSubscription || {}; const phone = String(sub.adminWhatsApp || adminConfig.adminWhatsApp || DEFAULT_ADMIN_WHATSAPP).replace(/\D/g, '') || DEFAULT_ADMIN_WHATSAPP;
       const msg = `നമസ്കാരം, എന്റെ Smart POS പ്ലാൻ പുതുക്കാൻ ആഗ്രഹിക്കുന്നു.\nകട: ${shopInfo.name}\nStore ID: ${getStoreId()}\nഅവസാന തീയതി: ${sub.expiresAt ? isoToDisplayDate(sub.expiresAt) : '-'}`;
       window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-    function openBillHistoryFromLock() {
-      const overlay = document.getElementById('subLockOverlay');
-      if (overlay) overlay.style.zIndex = '40';
-      openBillHistoryModal();
-    }
-
-    function openCreditListFromLock() {
-      const overlay = document.getElementById('subLockOverlay');
-      if (overlay) overlay.style.zIndex = '40';
-      openCreditListModal();
-    }
+    function openBillHistoryFromLock() { const overlay = document.getElementById('subLockOverlay'); if (overlay) overlay.style.zIndex = '40'; openBillHistoryModal(); }
+    function openCreditListFromLock() { const overlay = document.getElementById('subLockOverlay'); if (overlay) overlay.style.zIndex = '40'; openCreditListModal(); }
 
     const _origCloseModalForSub = closeModal;
     closeModal = function(id) {
@@ -4277,11 +3050,9 @@
     };
 
     const _origInitFirebaseForSub = initFirebase;
-    initFirebase = async function() {
-      await _origInitFirebaseForSub();
-      await checkSubscriptionStatus(false);
-    };
+    initFirebase = async function() { await _origInitFirebaseForSub(); await checkSubscriptionStatus(false); };
 
+    window.addEventListener('resize', syncStickyTabOffset);
     setupBackButtonGuard();
     initApp();
   </script>
