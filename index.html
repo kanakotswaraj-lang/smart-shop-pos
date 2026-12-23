@@ -390,6 +390,7 @@
 
     async function handleEmailLogin() {
       const errEl = document.getElementById('loginError');
+      errEl.style.color = '#dc2626';
       errEl.textContent = '';
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value;
@@ -404,7 +405,11 @@
     async function handleForgotPassword() {
       const errEl = document.getElementById('loginError');
       const email = document.getElementById('loginEmail').value.trim();
-      if (!email) { errEl.textContent = 'റീസെറ്റ് ലിങ്ക് അയക്കാൻ ഇമെയിൽ നൽകുക.'; return; }
+      if (!email) {
+        errEl.style.color = '#dc2626';
+        errEl.textContent = 'റീസെറ്റ് ലിങ്ക് അയക്കാൻ ഇമെയിൽ നൽകുക.';
+        return;
+      }
       try {
         await auth.sendPasswordResetEmail(email);
         errEl.style.color = '#0b6b3a';
@@ -433,6 +438,7 @@
         const data = userDoc.exists ? userDoc.data() : {};
         activeStoreId = String(data.storeId || '').trim();
         if (!activeStoreId) {
+          document.getElementById('loginError').style.color = '#dc2626';
           document.getElementById('loginError').textContent = 'ഈ അക്കൗണ്ടിന് storeId അനുവദിച്ചിട്ടില്ല.';
           await auth.signOut();
           return;
@@ -448,6 +454,7 @@
         updateBottomBar();
         document.getElementById('stmtDateInput').value = getIsoDateString();
       } catch (e) {
+        document.getElementById('loginError').style.color = '#dc2626';
         document.getElementById('loginError').textContent = 'സ്റ്റോർ വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.';
       }
     });
@@ -940,6 +947,13 @@
       const split = selectedPaymentMethod === 'split' ? getSplitAmounts() : { splitOnline: 0, splitCash: 0 };
       const customerName = document.getElementById('billCreditCustomerName')?.value.trim() || 'കസ്റ്റമർ';
       const phone = document.getElementById('customerPhone')?.value.trim() || '';
+
+      cart.forEach(r => {
+        const it = items.find(x => x.id === r.id);
+        if (it) it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(r.qty) || 0));
+      });
+      persistItems();
+      renderItemsGrid();
 
       if (pay.creditAmount > 0) {
         addCreditEntry({ customerName, phone, amount: pay.creditAmount, summary: cart.map(r => `${r.name}×${r.qty}`).join(', ') });
