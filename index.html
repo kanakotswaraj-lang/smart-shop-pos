@@ -337,6 +337,12 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
     function closeModal(id) { document.getElementById(id)?.classList.remove('show'); }
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('show');
+      try { history.pushState({ modal: id }, '', location.href); } catch (e) {}
+    }
     function storageKey(prefix) { return `smartpos_${activeStoreId || 'default'}_${prefix}`; }
 
     function loadLocalStoreData() {
@@ -607,7 +613,7 @@
       }
       renderCartEditor();
       renderThermalCanvas();
-      document.getElementById('billModal').classList.add('show');
+      openModal('billModal');
     }
 
     function populatePurchaseSelect() {
@@ -641,7 +647,7 @@
     function focusCodeSearch() { document.getElementById('searchInput').focus(); }
     function openSettingsModal() { alert(`കട: ${shopInfo.name}\nStore ID: ${activeStoreId}`); }
     function openScannerModal() { focusCodeSearch(); }
-    function openAiModal() { document.getElementById('aiModal').classList.add('show'); }
+    function openAiModal() { openModal('aiModal'); }
 
     function getCategoryBreakdownForDate(displayDate) {
       const bills = billHistory.filter(b => b.date === displayDate);
@@ -773,13 +779,27 @@
         <div class="stmt-row total"><span>ആകെ കച്ചവടം</span><span>₹${totalSales}</span></div>
       `;
       document.getElementById('stmtRowsContainer').innerHTML = catHtml + payHtml;
-      document.getElementById('categoryStatementModal').classList.add('show');
+      openModal('categoryStatementModal');
     }
 
     function sendStatementWhatsApp() {
       const iso = document.getElementById('stmtDateInput').value || getIsoDateString();
       const text = formatWhatsAppStatementMessage(isoToDisplayDate(iso));
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    function trimCanvasToY(canvas, bottomY) {
+      const targetH = Math.max(240, Math.ceil(bottomY + 24));
+      const temp = document.createElement('canvas');
+      temp.width = canvas.width;
+      temp.height = targetH;
+      const tctx = temp.getContext('2d');
+      tctx.fillStyle = '#ffffff';
+      tctx.fillRect(0, 0, temp.width, temp.height);
+      tctx.drawImage(canvas, 0, 0);
+      canvas.height = targetH;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(temp, 0, 0);
     }
 
     function renderThermalCanvas() {
@@ -864,6 +884,7 @@
       y += 28;
       ctx.textAlign = 'center';
       ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
+      trimCanvasToY(canvas, y);
     }
 
     async function shareThermalImage() {
@@ -882,22 +903,33 @@
     }
 
     async function printSmileCartThermal() {
-      commitCurrentBillOnce();
+      const wasHistoryView = Boolean(viewingBillSnapshot);
       renderThermalCanvas();
       const canvas = document.getElementById('thermalCanvas');
       if (!canvas) return;
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (!blob) return;
       const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+
+      let shared = false;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
-          return;
+          shared = true;
         } catch (e) {}
       }
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }
+
+      if (!wasHistoryView) {
+        commitAndClearBill();
+      } else {
+        closeModal('billModal');
+      }
+      switchTab('billing');
     }
 
     function commitCurrentBillOnce() {
@@ -973,7 +1005,7 @@
             </div>
           </div>`;
       }).join('') || `<div class="history-meta">ബില്ലുകൾ ഇല്ല</div>`;
-      document.getElementById('billHistoryModal').classList.add('show');
+      openModal('billHistoryModal');
     }
 
     function openHistoryBillById(id) {
@@ -1009,7 +1041,7 @@
       closeModal('billHistoryModal');
       renderCartEditor();
       renderThermalCanvas();
-      document.getElementById('billModal').classList.add('show');
+      openModal('billModal');
     }
 
     function appendAiMsg(role, text) {
@@ -1052,6 +1084,29 @@
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
+
+    // ബാക്ക് ബട്ടൺ ഗാർഡ്: ആപ്പിൽ നിന്ന് പുറത്തുപോകാതെ മോഡൽ/ടാബ് അടയ്ക്കുക
+    (function setupBackButtonGuard() {
+      if (window.__posBackGuardInstalled) return;
+      window.__posBackGuardInstalled = true;
+      try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
+      window.addEventListener('popstate', () => {
+        const openEl = document.querySelector('.modal.show');
+        if (openEl) {
+          openEl.classList.remove('show');
+          try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        const purchaseVisible = document.getElementById('tab-purchase')?.style.display !== 'none';
+        const itemsVisible = document.getElementById('tab-items')?.style.display !== 'none';
+        if (purchaseVisible || itemsVisible) {
+          switchTab('billing');
+          try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
+          return;
+        }
+        try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
+      });
+    })();
   </script>
 </body>
 </html>
