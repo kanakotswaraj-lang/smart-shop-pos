@@ -879,6 +879,152 @@
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
+    async function printSmileCartThermal() {
+  commitCurrentBillOnce();
+  renderThermalCanvas();
+  const canvas = document.getElementById('thermalCanvas');
+  if (!canvas) return;
+
+  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  if (!blob) return;
+  const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        title: `${shopInfo.name || 'POS'} Bill`,
+        text: 'Smile kart മലയാളം പ്രിന്റർ',
+        files: [file]
+      });
+      return;
+    } catch (e) {}
+  }
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+function openHistoryBillById(id) {
+  const b = billHistory.find(x => x.id === id);
+  if (!b) return;
+  viewingBillSnapshot = b;
+  currentBillCommitted = true;
+
+  const method = b.paymentMethod || 'cash';
+  selectedPaymentMethod = method;
+  document.querySelectorAll('.pay-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.pay === method);
+  });
+
+  const splitBox = document.getElementById('splitFields');
+  if (splitBox) splitBox.style.display = method === 'split' ? 'grid' : 'none';
+  const splitOnlineEl = document.getElementById('splitOnlineInput');
+  const splitCashEl = document.getElementById('splitCashInput');
+  if (splitOnlineEl) splitOnlineEl.value = b.splitOnline ?? '';
+  if (splitCashEl) splitCashEl.value = b.splitCash ?? '';
+
+  const creditBox = document.getElementById('creditNameField');
+  if (creditBox) creditBox.style.display = method === 'credit' ? 'block' : 'none';
+  const creditNameEl = document.getElementById('billCreditCustomerName');
+  if (creditNameEl) creditNameEl.value = b.customerName || '';
+
+  const phoneEl = document.getElementById('customerPhone');
+  if (phoneEl) phoneEl.value = b.phone || '';
+
+  const cashEl = document.getElementById('cashReceivedInput');
+  if (cashEl) cashEl.value = b.cashReceived ?? b.total ?? '';
+
+  closeModal('billHistoryModal');
+  renderThermalCanvas();
+  document.getElementById('billModal').classList.add('show');
+}
+function renderThermalCanvas() {
+  const canvas = document.getElementById('thermalCanvas');
+  if (!canvas) return;
+  const rows = viewingBillSnapshot ? viewingBillSnapshot.rows : cart;
+  const total = Number(viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal()) || 0;
+  const method = viewingBillSnapshot?.paymentMethod || selectedPaymentMethod || 'cash';
+  const methodLabel = PAYMENT_METHOD_LABELS[method] || 'ക്യാഷ്';
+
+  const payInfo = viewingBillSnapshot
+    ? {
+        cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0,
+        balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0,
+        creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0,
+        splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0,
+        splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0,
+        customerName: viewingBillSnapshot.customerName || ''
+      }
+    : {
+        ...getPaymentSummary(total),
+        ...getSplitAmounts(),
+        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
+      };
+
+  const lineH = 28;
+  canvas.width = 384;
+  canvas.height = Math.max(400, 185 + rows.length * lineH + 190);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000000';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
+  ctx.font = '14px sans-serif';
+  ctx.fillText(
+    viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`,
+    192,
+    62
+  );
+  ctx.beginPath(); ctx.moveTo(16, 76); ctx.lineTo(368, 76); ctx.stroke();
+
+  let y = 104;
+  ctx.font = '15px sans-serif';
+  rows.forEach(r => {
+    ctx.textAlign = 'left'; ctx.fillText(`${r.name} × ${r.qty}`, 16, y);
+    ctx.textAlign = 'right'; ctx.fillText(`₹${r.total}`, 368, y);
+    y += lineH;
+  });
+
+  ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(368, y); ctx.stroke(); y += 28;
+  ctx.font = 'bold 18px sans-serif';
+  ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
+  ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
+
+  ctx.font = '14px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
+
+  if (method === 'split') {
+    ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y); y += 22;
+    const splitSum = payInfo.splitOnline + payInfo.splitCash;
+    if (splitSum > 0 && splitSum < total) {
+      ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, 16, y); y += 22;
+    } else if (splitSum > total) {
+      ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, 16, y); y += 22;
+    }
+  } else if (payInfo.creditAmount > 0) {
+    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+    ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, 16, y); y += 22;
+  } else if (payInfo.balanceAmount > 0) {
+    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+    ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y); y += 22;
+  } else {
+    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+    if (payInfo.cashReceived < total) {
+      ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, 16, y); y += 22;
+    }
+  }
+
+  y += 28;
+  ctx.textAlign = 'center';
+  ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
+}
+
   </script>
 </body>
 </html>
