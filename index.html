@@ -81,8 +81,16 @@
     .history-actions { display: flex; gap: 6px; margin-top: 8px; }
     .btn-mini { border: none; border-radius: 8px; padding: 7px 11px; font-weight: 700; font-size: .8rem; cursor: pointer; }
     .btn-wa { background: #15803d; color: #fff; }
+    .btn-print { background: #0f766e; color: #fff; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-sec { background: #e5e7eb; color: #111827; }
     .listening { outline: 3px solid #ef4444; }
+
+    .cart-editor { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+    .cart-row:last-child { border-bottom: none; }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn { width: 28px; height: 28px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-weight: 800; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -182,10 +190,19 @@
 
   <div id="billModal" class="modal">
     <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <b id="billModalTitle">ബിൽ പ്രിവ്യൂ</b>
         <button class="btn-mini btn-sec" onclick="closeModal('billModal')">✕</button>
       </div>
+
+      <div id="cartEditorSection" class="cart-editor">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <b style="font-size:.88rem;">🛒 ബില്ലിലെ സാധനങ്ങൾ</b>
+          <button class="btn-mini btn-danger" onclick="clearCartItems()">ലിസ്റ്റ് കാലിയാക്കുക</button>
+        </div>
+        <div id="cartEditorList"></div>
+      </div>
+
       <canvas id="thermalCanvas" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;margin:10px 0;"></canvas>
       <div class="field"><label>കസ്റ്റമർ വാട്സ്ആപ്പ് നമ്പർ (ഓപ്ഷണൽ)</label><input id="customerPhone" class="input" placeholder="9847000000" /></div>
       <div class="pay-grid">
@@ -202,6 +219,7 @@
       <div class="field"><label>വാങ്ങിയ പണം (₹)</label><input id="cashReceivedInput" type="number" class="input" oninput="renderThermalCanvas()" /></div>
       <div id="creditNameField" class="field" style="display:none;"><label>കടം വാങ്ങിയ ആളുടെ പേര്</label><input id="billCreditCustomerName" class="input" placeholder="രാജേഷ്" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+        <button class="btn-mini btn-print" onclick="printSmileCartThermal()">🖨️ Smile kart പ്രിന്റ്</button>
         <button class="btn-mini btn-wa" onclick="sendWhatsAppBill()">💬 WhatsApp ബിൽ</button>
         <button class="btn-mini btn-sec" onclick="shareThermalImage()">🖼️ ഇമേജ് ഷെയർ</button>
         <button class="btn-mini btn-sec" onclick="commitAndClearBill()">✅ ബിൽ പൂർത്തിയാക്കുക</button>
@@ -486,6 +504,70 @@
       updateBottomBar();
     }
 
+    function changeCartQty(itemId, delta) {
+      if (viewingBillSnapshot) return;
+      const idx = cart.findIndex(c => c.id === itemId);
+      if (idx === -1) return;
+      const nextQty = (Number(cart[idx].qty) || 0) + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else {
+        cart[idx].qty = nextQty;
+        cart[idx].total = Math.round(nextQty * Number(cart[idx].price || 0) * 100) / 100;
+      }
+      currentBillCommitted = false;
+      updateBottomBar();
+      renderCartEditor();
+      renderThermalCanvas();
+    }
+
+    function removeCartItem(itemId) {
+      if (viewingBillSnapshot) return;
+      cart = cart.filter(c => c.id !== itemId);
+      currentBillCommitted = false;
+      updateBottomBar();
+      renderCartEditor();
+      renderThermalCanvas();
+    }
+
+    function clearCartItems() {
+      if (viewingBillSnapshot) return;
+      cart = [];
+      currentBillCommitted = false;
+      updateBottomBar();
+      renderCartEditor();
+      renderThermalCanvas();
+    }
+
+    function renderCartEditor() {
+      const section = document.getElementById('cartEditorSection');
+      const list = document.getElementById('cartEditorList');
+      if (!section || !list) return;
+      if (viewingBillSnapshot) {
+        section.style.display = 'none';
+        return;
+      }
+      section.style.display = 'block';
+      if (!cart.length) {
+        list.innerHTML = `<div class="history-meta">കാർട്ടിൽ സാധനങ്ങൾ ഇല്ല</div>`;
+        return;
+      }
+      list.innerHTML = cart.map(r => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:700;font-size:.9rem;">${escapeHtml(r.name)}</div>
+            <div class="history-meta">₹${r.price} × ${r.qty} = <b>₹${r.total}</b></div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeCartQty('${r.id}', -1)">−</button>
+            <span style="min-width:20px;text-align:center;font-weight:800;">${r.qty}</span>
+            <button class="qty-btn" onclick="changeCartQty('${r.id}', 1)">+</button>
+            <button class="btn-mini btn-danger" onclick="removeCartItem('${r.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function getCartTotal() { return Math.round(cart.reduce((s, r) => s + (Number(r.total) || 0), 0) * 100) / 100; }
     function getCartTotalQty() { return cart.reduce((s, r) => s + (Number(r.qty) || 0), 0); }
     function updateBottomBar() {
@@ -520,7 +602,10 @@
 
     function openBillModal() {
       if (!cart.length && !viewingBillSnapshot) return alert('ആദ്യം സാധനങ്ങൾ ചേർക്കുക.');
-      document.getElementById('cashReceivedInput').value = '';
+      if (!viewingBillSnapshot) {
+        document.getElementById('cashReceivedInput').value = '';
+      }
+      renderCartEditor();
       renderThermalCanvas();
       document.getElementById('billModal').classList.add('show');
     }
@@ -701,15 +786,28 @@
       const canvas = document.getElementById('thermalCanvas');
       if (!canvas) return;
       const rows = viewingBillSnapshot ? viewingBillSnapshot.rows : cart;
-      const total = viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal();
-      const methodLabel = PAYMENT_METHOD_LABELS[viewingBillSnapshot?.paymentMethod || selectedPaymentMethod] || 'ക്യാഷ്';
+      const total = Number(viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal()) || 0;
+      const method = viewingBillSnapshot?.paymentMethod || selectedPaymentMethod || 'cash';
+      const methodLabel = PAYMENT_METHOD_LABELS[method] || 'ക്യാഷ്';
+
       const payInfo = viewingBillSnapshot
-        ? { cashReceived: viewingBillSnapshot.cashReceived ?? total, balanceAmount: viewingBillSnapshot.balanceAmount ?? 0, creditAmount: viewingBillSnapshot.creditAmount ?? 0 }
-        : getPaymentSummary(total);
+        ? {
+            cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0,
+            balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0,
+            creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0,
+            splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0,
+            splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0,
+            customerName: viewingBillSnapshot.customerName || ''
+          }
+        : {
+            ...getPaymentSummary(total),
+            ...getSplitAmounts(),
+            customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
+          };
 
       const lineH = 28;
       canvas.width = 384;
-      canvas.height = Math.max(360, 175 + rows.length * lineH + 145);
+      canvas.height = Math.max(400, 185 + rows.length * lineH + 190);
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -718,7 +816,11 @@
       ctx.font = 'bold 22px sans-serif';
       ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
       ctx.font = '14px sans-serif';
-      ctx.fillText(viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`, 192, 62);
+      ctx.fillText(
+        viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`,
+        192,
+        62
+      );
       ctx.beginPath(); ctx.moveTo(16, 76); ctx.lineTo(368, 76); ctx.stroke();
 
       let y = 104;
@@ -728,16 +830,40 @@
         ctx.textAlign = 'right'; ctx.fillText(`₹${r.total}`, 368, y);
         y += lineH;
       });
+
       ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(368, y); ctx.stroke(); y += 28;
       ctx.font = 'bold 18px sans-serif';
       ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
       ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
-      ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
+
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'left';
       ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
-      if (payInfo.creditAmount > 0) ctx.fillText(`കടം: ₹${payInfo.creditAmount}`, 16, y);
-      else if (payInfo.balanceAmount > 0) ctx.fillText(`ബാക്കി: ₹${payInfo.balanceAmount}`, 16, y);
-      else ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y);
-      y += 32; ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
+
+      if (method === 'split') {
+        ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y); y += 22;
+        const splitSum = payInfo.splitOnline + payInfo.splitCash;
+        if (splitSum > 0 && splitSum < total) {
+          ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, 16, y); y += 22;
+        } else if (splitSum > total) {
+          ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, 16, y); y += 22;
+        }
+      } else if (payInfo.creditAmount > 0) {
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+        ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, 16, y); y += 22;
+      } else if (payInfo.balanceAmount > 0) {
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+        ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y); y += 22;
+      } else {
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+        if (payInfo.cashReceived < total) {
+          ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, 16, y); y += 22;
+        }
+      }
+
+      y += 28;
+      ctx.textAlign = 'center';
+      ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
     }
 
     async function shareThermalImage() {
@@ -749,6 +875,25 @@
       const file = new File([blob], `bill-${Date.now()}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ title: shopInfo.name, files: [file] }); return; } catch (e) {}
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    }
+
+    async function printSmileCartThermal() {
+      commitCurrentBillOnce();
+      renderThermalCanvas();
+      const canvas = document.getElementById('thermalCanvas');
+      if (!canvas) return;
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (!blob) return;
+      const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
+          return;
+        } catch (e) {}
       }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
@@ -834,8 +979,36 @@
     function openHistoryBillById(id) {
       const b = billHistory.find(x => x.id === id);
       if (!b) return;
-      viewingBillSnapshot = b; currentBillCommitted = true;
-      closeModal('billHistoryModal'); renderThermalCanvas();
+      viewingBillSnapshot = b;
+      currentBillCommitted = true;
+
+      const method = b.paymentMethod || 'cash';
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.pay-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.pay === method);
+      });
+
+      const splitBox = document.getElementById('splitFields');
+      if (splitBox) splitBox.style.display = method === 'split' ? 'grid' : 'none';
+      const splitOnlineEl = document.getElementById('splitOnlineInput');
+      const splitCashEl = document.getElementById('splitCashInput');
+      if (splitOnlineEl) splitOnlineEl.value = b.splitOnline ?? '';
+      if (splitCashEl) splitCashEl.value = b.splitCash ?? '';
+
+      const creditBox = document.getElementById('creditNameField');
+      if (creditBox) creditBox.style.display = method === 'credit' ? 'block' : 'none';
+      const creditNameEl = document.getElementById('billCreditCustomerName');
+      if (creditNameEl) creditNameEl.value = b.customerName || '';
+
+      const phoneEl = document.getElementById('customerPhone');
+      if (phoneEl) phoneEl.value = b.phone || '';
+
+      const cashEl = document.getElementById('cashReceivedInput');
+      if (cashEl) cashEl.value = b.cashReceived ?? b.total ?? '';
+
+      closeModal('billHistoryModal');
+      renderCartEditor();
+      renderThermalCanvas();
       document.getElementById('billModal').classList.add('show');
     }
 
@@ -879,152 +1052,6 @@
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
-    async function printSmileCartThermal() {
-  commitCurrentBillOnce();
-  renderThermalCanvas();
-  const canvas = document.getElementById('thermalCanvas');
-  if (!canvas) return;
-
-  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-  if (!blob) return;
-  const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
-
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
-      await navigator.share({
-        title: `${shopInfo.name || 'POS'} Bill`,
-        text: 'Smile kart മലയാളം പ്രിന്റർ',
-        files: [file]
-      });
-      return;
-    } catch (e) {}
-  }
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
-}
-function openHistoryBillById(id) {
-  const b = billHistory.find(x => x.id === id);
-  if (!b) return;
-  viewingBillSnapshot = b;
-  currentBillCommitted = true;
-
-  const method = b.paymentMethod || 'cash';
-  selectedPaymentMethod = method;
-  document.querySelectorAll('.pay-btn').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.pay === method);
-  });
-
-  const splitBox = document.getElementById('splitFields');
-  if (splitBox) splitBox.style.display = method === 'split' ? 'grid' : 'none';
-  const splitOnlineEl = document.getElementById('splitOnlineInput');
-  const splitCashEl = document.getElementById('splitCashInput');
-  if (splitOnlineEl) splitOnlineEl.value = b.splitOnline ?? '';
-  if (splitCashEl) splitCashEl.value = b.splitCash ?? '';
-
-  const creditBox = document.getElementById('creditNameField');
-  if (creditBox) creditBox.style.display = method === 'credit' ? 'block' : 'none';
-  const creditNameEl = document.getElementById('billCreditCustomerName');
-  if (creditNameEl) creditNameEl.value = b.customerName || '';
-
-  const phoneEl = document.getElementById('customerPhone');
-  if (phoneEl) phoneEl.value = b.phone || '';
-
-  const cashEl = document.getElementById('cashReceivedInput');
-  if (cashEl) cashEl.value = b.cashReceived ?? b.total ?? '';
-
-  closeModal('billHistoryModal');
-  renderThermalCanvas();
-  document.getElementById('billModal').classList.add('show');
-}
-function renderThermalCanvas() {
-  const canvas = document.getElementById('thermalCanvas');
-  if (!canvas) return;
-  const rows = viewingBillSnapshot ? viewingBillSnapshot.rows : cart;
-  const total = Number(viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal()) || 0;
-  const method = viewingBillSnapshot?.paymentMethod || selectedPaymentMethod || 'cash';
-  const methodLabel = PAYMENT_METHOD_LABELS[method] || 'ക്യാഷ്';
-
-  const payInfo = viewingBillSnapshot
-    ? {
-        cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0,
-        balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0,
-        creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0,
-        splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0,
-        splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0,
-        customerName: viewingBillSnapshot.customerName || ''
-      }
-    : {
-        ...getPaymentSummary(total),
-        ...getSplitAmounts(),
-        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
-      };
-
-  const lineH = 28;
-  canvas.width = 384;
-  canvas.height = Math.max(400, 185 + rows.length * lineH + 190);
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#000000';
-  ctx.textAlign = 'center';
-  ctx.font = 'bold 22px sans-serif';
-  ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
-  ctx.font = '14px sans-serif';
-  ctx.fillText(
-    viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`,
-    192,
-    62
-  );
-  ctx.beginPath(); ctx.moveTo(16, 76); ctx.lineTo(368, 76); ctx.stroke();
-
-  let y = 104;
-  ctx.font = '15px sans-serif';
-  rows.forEach(r => {
-    ctx.textAlign = 'left'; ctx.fillText(`${r.name} × ${r.qty}`, 16, y);
-    ctx.textAlign = 'right'; ctx.fillText(`₹${r.total}`, 368, y);
-    y += lineH;
-  });
-
-  ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(368, y); ctx.stroke(); y += 28;
-  ctx.font = 'bold 18px sans-serif';
-  ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
-  ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
-
-  ctx.font = '14px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
-
-  if (method === 'split') {
-    ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y); y += 22;
-    const splitSum = payInfo.splitOnline + payInfo.splitCash;
-    if (splitSum > 0 && splitSum < total) {
-      ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, 16, y); y += 22;
-    } else if (splitSum > total) {
-      ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, 16, y); y += 22;
-    }
-  } else if (payInfo.creditAmount > 0) {
-    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-    ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, 16, y); y += 22;
-  } else if (payInfo.balanceAmount > 0) {
-    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-    ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y); y += 22;
-  } else {
-    ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-    if (payInfo.cashReceived < total) {
-      ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, 16, y); y += 22;
-    }
-  }
-
-  y += 28;
-  ctx.textAlign = 'center';
-  ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
-}
-
   </script>
 </body>
 </html>
