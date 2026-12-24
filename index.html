@@ -212,10 +212,22 @@
         <button class="pay-btn" data-pay="credit" onclick="selectPaymentMethod('credit')">📒 കടം</button>
       </div>
       <div id="splitFields" style="display:none;" class="summary-grid">
-        <div class="field"><label>ഓൺലൈൻ (₹)</label><input id="splitOnlineInput" type="number" class="input" oninput="renderThermalCanvas()" /></div>
-        <div class="field"><label>ക്യാഷ് (₹)</label><input id="splitCashInput" type="number" class="input" oninput="renderThermalCanvas()" /></div>
+        <div class="field">
+          <label>ഓൺലൈൻ (₹)</label>
+          <input id="splitOnlineInput" type="number" inputmode="decimal" class="input" placeholder="0"
+            onfocus="if(this.value==='0') this.value='';" oninput="renderThermalCanvas()" />
+        </div>
+        <div class="field">
+          <label>ക്യാഷ് (₹)</label>
+          <input id="splitCashInput" type="number" inputmode="decimal" class="input" placeholder="0"
+            onfocus="if(this.value==='0') this.value='';" oninput="renderThermalCanvas()" />
+        </div>
       </div>
-      <div class="field"><label>വാങ്ങിയ പണം (₹)</label><input id="cashReceivedInput" type="number" class="input" oninput="renderThermalCanvas()" /></div>
+      <div class="field">
+        <label>വാങ്ങിയ പണം (₹)</label>
+        <input id="cashReceivedInput" type="number" inputmode="decimal" class="input" placeholder="0"
+          onfocus="if(this.value==='0') this.value='';" oninput="renderThermalCanvas()" />
+      </div>
       <div id="creditNameField" class="field" style="display:none;"><label>കടം വാങ്ങിയ ആളുടെ പേര്</label><input id="billCreditCustomerName" class="input" placeholder="രാജേഷ്" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
         <button class="btn-mini btn-print" onclick="printSmileCartThermal()">🖨️ Smile kart പ്രിന്റ്</button>
@@ -591,8 +603,15 @@
     function selectPaymentMethod(method) {
       selectedPaymentMethod = method;
       document.querySelectorAll('.pay-btn').forEach(b => b.classList.toggle('active', b.dataset.pay === method));
-      document.getElementById('splitFields').style.display = method === 'split' ? 'grid' : 'none';
+      const isSplit = method === 'split';
+      document.getElementById('splitFields').style.display = isSplit ? 'grid' : 'none';
       document.getElementById('creditNameField').style.display = method === 'credit' ? 'block' : 'none';
+      if (isSplit && !viewingBillSnapshot) {
+        const onlineEl = document.getElementById('splitOnlineInput');
+        const cashEl = document.getElementById('splitCashInput');
+        if (onlineEl && onlineEl.value === '0') onlineEl.value = '';
+        if (cashEl && cashEl.value === '0') cashEl.value = '';
+      }
       renderThermalCanvas();
     }
 
@@ -617,6 +636,10 @@
       if (!cart.length && !viewingBillSnapshot) return alert('ആദ്യം സാധനങ്ങൾ ചേർക്കുക.');
       if (!viewingBillSnapshot) {
         document.getElementById('cashReceivedInput').value = '';
+        const onlineEl = document.getElementById('splitOnlineInput');
+        const cashEl = document.getElementById('splitCashInput');
+        if (onlineEl) onlineEl.value = '';
+        if (cashEl) cashEl.value = '';
       }
       renderCartEditor();
       renderThermalCanvas();
@@ -1083,8 +1106,8 @@
       if (splitBox) splitBox.style.display = method === 'split' ? 'grid' : 'none';
       const splitOnlineEl = document.getElementById('splitOnlineInput');
       const splitCashEl = document.getElementById('splitCashInput');
-      if (splitOnlineEl) splitOnlineEl.value = b.splitOnline ?? '';
-      if (splitCashEl) splitCashEl.value = b.splitCash ?? '';
+      if (splitOnlineEl) splitOnlineEl.value = (b.splitOnline && Number(b.splitOnline) !== 0) ? b.splitOnline : '';
+      if (splitCashEl) splitCashEl.value = (b.splitCash && Number(b.splitCash) !== 0) ? b.splitCash : '';
 
       const creditBox = document.getElementById('creditNameField');
       if (creditBox) creditBox.style.display = method === 'credit' ? 'block' : 'none';
@@ -1095,7 +1118,7 @@
       if (phoneEl) phoneEl.value = b.phone || '';
 
       const cashEl = document.getElementById('cashReceivedInput');
-      if (cashEl) cashEl.value = b.cashReceived ?? b.total ?? '';
+      if (cashEl) cashEl.value = (b.cashReceived && Number(b.cashReceived) !== 0) ? b.cashReceived : '';
 
       closeModal('billHistoryModal');
       renderCartEditor();
