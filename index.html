@@ -951,58 +951,44 @@
       const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
     }
-
     async function printSmileCartThermal() {
       const wasHistoryView = Boolean(viewingBillSnapshot);
       renderThermalCanvas();
       commitCurrentBillOnce();
 
-      const bill = viewingBillSnapshot || billHistory[0] || {
-        rows: cart,
-        total: getCartTotal(),
-        totalQty: getCartTotalQty(),
-        paymentMethod: selectedPaymentMethod,
-        ...getPaymentSummary(getCartTotal()),
-        ...getSplitAmounts(),
-        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
-      };
+      const canvas = document.getElementById('thermalCanvas');
+      if (!canvas) return;
+      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+      if (!blob) return;
+      const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
 
-      const receiptText = buildMalayalamReceiptText(bill);
-      const intentUrl = `intent://print?text=${encodeURIComponent(receiptText)}#Intent;scheme=smilekart;package=com.smilekart.pos.malayalam;end;`;
-
-      let fallbackTimer = setTimeout(async () => {
-        const canvas = document.getElementById('thermalCanvas');
-        if (!canvas) return;
-        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-        if (!blob) return;
-        const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
-
-        let shared = false;
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try {
-            await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
-            shared = true;
-          } catch (e) {}
-        }
-        if (!shared) {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(url), 3000);
-        }
-      }, 900);
-
-      window.addEventListener('pagehide', () => clearTimeout(fallbackTimer), { once: true });
-      window.location.href = intentUrl;
+      let shared = false;
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            title: `${shopInfo.name || 'POS'} Bill`,
+            text: 'Smile kart മലയാളം പ്രിന്റർ',
+            files: [file]
+          });
+          shared = true;
+        } catch (e) {}
+      }
+      if (!shared) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = file.name;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      }
 
       if (!wasHistoryView) {
-        setTimeout(() => {
-          cart = [];
-          viewingBillSnapshot = null;
-          currentBillCommitted = false;
-          updateBottomBar();
-          closeModal('billModal');
-          switchTab('billing');
-        }, 300);
+        cart = [];
+        viewingBillSnapshot = null;
+        currentBillCommitted = false;
+        updateBottomBar();
+        closeModal('billModal');
+        switchTab('billing');
       } else {
         closeModal('billModal');
       }
