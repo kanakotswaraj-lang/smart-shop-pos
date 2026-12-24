@@ -29,6 +29,7 @@
     .field label { display: block; font-size: .83rem; font-weight: 700; margin-bottom: 4px; }
     .input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: .95rem; background: #f9fafb; }
     .btn-primary { width: 100%; border: none; border-radius: 12px; padding: 12px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; }
+    .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
     .btn-link { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: .86rem; margin-top: 10px; cursor: pointer; }
     .auth-err { color: #dc2626; font-size: .84rem; font-weight: 700; text-align: center; margin-top: 8px; }
 
@@ -219,7 +220,8 @@
       <div class="field"><label>വാങ്ങിയ പണം (₹)</label><input id="cashReceivedInput" type="number" class="input" oninput="renderThermalCanvas()" /></div>
       <div id="creditNameField" class="field" style="display:none;"><label>കടം വാങ്ങിയ ആളുടെ പേര്</label><input id="billCreditCustomerName" class="input" placeholder="രാജേഷ്" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
-        <button class="btn-mini btn-print" onclick="printSmileCartThermal()">🖨️ Smile kart പ്രിന്റ്</button>
+        <button class="btn-mini btn-print" onclick="printThermalBrowser()">🖨️ പ്രിന്റ്</button>
+        <button class="btn-mini btn-print" onclick="printSmileCartThermal()">🧾 Smile kart പ്രിന്റ്</button>
         <button class="btn-mini btn-wa" onclick="sendWhatsAppBill()">💬 WhatsApp ബിൽ</button>
         <button class="btn-mini btn-sec" onclick="shareThermalImage()">🖼️ ഇമേജ് ഷെയർ</button>
         <button class="btn-mini btn-sec" onclick="commitAndClearBill()">✅ ബിൽ പൂർത്തിയാക്കുക</button>
@@ -390,15 +392,19 @@
 
     async function handleEmailLogin() {
       const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
       errEl.style.color = '#dc2626';
       errEl.textContent = '';
       const email = document.getElementById('loginEmail').value.trim();
       const pass = document.getElementById('loginPassword').value;
       if (!email || !pass) { errEl.textContent = 'ഇമെയിലും പാസ്‌വേഡും നൽകുക.'; return; }
       try {
+        if (btn) btn.disabled = true;
         await auth.signInWithEmailAndPassword(email, pass);
       } catch (e) {
-        errEl.textContent = 'ലോഗിൻ പരാജയപ്പെട്ടു: ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് ശരിയല്ല.';
+        errEl.textContent = `ലോഗിൻ പരാജയപ്പെട്ടു: ${e?.code || 'ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് ശരിയല്ല.'}`;
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -455,7 +461,7 @@
         document.getElementById('stmtDateInput').value = getIsoDateString();
       } catch (e) {
         document.getElementById('loginError').style.color = '#dc2626';
-        document.getElementById('loginError').textContent = 'സ്റ്റോർ വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.';
+        document.getElementById('loginError').textContent = `സ്റ്റോർ വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല (${e?.code || 'error'}).`;
       }
     });
 
@@ -894,6 +900,24 @@
       trimCanvasToY(canvas, y);
     }
 
+    function printThermalBrowser() {
+      const wasHistoryView = Boolean(viewingBillSnapshot);
+      renderThermalCanvas();
+      const canvas = document.getElementById('thermalCanvas');
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      const win = window.open('', '_blank', 'width=420,height=640');
+      if (!win) { alert('പോപ്പ്-അപ്പ് ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു. ബ്രൗസറിൽ അനുവദിക്കുക.'); return; }
+      win.document.write(`
+        <html><head><title>ബിൽ പ്രിന്റ്</title>
+        <style>@page{margin:0;size:58mm auto;}body{margin:0;text-align:center;}img{width:100%;max-width:384px;}</style>
+        </head><body><img src="${dataUrl}" onload="window.print();setTimeout(()=>window.close(),500);" /></body></html>
+      `);
+      win.document.close();
+      if (!wasHistoryView) commitAndClearBill();
+      else closeModal('billModal');
+    }
+
     async function shareThermalImage() {
       commitCurrentBillOnce();
       renderThermalCanvas();
@@ -1098,64 +1122,7 @@
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
-private fun handleIncomingIntent(incoming: Intent?) {
-    if (incoming == null) return
 
-    if (incoming.action == Intent.ACTION_SEND) {
-        val savedMac = prefs.getString("printer_mac", "")?.trim().orEmpty().ifEmpty {
-            etMacAddress.text.toString().trim()
-        }
-        val streamUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            incoming.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            incoming.getParcelableExtra(Intent.EXTRA_STREAM)
-        }
-        if (streamUri != null && savedMac.isNotEmpty()) {
-            tvStatus.text = "ചിത്രം പ്രിന്റ് ചെയ്യുന്നു..."
-            try {
-                contentResolver.openInputStream(streamUri)?.use { input ->
-                    val bitmap = android.graphics.BitmapFactory.decodeStream(input)
-                    if (bitmap != null) {
-                        val escPosBytes = EscPosGsV0Encoder.encode(bitmap)
-                        printerManager.enqueuePrint(savedMac, escPosBytes) { result ->
-                            runOnUiThread {
-                                result.onSuccess {
-                                    tvStatus.text = "പ്രിന്റിംഗ് പൂർത്തിയായി"
-                                    Toast.makeText(this, "പ്രിന്റിംഗ് പൂർത്തിയായി", Toast.LENGTH_SHORT).show()
-                                    tvStatus.postDelayed({ finish() }, 600)
-                                }.onFailure { err ->
-                                    tvStatus.text = err.message ?: "പ്രിന്റ് പിഴവ്"
-                                    Toast.makeText(this, err.message ?: "പ്രിന്റ് പിഴവ്", Toast.LENGTH_LONG).show()
-                                }
-                            }
-                        }
-                        return
-                    }
-                }
-            } catch (e: Exception) {
-                tvStatus.text = "ചിത്രം വായിക്കാൻ കഴിഞ്ഞില്ല: ${e.message}"
-            }
-        }
-    }
-
-    val extracted = PrintPayloadParser.extractReceiptText(incoming.data) ?: return
-    etReceiptText.setText("")
-    etReceiptText.setText(extracted)
-
-    val savedMac = prefs.getString("printer_mac", "")?.trim().orEmpty().ifEmpty {
-        etMacAddress.text.toString().trim()
-    }
-
-    if (savedMac.isNotEmpty()) {
-        etMacAddress.setText(savedMac)
-        printMalayalamText(savedMac, extracted, autoReturn = true)
-    } else {
-        tvStatus.text = "ബിൽ ലഭിച്ചു — പ്രിന്റർ തിരഞ്ഞെടുക്കുക"
-    }
-}
-
-    // ബാക്ക് ബട്ടൺ ഗാർഡ്: ആപ്പിൽ നിന്ന് പുറത്തുപോകാതെ മോഡൽ/ടാബ് അടയ്ക്കുക
     (function setupBackButtonGuard() {
       if (window.__posBackGuardInstalled) return;
       window.__posBackGuardInstalled = true;
