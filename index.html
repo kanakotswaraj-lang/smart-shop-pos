@@ -17,18 +17,30 @@
       --border: #e5e7eb;
       --text: #111827;
       --muted: #6b7280;
+      --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Noto Sans Malayalam', system-ui, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Noto Sans Malayalam', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg); color: var(--text); padding-bottom: 96px; }
 
+    /* iOS-style smooth buttons */
+    button, .chip, .item-card, .bill-summary, .pay-btn {
+      transition: transform 0.16s var(--ios-ease), box-shadow 0.22s var(--ios-ease), background-color 0.2s var(--ios-ease), opacity 0.2s var(--ios-ease);
+      will-change: transform;
+    }
+    button:active, .chip:active, .item-card:active, .bill-summary:active, .pay-btn:active {
+      transform: scale(0.955);
+    }
+
     #authGate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, var(--green-dark), var(--green)); }
-    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 22px; padding: 24px; box-shadow: 0 20px 45px rgba(0,0,0,.22); }
+    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 22px 50px rgba(0,0,0,.24); }
     .auth-card h1 { font-size: 1.3rem; color: var(--green); text-align: center; }
     .auth-card p { font-size: .86rem; color: var(--muted); text-align: center; margin: 4px 0 16px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: .83rem; font-weight: 700; margin-bottom: 4px; }
-    .input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: .95rem; background: #f9fafb; }
-    .btn-primary { width: 100%; border: none; border-radius: 12px; padding: 12px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; }
+    .input { width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 14px; font-size: .95rem; background: #f9fafb; transition: border-color 0.2s var(--ios-ease), box-shadow 0.2s var(--ios-ease); }
+    .input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); background: #fff; }
+    .btn-primary { width: 100%; border: none; border-radius: 14px; padding: 12px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28); }
+    .btn-primary:hover { box-shadow: 0 10px 24px rgba(22, 163, 74, 0.34); }
     .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
     .btn-link { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: .86rem; margin-top: 10px; cursor: pointer; }
     .auth-err { color: #dc2626; font-size: .84rem; font-weight: 700; text-align: center; margin-top: 8px; }
@@ -38,60 +50,67 @@
     .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .shop-title { font-size: 1.25rem; font-weight: 800; }
     .shop-sub { font-size: .78rem; opacity: .9; margin-top: 2px; }
-    .icon-btn { border: none; border-radius: 999px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+    .icon-btn { border: none; border-radius: 999px; padding: 8px 13px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.16); }
     .scan-btn { background: #facc15; color: #111827; }
-    .gear-btn { background: rgba(255,255,255,.18); color: #fff; }
+    .gear-btn { background: rgba(255,255,255,.2); color: #fff; backdrop-filter: blur(8px); }
     .search-row { display: flex; gap: 8px; margin-top: 12px; }
-    .search-input { flex: 1; border: none; border-radius: 12px; padding: 10px 12px; font-size: .95rem; }
-    .code-btn { border: none; border-radius: 12px; padding: 0 14px; background: rgba(255,255,255,.2); color: #fff; font-weight: 800; cursor: pointer; }
+    .search-input { flex: 1; border: none; border-radius: 14px; padding: 10px 13px; font-size: .95rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
+    .code-btn { border: none; border-radius: 14px; padding: 0 15px; background: rgba(255,255,255,.22); color: #fff; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px); }
 
     .tabs { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .tab-btn { border: none; background: #f3f4f6; color: #374151; padding: 9px 14px; border-radius: 11px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #dcfce7; color: var(--green); }
+    .tab-btn { border: none; background: #f3f4f6; color: #374151; padding: 9px 15px; border-radius: 999px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: #dcfce7; color: var(--green); box-shadow: 0 2px 10px rgba(22, 163, 74, 0.16); }
 
     .wrap { max-width: 900px; margin: 12px auto; padding: 0 12px; display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.04); }
     .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: .82rem; font-weight: 700; cursor: pointer; }
-    .chip.active { background: var(--green); color: #fff; border-color: var(--green); }
+    .chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 6px 13px; font-size: .82rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
+    .chip.active { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 6px 14px rgba(11, 107, 58, 0.24); }
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .summary-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .summary-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
     .summary-box .num { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
 
     .items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-    .item-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 12px; cursor: pointer; text-align: left; }
+    .item-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; cursor: pointer; text-align: left; box-shadow: 0 4px 14px rgba(0,0,0,.04); }
+    .item-card:hover { box-shadow: 0 8px 22px rgba(0,0,0,.08); }
     .item-card .price { color: var(--green); font-weight: 800; margin-top: 4px; }
     .item-card .stock { font-size: .78rem; color: #ea580c; font-weight: 700; margin-top: 4px; }
 
-    .bill-bar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 10px; align-items: center; z-index: 30; }
-    .bill-summary { flex: 1; background: #facc15; color: #111827; border-radius: 12px; padding: 10px 12px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; }
-    .bill-cta { border: none; border-radius: 12px; background: var(--green-btn); color: #fff; padding: 12px 18px; font-weight: 800; cursor: pointer; }
+    .bill-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 10px; align-items: center; z-index: 30; }
+    .bill-summary { flex: 1; background: #facc15; color: #111827; border-radius: 14px; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35); }
+    .bill-cta { border: none; border-radius: 14px; background: var(--green-btn); color: #fff; padding: 12px 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3); }
 
-    .ai-fab { position: fixed; right: 14px; bottom: 78px; border: none; border-radius: 999px; background: #4f46e5; color: #fff; padding: 11px 16px; font-weight: 800; box-shadow: 0 10px 25px rgba(79,70,229,.35); cursor: pointer; z-index: 35; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.55); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
-    .modal.show { display: flex; }
-    .modal-box { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 18px; padding: 16px; }
+    .ai-fab { position: fixed; right: 14px; bottom: 78px; border: none; border-radius: 999px; background: #4f46e5; color: #fff; padding: 11px 16px; font-weight: 800; box-shadow: 0 12px 26px rgba(79,70,229,.38); cursor: pointer; z-index: 35; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.52); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
+    .modal.show { display: flex; animation: modalFade 0.2s var(--ios-ease); }
+    @keyframes modalFade { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-box { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
     .stmt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: .92rem; }
     .stmt-row.total { font-weight: 800; border-top: 2px solid #111827; border-bottom: none; margin-top: 6px; padding-top: 10px; }
     .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
-    .pay-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 10px; padding: 9px 6px; font-weight: 800; font-size: .82rem; cursor: pointer; }
-    .pay-btn.active { border-color: var(--green); background: #dcfce7; color: var(--green); }
-    .history-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+    .pay-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 12px; padding: 9px 6px; font-weight: 800; font-size: .82rem; cursor: pointer; }
+    .pay-btn.active { border-color: var(--green); background: #dcfce7; color: var(--green); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16); }
+    .history-card { border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
     .history-top { display: flex; justify-content: space-between; font-size: .9rem; }
     .history-meta, .history-items { font-size: .8rem; color: var(--muted); margin-top: 4px; }
     .history-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .btn-mini { border: none; border-radius: 8px; padding: 7px 11px; font-weight: 700; font-size: .8rem; cursor: pointer; }
+    .btn-mini { border: none; border-radius: 11px; padding: 8px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
     .btn-wa { background: #15803d; color: #fff; }
     .btn-print { background: #0f766e; color: #fff; }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-sec { background: #e5e7eb; color: #111827; }
     .listening { outline: 3px solid #ef4444; }
 
-    .cart-editor { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
+    .paper-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; background: #f3f4f6; border-radius: 12px; }
+    .paper-toggle { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 999px; gap: 2px; }
+    .paper-btn { border: none; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #374151; cursor: pointer; }
+    .paper-btn.active { background: #fff; color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+
+    .cart-editor { border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
     .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
     .cart-row:last-child { border-bottom: none; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-btn { width: 28px; height: 28px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-weight: 800; cursor: pointer; }
+    .qty-btn { width: 30px; height: 30px; border: 1px solid #d1d5db; background: #fff; border-radius: 999px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
   </style>
 </head>
 <body>
@@ -196,7 +215,15 @@
         <button class="btn-mini btn-sec" onclick="closeModal('billModal')">✕</button>
       </div>
 
-      <div id="cartEditorSection" class="cart-editor">
+      <div class="paper-bar">
+        <span style="font-size:.82rem;font-weight:700;">🖨️ പേപ്പർ വലിപ്പം:</span>
+        <div class="paper-toggle">
+          <button type="button" class="paper-btn active" data-paper="58" onclick="setPaperWidth('58')">58mm</button>
+          <button type="button" class="paper-btn" data-paper="80" onclick="setPaperWidth('80')">80mm</button>
+        </div>
+      </div>
+
+      <div id="cartEditorSection" class="cart-editor" style="margin-top:8px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
           <b style="font-size:.88rem;">🛒 ബില്ലിലെ സാധനങ്ങൾ</b>
           <button class="btn-mini btn-danger" onclick="clearCartItems()">ലിസ്റ്റ് കാലിയാക്കുക</button>
@@ -204,7 +231,7 @@
         <div id="cartEditorList"></div>
       </div>
 
-      <canvas id="thermalCanvas" style="width:100%;border:1px solid #e5e7eb;border-radius:10px;margin:10px 0;"></canvas>
+      <canvas id="thermalCanvas" style="width:100%;border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;background:#fff;"></canvas>
       <div class="field"><label>കസ്റ്റമർ വാട്സ്ആപ്പ് നമ്പർ (ഓപ്ഷണൽ)</label><input id="customerPhone" class="input" placeholder="9847000000" /></div>
       <div class="pay-grid">
         <button class="pay-btn active" data-pay="cash" onclick="selectPaymentMethod('cash')">💵 ക്യാഷ്</button>
@@ -298,6 +325,11 @@
       credit: '📒 കടം'
     };
 
+    const THERMAL_PAPER_SPECS = {
+      '58': { widthPx: 384, cssMm: '58mm', pad: 16, headerPx: 23, subPx: 16, bodyPx: 18, lineGap: 26, dash: [6, 4] },
+      '80': { widthPx: 576, cssMm: '80mm', pad: 22, headerPx: 30, subPx: 20, bodyPx: 23, lineGap: 33, dash: [8, 5] }
+    };
+
     if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
     const auth = firebase.auth();
     const db = firebase.firestore();
@@ -315,6 +347,7 @@
     let billHistory = [];
     let creditLedger = [];
     let selectedPaymentMethod = 'cash';
+    let paperWidthMm = localStorage.getItem('smartpos_paper_mm') === '80' ? '80' : '58';
     let viewingBillSnapshot = null;
     let currentBillCommitted = false;
     let todayStats = { date: '', bills: 0, sales: 0 };
@@ -346,6 +379,18 @@
       try { history.pushState({ modal: id }, '', location.href); } catch (e) {}
     }
     function storageKey(prefix) { return `smartpos_${activeStoreId || 'default'}_${prefix}`; }
+
+    function syncPaperToggleUI() {
+      document.querySelectorAll('.paper-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.paper === paperWidthMm);
+      });
+    }
+    function setPaperWidth(mm) {
+      paperWidthMm = String(mm) === '80' ? '80' : '58';
+      localStorage.setItem('smartpos_paper_mm', paperWidthMm);
+      syncPaperToggleUI();
+      renderThermalCanvas();
+    }
 
     function loadLocalStoreData() {
       try {
@@ -458,6 +503,7 @@
         populatePurchaseSelect();
         recomputeTodayFromHistory();
         updateBottomBar();
+        syncPaperToggleUI();
         document.getElementById('stmtDateInput').value = getIsoDateString();
       } catch (e) {
         document.getElementById('loginError').style.color = '#dc2626';
@@ -624,6 +670,7 @@
       if (!viewingBillSnapshot) {
         document.getElementById('cashReceivedInput').value = '';
       }
+      syncPaperToggleUI();
       renderCartEditor();
       renderThermalCanvas();
       openModal('billModal');
@@ -658,7 +705,7 @@
     }
 
     function focusCodeSearch() { document.getElementById('searchInput').focus(); }
-    function openSettingsModal() { alert(`കട: ${shopInfo.name}\nStore ID: ${activeStoreId}`); }
+    function openSettingsModal() { alert(`കട: ${shopInfo.name}\nStore ID: ${activeStoreId}\nPaper: ${paperWidthMm}mm`); }
     function openScannerModal() { focusCodeSearch(); }
     function openAiModal() { openModal('aiModal'); }
 
@@ -801,6 +848,18 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
 
+    function drawDashedRule(ctx, y, pad, widthPx, dash = [6, 4]) {
+      ctx.save();
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(pad, y);
+      ctx.lineTo(widthPx - pad, y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function trimCanvasToY(canvas, bottomY) {
       const targetH = Math.max(240, Math.ceil(bottomY + 24));
       const temp = document.createElement('canvas');
@@ -812,25 +871,30 @@
       tctx.drawImage(canvas, 0, 0);
       canvas.height = targetH;
       const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.drawImage(temp, 0, 0);
     }
 
-    function renderThermalCanvas() {
+    function renderThermalCanvas(billOverride = null, paperMm = paperWidthMm) {
       const canvas = document.getElementById('thermalCanvas');
       if (!canvas) return;
-      const rows = viewingBillSnapshot ? viewingBillSnapshot.rows : cart;
-      const total = Number(viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal()) || 0;
-      const method = viewingBillSnapshot?.paymentMethod || selectedPaymentMethod || 'cash';
+      const spec = THERMAL_PAPER_SPECS[String(paperMm) === '80' ? '80' : '58'];
+      const bill = billOverride || viewingBillSnapshot;
+      const rows = bill ? (bill.rows || []) : cart;
+      const total = Number(bill ? bill.total : getCartTotal()) || 0;
+      const method = bill?.paymentMethod || selectedPaymentMethod || 'cash';
       const methodLabel = PAYMENT_METHOD_LABELS[method] || 'ക്യാഷ്';
+      const dateStr = bill ? `${bill.date} | ${bill.time}` : `${getFormattedDate()} | ${getFormattedTime()}`;
 
-      const payInfo = viewingBillSnapshot
+      const payInfo = bill
         ? {
-            cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0,
-            balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0,
-            creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0,
-            splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0,
-            splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0,
-            customerName: viewingBillSnapshot.customerName || ''
+            cashReceived: Number(bill.cashReceived ?? total) || 0,
+            balanceAmount: Number(bill.balanceAmount ?? 0) || 0,
+            creditAmount: Number(bill.creditAmount ?? 0) || 0,
+            splitOnline: Number(bill.splitOnline ?? 0) || 0,
+            splitCash: Number(bill.splitCash ?? 0) || 0,
+            customerName: bill.customerName || ''
           }
         : {
             ...getPaymentSummary(total),
@@ -838,66 +902,104 @@
             customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
           };
 
-      const lineH = 28;
-      canvas.width = 384;
-      canvas.height = Math.max(400, 185 + rows.length * lineH + 190);
+      const pad = spec.pad;
+      const cx = spec.widthPx / 2;
+      const rightX = spec.widthPx - pad;
+
+      canvas.width = spec.widthPx;
+      canvas.height = Math.max(460, 260 + rows.length * (spec.lineGap * 2.1) + 220);
+
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#000000';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
-      ctx.font = '14px sans-serif';
-      ctx.fillText(
-        viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`,
-        192,
-        62
-      );
-      ctx.beginPath(); ctx.moveTo(16, 76); ctx.lineTo(368, 76); ctx.stroke();
+      ctx.textBaseline = 'top';
 
-      let y = 104;
-      ctx.font = '15px sans-serif';
+      let y = 24;
+      ctx.textAlign = 'center';
+      ctx.font = `700 ${spec.headerPx}px "Noto Sans Malayalam", sans-serif`;
+      ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', cx, y);
+      y += Math.round(spec.headerPx * 1.35);
+
+      if (shopInfo.place) {
+        ctx.font = `600 ${spec.subPx}px "Noto Sans Malayalam", sans-serif`;
+        ctx.fillText(shopInfo.place, cx, y);
+        y += Math.round(spec.subPx * 1.45);
+      }
+
+      drawDashedRule(ctx, y, pad, canvas.width, spec.dash);
+      y += 14;
+
+      ctx.textAlign = 'left';
+      ctx.font = `600 ${spec.subPx}px "Noto Sans Malayalam", sans-serif`;
+      ctx.fillText(`തീയതി: ${dateStr}`, pad, y);
+      y += spec.lineGap;
+
+      drawDashedRule(ctx, y - 4, pad, canvas.width, spec.dash);
+      y += 14;
+
+      // 2-line thermal item format
       rows.forEach(r => {
-        ctx.textAlign = 'left'; ctx.fillText(`${r.name} × ${r.qty}`, 16, y);
-        ctx.textAlign = 'right'; ctx.fillText(`₹${r.total}`, 368, y);
-        y += lineH;
+        const qty = Number(r.qty || 1);
+        const rate = Number(r.price ?? (qty ? (Number(r.total || 0) / qty) : 0));
+        const lineAmt = Number(r.total ?? qty * rate);
+
+        ctx.textAlign = 'left';
+        ctx.font = `700 ${spec.bodyPx}px "Noto Sans Malayalam", sans-serif`;
+        ctx.fillText(String(r.name || ''), pad, y);
+        y += spec.lineGap;
+
+        ctx.font = `600 ${spec.subPx}px sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.fillText(`${qty} x ₹${rate}`, pad, y);
+        ctx.textAlign = 'right';
+        ctx.fillText(`₹${lineAmt}`, rightX, y);
+        y += spec.lineGap;
       });
 
-      ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(368, y); ctx.stroke(); y += 28;
-      ctx.font = 'bold 18px sans-serif';
-      ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
-      ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
+      drawDashedRule(ctx, y - 4, pad, canvas.width, spec.dash);
+      y += 14;
 
-      ctx.font = '14px sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
+      ctx.font = `700 ${spec.bodyPx + 2}px "Noto Sans Malayalam", sans-serif`;
+      ctx.fillText('ആകെ തുക:', pad, y);
+      ctx.textAlign = 'right';
+      ctx.font = `700 ${spec.bodyPx + 2}px sans-serif`;
+      ctx.fillText(`₹${total}`, rightX, y);
+      y += spec.lineGap + 4;
+
+      ctx.font = `600 ${spec.subPx}px "Noto Sans Malayalam", sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, pad, y); y += spec.lineGap;
 
       if (method === 'split') {
-        ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y); y += 22;
+        ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, pad, y); y += spec.lineGap;
         const splitSum = payInfo.splitOnline + payInfo.splitCash;
         if (splitSum > 0 && splitSum < total) {
-          ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, 16, y); y += 22;
+          ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, pad, y); y += spec.lineGap;
         } else if (splitSum > total) {
-          ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, 16, y); y += 22;
+          ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, pad, y); y += spec.lineGap;
         }
       } else if (payInfo.creditAmount > 0) {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-        ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, 16, y); y += 22;
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, pad, y); y += spec.lineGap;
+        ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, pad, y); y += spec.lineGap;
       } else if (payInfo.balanceAmount > 0) {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-        ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y); y += 22;
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, pad, y); y += spec.lineGap;
+        ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, pad, y); y += spec.lineGap;
       } else {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, pad, y); y += spec.lineGap;
         if (payInfo.cashReceived < total) {
-          ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, 16, y); y += 22;
+          ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, pad, y); y += spec.lineGap;
         }
       }
 
-      y += 28;
+      drawDashedRule(ctx, y - 2, pad, canvas.width, spec.dash);
+      y += 18;
+
       ctx.textAlign = 'center';
-      ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
-      trimCanvasToY(canvas, y);
+      ctx.font = `600 ${spec.subPx}px "Noto Sans Malayalam", sans-serif`;
+      ctx.fillText(shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.', cx, y);
+      trimCanvasToY(canvas, y + spec.lineGap);
     }
 
     function printThermalBrowser() {
@@ -905,12 +1007,13 @@
       renderThermalCanvas();
       const canvas = document.getElementById('thermalCanvas');
       if (!canvas) return;
+      const spec = THERMAL_PAPER_SPECS[paperWidthMm] || THERMAL_PAPER_SPECS['58'];
       const dataUrl = canvas.toDataURL('image/png');
-      const win = window.open('', '_blank', 'width=420,height=640');
+      const win = window.open('', '_blank', 'width=440,height=660');
       if (!win) { alert('പോപ്പ്-അപ്പ് ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു. ബ്രൗസറിൽ അനുവദിക്കുക.'); return; }
       win.document.write(`
-        <html><head><title>ബിൽ പ്രിന്റ്</title>
-        <style>@page{margin:0;size:58mm auto;}body{margin:0;text-align:center;}img{width:100%;max-width:384px;}</style>
+        <html><head><title>ബിൽ പ്രിന്റ് (${spec.cssMm})</title>
+        <style>@page{margin:0;size:${spec.cssMm} auto;}body{margin:0;text-align:center;background:#fff;}img{width:100%;max-width:${spec.widthPx}px;}</style>
         </head><body><img src="${dataUrl}" onload="window.print();setTimeout(()=>window.close(),500);" /></body></html>
       `);
       win.document.close();
@@ -924,7 +1027,7 @@
       const canvas = document.getElementById('thermalCanvas');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (!blob) return;
-      const file = new File([blob], `bill-${Date.now()}.png`, { type: 'image/png' });
+      const file = new File([blob], `bill-${paperWidthMm}mm-${Date.now()}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try { await navigator.share({ title: shopInfo.name, files: [file] }); return; } catch (e) {}
       }
@@ -940,12 +1043,12 @@
       if (!canvas) return;
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
       if (!blob) return;
-      const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+      const file = new File([blob], `smilecart-${paperWidthMm}mm-${Date.now()}.png`, { type: 'image/png' });
 
       let shared = false;
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         try {
-          await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
+          await navigator.share({ title: `${shopInfo.name || 'POS'} Bill (${paperWidthMm}mm)`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
           shared = true;
         } catch (e) {}
       }
@@ -1077,6 +1180,7 @@
       if (cashEl) cashEl.value = b.cashReceived ?? b.total ?? '';
 
       closeModal('billHistoryModal');
+      syncPaperToggleUI();
       renderCartEditor();
       renderThermalCanvas();
       openModal('billModal');
