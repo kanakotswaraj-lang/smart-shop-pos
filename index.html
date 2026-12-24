@@ -901,6 +901,42 @@
       trimCanvasToY(canvas, y);
     }
 
+    function buildMalayalamReceiptText(bill) {
+      const rows = bill?.rows || [];
+      const total = Number(bill?.total ?? 0);
+      const methodLabel = (PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || 'ക്യാഷ്').replace(/[^\u0D00-\u0D7F\w\s+&:.-]/g, '').trim();
+
+      let text = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n`;
+      if (shopInfo.place) text += `${shopInfo.place}\n`;
+      text += `തീയതി: ${bill?.date || getFormattedDate()} | ${bill?.time || getFormattedTime()}\n`;
+      text += `--------------------------------\n`;
+
+      rows.forEach((r) => {
+        text += `${r.name}\n${r.qty} x ₹${r.price} = ₹${Number(r.total || 0)}\n`;
+      });
+
+      text += `--------------------------------\n`;
+      text += `ആകെ തുക: ₹${total}\n`;
+      text += `പേയ്‌മെന്റ്: ${methodLabel}\n`;
+
+      if (bill?.paymentMethod === 'split') {
+        const sOnline = Number(bill.splitOnline || 0);
+        const sCash = Number(bill.splitCash || 0);
+        text += `ഓൺലൈൻ: ₹${sOnline} | ക്യാഷ്: ₹${sCash}\n`;
+        const change = Math.max(0, (sOnline + sCash) - total);
+        if (change > 0) text += `ബാക്കി തിരികെ: ₹${change}\n`;
+      } else if ((Number(bill?.creditAmount) || 0) > 0) {
+        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | കടം: ₹${Number(bill.creditAmount)}\n`;
+        if (bill.customerName) text += `പേര്: ${bill.customerName}\n`;
+      } else if ((Number(bill?.balanceAmount) || 0) > 0) {
+        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | ബാക്കി: ₹${Number(bill.balanceAmount)}\n`;
+      }
+
+      text += `--------------------------------\n`;
+      text += `${shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.'}\n\n`;
+      return text;
+    }
+
     async function shareThermalImage() {
       commitCurrentBillOnce();
       renderThermalCanvas();
@@ -919,31 +955,57 @@
     async function printSmileCartThermal() {
       const wasHistoryView = Boolean(viewingBillSnapshot);
       renderThermalCanvas();
-      const canvas = document.getElementById('thermalCanvas');
-      if (!canvas) return;
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      if (!blob) return;
-      const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+      commitCurrentBillOnce();
 
-      let shared = false;
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
-          shared = true;
-        } catch (e) {}
-      }
-      if (!shared) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-      }
+      const bill = viewingBillSnapshot || billHistory[0] || {
+        rows: cart,
+        total: getCartTotal(),
+        totalQty: getCartTotalQty(),
+        paymentMethod: selectedPaymentMethod,
+        ...getPaymentSummary(getCartTotal()),
+        ...getSplitAmounts(),
+        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
+      };
+
+      const receiptText = buildMalayalamReceiptText(bill);
+      const intentUrl = `intent://print?text=${encodeURIComponent(receiptText)}#Intent;scheme=smilekart;package=com.smilekart.pos.malayalam;end;`;
+
+      let fallbackTimer = setTimeout(async () => {
+        const canvas = document.getElementById('thermalCanvas');
+        if (!canvas) return;
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) return;
+        const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+
+        let shared = false;
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({ title: `${shopInfo.name || 'POS'} Bill`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
+            shared = true;
+          } catch (e) {}
+        }
+        if (!shared) {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+      }, 900);
+
+      window.addEventListener('pagehide', () => clearTimeout(fallbackTimer), { once: true });
+      window.location.href = intentUrl;
 
       if (!wasHistoryView) {
-        commitAndClearBill();
+        setTimeout(() => {
+          cart = [];
+          viewingBillSnapshot = null;
+          currentBillCommitted = false;
+          updateBottomBar();
+          closeModal('billModal');
+          switchTab('billing');
+        }, 300);
       } else {
         closeModal('billModal');
       }
-      switchTab('billing');
     }
 
     function commitCurrentBillOnce() {
