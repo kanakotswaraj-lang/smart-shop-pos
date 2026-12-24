@@ -951,44 +951,34 @@
       const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
     }
-    async function printSmileCartThermal() {
+
+    function printSmileCartThermal() {
       const wasHistoryView = Boolean(viewingBillSnapshot);
       renderThermalCanvas();
       commitCurrentBillOnce();
 
-      const canvas = document.getElementById('thermalCanvas');
-      if (!canvas) return;
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      if (!blob) return;
-      const file = new File([blob], `smilecart-bill-${Date.now()}.png`, { type: 'image/png' });
+      const bill = viewingBillSnapshot || billHistory[0] || {
+        rows: cart,
+        total: getCartTotal(),
+        totalQty: getCartTotalQty(),
+        paymentMethod: selectedPaymentMethod,
+        ...getPaymentSummary(getCartTotal()),
+        ...getSplitAmounts(),
+        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
+      };
 
-      let shared = false;
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            title: `${shopInfo.name || 'POS'} Bill`,
-            text: 'Smile kart മലയാളം പ്രിന്റർ',
-            files: [file]
-          });
-          shared = true;
-        } catch (e) {}
-      }
-      if (!shared) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = file.name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-      }
+      const receiptText = buildMalayalamReceiptText(bill);
+      window.location.href = `myprint://print?text=${encodeURIComponent(receiptText)}`;
 
       if (!wasHistoryView) {
-        cart = [];
-        viewingBillSnapshot = null;
-        currentBillCommitted = false;
-        updateBottomBar();
-        closeModal('billModal');
-        switchTab('billing');
+        setTimeout(() => {
+          cart = [];
+          viewingBillSnapshot = null;
+          currentBillCommitted = false;
+          updateBottomBar();
+          closeModal('billModal');
+          switchTab('billing');
+        }, 300);
       } else {
         closeModal('billModal');
       }
