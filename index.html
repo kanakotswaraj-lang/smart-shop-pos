@@ -28,6 +28,7 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: .83rem; font-weight: 700; margin-bottom: 4px; }
     .input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 12px; font-size: .95rem; background: #f9fafb; }
+    .input[readonly] { background: #e5e7eb; color: #374151; }
     .btn-primary { width: 100%; border: none; border-radius: 12px; padding: 12px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; }
     .btn-link { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: .86rem; margin-top: 10px; cursor: pointer; }
     .auth-err { color: #dc2626; font-size: .84rem; font-weight: 700; text-align: center; margin-top: 8px; }
@@ -91,6 +92,24 @@
     .cart-row:last-child { border-bottom: none; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .qty-btn { width: 28px; height: 28px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-weight: 800; cursor: pointer; }
+
+    /* Subscription Banner, Settings Box & Lock Overlay */
+    .sub-banner { display: none; margin: 10px 12px 0; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: .82rem; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; }
+    .sub-banner.show { display: flex; }
+    .sub-banner.urgent { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .sub-banner-btn { background: #16a34a; color: #fff; border: none; border-radius: 999px; padding: 6px 12px; font-size: .78rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .sub-settings-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 10px 12px; font-size: .84rem; color: #166534; margin-bottom: 12px; line-height: 1.55; }
+    .sub-settings-box.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+
+    .sub-lock-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; padding: 16px; }
+    .sub-lock-backdrop.show { display: flex; }
+    .sub-lock-card { width: 100%; max-width: 390px; background: #fff; border-radius: 22px; padding: 22px 18px; text-align: center; }
+    .sub-lock-icon { font-size: 2.5rem; margin-bottom: 8px; }
+    .sub-lock-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
+    .sub-lock-desc { font-size: .88rem; color: #4b5563; margin-bottom: 12px; }
+    .sub-lock-meta { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: .84rem; color: #334155; margin-bottom: 14px; text-align: left; line-height: 1.6; }
+    .sub-lock-actions { display: grid; gap: 8px; }
+    .sub-lock-secondary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   </style>
 </head>
 <body>
@@ -129,6 +148,11 @@
       <button class="tab-btn" data-tab="purchase" onclick="switchTab('purchase')">📦 പർച്ചേസ്</button>
       <button class="tab-btn" data-tab="items" onclick="switchTab('items')">+ സാധനം</button>
     </nav>
+
+    <div id="subReminderBanner" class="sub-banner">
+      <span id="subReminderText">⏳ സബ്സ്ക്രിപ്ഷൻ കാലാവധി ഉടൻ അവസാനിക്കും</span>
+      <button type="button" class="sub-banner-btn" onclick="openRenewWhatsApp()">💬 പുതുക്കുക</button>
+    </div>
 
     <main class="wrap">
       <section id="tab-billing">
@@ -263,6 +287,39 @@
     </div>
   </div>
 
+  <div id="settingsModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b>⚙️ കടയുടെ സെറ്റിംഗ്സ്</b>
+        <button class="btn-mini btn-sec" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+      <div class="field"><label>Store ID</label><input id="settingStoreId" class="input" readonly /></div>
+      <div class="field"><label>കടയുടെ പേര്</label><input id="settingShopName" class="input" /></div>
+      <div class="field"><label>സ്ഥലം</label><input id="settingShopPlace" class="input" /></div>
+      <div class="field"><label>താഴത്തെ വാചകം</label><input id="settingFooterNote" class="input" /></div>
+      <div id="settingsSubInfo" class="sub-settings-box">സബ്സ്ക്രിപ്ഷൻ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>
+      <button class="btn-primary" onclick="saveShopSettings()">സേവ് ചെയ്യുക</button>
+      <button class="btn-mini btn-danger" style="width:100%;margin-top:8px;padding:10px;" onclick="handleLogout()">ലോഗൗട്ട് ചെയ്യുക</button>
+    </div>
+  </div>
+
+  <div id="subLockOverlay" class="sub-lock-backdrop">
+    <div class="sub-lock-card">
+      <div class="sub-lock-icon" id="subLockIcon">🔒</div>
+      <div class="sub-lock-title" id="subLockTitle">സബ്സ്ക്രിപ്ഷൻ കാലാവധി കഴിഞ്ഞു</div>
+      <div class="sub-lock-desc" id="subLockDesc">പുതിയ ബില്ലിംഗ് തുടരാൻ അഡ്മിനുമായി ബന്ധപ്പെട്ട് പ്ലാൻ പുതുക്കുക.</div>
+      <div class="sub-lock-meta" id="subLockMeta"></div>
+      <div class="sub-lock-actions">
+        <button type="button" class="btn-mini btn-wa" style="padding:11px;" onclick="openRenewWhatsApp()">💬 WhatsApp വഴി പുതുക്കുക</button>
+        <button type="button" class="btn-primary" onclick="checkSubscriptionStatus(true)">🔄 പുതുക്കിയത് പരിശോധിക്കുക</button>
+        <div class="sub-lock-secondary">
+          <button type="button" class="btn-mini btn-sec" onclick="closeModal('subLockOverlay'); openBillHistoryModal();">📜 ബിൽ ഹിസ്റ്ററി</button>
+          <button type="button" class="btn-mini btn-sec" onclick="closeModal('subLockOverlay'); openCategoryStatementModal();">📋 സ്റ്റേറ്റ്മെന്റ്</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="aiModal" class="modal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -288,6 +345,7 @@
       appId: "1:724036419583:web:6e2b40fad384a7cdfbb1ca",
       measurementId: "G-LT1K1D7RTC"
     };
+    const RENEW_WHATSAPP_NUMBER = '919847000000';
 
     const CATEGORY_LABELS = {
       all: 'എല്ലാം',
@@ -313,6 +371,8 @@
     const db = firebase.firestore();
 
     let activeStoreId = '';
+    let currentUserProfile = null;
+    let subscriptionState = { locked: false, status: 'active', expiresAt: null, daysLeft: null, reason: '' };
     let shopInfo = { name: 'സ്മാർട്ട് POS', place: '', footerNote: 'നന്ദി! വീണ്ടും വരിക.' };
     let items = [
       { id: 'tea', name: 'ചായ', price: 12, category: 'tea_snack', stock: 50 },
@@ -331,6 +391,7 @@
     let aiRecognition = null;
     let aiMicActive = false;
     let unsubMeta = null;
+    let unsubSub = null;
 
     function getIsoDateString() {
       const d = new Date();
@@ -356,6 +417,85 @@
       try { history.pushState({ modal: id }, '', location.href); } catch (e) {}
     }
     function storageKey(prefix) { return `smartpos_${activeStoreId || 'default'}_${prefix}`; }
+
+    function parseExpiryDate(raw) {
+      if (!raw) return null;
+      if (typeof raw?.toDate === 'function') return raw.toDate();
+      if (typeof raw === 'number') return new Date(raw);
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+
+    function applySubscriptionUI(state) {
+      subscriptionState = state;
+      const banner = document.getElementById('subReminderBanner');
+      const bannerText = document.getElementById('subReminderText');
+      const overlay = document.getElementById('subLockOverlay');
+      const settingsBox = document.getElementById('settingsSubInfo');
+
+      const expText = state.expiresAt ? state.expiresAt.toLocaleDateString('en-IN') : 'നിശ്ചയിച്ചിട്ടില്ല';
+      if (settingsBox) {
+        settingsBox.classList.toggle('warn', state.locked);
+        settingsBox.innerHTML = `<strong>Store ID:</strong> ${escapeHtml(activeStoreId)}<br><strong>സ്റ്റാറ്റസ്:</strong> ${escapeHtml(state.status)}<br><strong>കാലാവധി:</strong> ${escapeHtml(expText)}`;
+      }
+
+      if (state.locked) {
+        document.getElementById('subLockIcon').textContent = state.status === 'blocked' ? '⛔' : '🔒';
+        document.getElementById('subLockTitle').textContent = state.status === 'blocked' ? 'കട താൽക്കാലികമായി ബ്ലോക്ക് ചെയ്തു' : 'സബ്സ്ക്രിപ്ഷൻ കാലാവധി കഴിഞ്ഞു';
+        document.getElementById('subLockDesc').textContent = state.reason || 'പുതിയ ബില്ലിംഗ് തുടരാൻ അഡ്മിനുമായി ബന്ധപ്പെട്ട് പ്ലാൻ പുതുക്കുക.';
+        document.getElementById('subLockMeta').innerHTML = `Store ID: <b>${escapeHtml(activeStoreId)}</b><br>Status: <b>${escapeHtml(state.status)}</b><br>Expiry: <b>${escapeHtml(expText)}</b>`;
+        overlay?.classList.add('show');
+        banner?.classList.remove('show');
+        return;
+      }
+
+      overlay?.classList.remove('show');
+      if (typeof state.daysLeft === 'number' && state.daysLeft <= 3) {
+        banner?.classList.add('show');
+        banner?.classList.toggle('urgent', state.daysLeft <= 1);
+        if (bannerText) bannerText.textContent = `⏳ സബ്സ്ക്രിപ്ഷൻ ${Math.max(0, state.daysLeft)} ദിവസത്തിനുള്ളിൽ അവസാനിക്കും (${expText})`;
+      } else {
+        banner?.classList.remove('show');
+      }
+    }
+
+    async function checkSubscriptionStatus(showAlert = false) {
+      if (!activeStoreId) return;
+      try {
+        const subSnap = await db.collection('pos_stores').doc(activeStoreId).collection('meta').doc('subscription').get();
+        const subData = subSnap.exists ? subSnap.data() : {};
+        const status = String(subData.status || currentUserProfile?.status || 'active').toLowerCase();
+        const expiryRaw = subData.expiresAt || subData.expiryDate || subData.trialEnd || currentUserProfile?.expiresAt || null;
+        const expiresAt = parseExpiryDate(expiryRaw);
+        const now = new Date();
+
+        let locked = false;
+        let reason = '';
+        let daysLeft = null;
+
+        if (status === 'blocked' || status === 'suspended' || status === 'inactive') {
+          locked = true;
+          reason = 'അഡ്മിൻ ഈ കടയുടെ ആക്സസ് താൽക്കാലികമായി നിർത്തിവച്ചിരിക്കുന്നു.';
+        } else if (expiresAt) {
+          const diffMs = expiresAt.getTime() - now.getTime();
+          daysLeft = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+          if (diffMs < 0) {
+            locked = true;
+            reason = `${expiresAt.toLocaleDateString('en-IN')} തീയതിയോടെ സബ്സ്ക്രിപ്ഷൻ കാലാവധി അവസാനിച്ചു.`;
+          }
+        }
+
+        applySubscriptionUI({ locked, status, expiresAt, daysLeft, reason });
+        if (showAlert) alert(locked ? 'സബ്സ്ക്രിപ്ഷൻ ഇപ്പോഴും കാലാവധി കഴിഞ്ഞ നിലയിലാണ്.' : 'സബ്സ്ക്രിപ്ഷൻ സജീവമാണ്!');
+      } catch (e) {
+        if (showAlert) alert('സബ്സ്ക്രിപ്ഷൻ പരിശോധിക്കാൻ കഴിഞ്ഞില്ല.');
+      }
+    }
+
+    function openRenewWhatsApp() {
+      const msg = `നമസ്കാരം, എന്റെ കടയുടെ (${activeStoreId}) സ്മാർട്ട് POS സബ്സ്ക്രിപ്ഷൻ പുതുക്കണം.`;
+      window.open(`https://wa.me/${RENEW_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
 
     function loadLocalStoreData() {
       try {
@@ -434,6 +574,7 @@
 
     async function handleLogout() {
       if (unsubMeta) { unsubMeta(); unsubMeta = null; }
+      if (unsubSub) { unsubSub(); unsubSub = null; }
       await auth.signOut();
     }
 
@@ -447,8 +588,8 @@
       }
       try {
         const userDoc = await db.collection('users').doc(user.uid).get();
-        const data = userDoc.exists ? userDoc.data() : {};
-        activeStoreId = String(data.storeId || '').trim();
+        currentUserProfile = userDoc.exists ? userDoc.data() : {};
+        activeStoreId = String(currentUserProfile.storeId || '').trim();
         if (!activeStoreId) {
           document.getElementById('loginError').style.color = '#dc2626';
           document.getElementById('loginError').textContent = 'ഈ അക്കൗണ്ടിന് storeId അനുവദിച്ചിട്ടില്ല.';
@@ -465,6 +606,7 @@
         recomputeTodayFromHistory();
         updateBottomBar();
         document.getElementById('stmtDateInput').value = getIsoDateString();
+        await checkSubscriptionStatus(false);
       } catch (e) {
         document.getElementById('loginError').style.color = '#dc2626';
         document.getElementById('loginError').textContent = 'സ്റ്റോർ വിവരങ്ങൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.';
@@ -473,8 +615,9 @@
 
     function attachStoreListeners() {
       if (unsubMeta) unsubMeta();
-      const metaRef = db.collection('pos_stores').doc(activeStoreId).collection('meta').doc('shop_info');
-      unsubMeta = metaRef.onSnapshot((snap) => {
+      if (unsubSub) unsubSub();
+      const storeRef = db.collection('pos_stores').doc(activeStoreId);
+      unsubMeta = storeRef.collection('meta').doc('shop_info').onSnapshot((snap) => {
         if (snap.exists) {
           shopInfo = { ...shopInfo, ...snap.data() };
           localStorage.setItem(storageKey('shop'), JSON.stringify(shopInfo));
@@ -482,6 +625,33 @@
         document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
         document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • Firebase (${activeStoreId})`;
       }, () => {});
+      unsubSub = storeRef.collection('meta').doc('subscription').onSnapshot(() => {
+        checkSubscriptionStatus(false);
+      }, () => {});
+    }
+
+    function openSettingsModal() {
+      document.getElementById('settingStoreId').value = activeStoreId;
+      document.getElementById('settingShopName').value = shopInfo.name || '';
+      document.getElementById('settingShopPlace').value = shopInfo.place || '';
+      document.getElementById('settingFooterNote').value = shopInfo.footerNote || '';
+      checkSubscriptionStatus(false);
+      openModal('settingsModal');
+    }
+
+    async function saveShopSettings() {
+      shopInfo = {
+        ...shopInfo,
+        name: document.getElementById('settingShopName').value.trim() || shopInfo.name,
+        place: document.getElementById('settingShopPlace').value.trim(),
+        footerNote: document.getElementById('settingFooterNote').value.trim() || 'നന്ദി! വീണ്ടും വരിക.'
+      };
+      localStorage.setItem(storageKey('shop'), JSON.stringify(shopInfo));
+      document.getElementById('shopTitleDisplay').textContent = shopInfo.name;
+      if (activeStoreId) {
+        await db.collection('pos_stores').doc(activeStoreId).collection('meta').doc('shop_info').set(shopInfo, { merge: true }).catch(() => {});
+      }
+      closeModal('settingsModal');
     }
 
     function switchTab(tab) {
@@ -534,9 +704,8 @@
       const idx = cart.findIndex(c => c.id === itemId);
       if (idx === -1) return;
       const nextQty = (Number(cart[idx].qty) || 0) + delta;
-      if (nextQty <= 0) {
-        cart.splice(idx, 1);
-      } else {
+      if (nextQty <= 0) cart.splice(idx, 1);
+      else {
         cart[idx].qty = nextQty;
         cart[idx].total = Math.round(nextQty * Number(cart[idx].price || 0) * 100) / 100;
       }
@@ -568,15 +737,9 @@
       const section = document.getElementById('cartEditorSection');
       const list = document.getElementById('cartEditorList');
       if (!section || !list) return;
-      if (viewingBillSnapshot) {
-        section.style.display = 'none';
-        return;
-      }
+      if (viewingBillSnapshot) { section.style.display = 'none'; return; }
       section.style.display = 'block';
-      if (!cart.length) {
-        list.innerHTML = `<div class="history-meta">കാർട്ടിൽ സാധനങ്ങൾ ഇല്ല</div>`;
-        return;
-      }
+      if (!cart.length) { list.innerHTML = `<div class="history-meta">കാർട്ടിൽ സാധനങ്ങൾ ഇല്ല</div>`; return; }
       list.innerHTML = cart.map(r => `
         <div class="cart-row">
           <div>
@@ -606,12 +769,6 @@
       const isSplit = method === 'split';
       document.getElementById('splitFields').style.display = isSplit ? 'grid' : 'none';
       document.getElementById('creditNameField').style.display = method === 'credit' ? 'block' : 'none';
-      if (isSplit && !viewingBillSnapshot) {
-        const onlineEl = document.getElementById('splitOnlineInput');
-        const cashEl = document.getElementById('splitCashInput');
-        if (onlineEl && onlineEl.value === '0') onlineEl.value = '';
-        if (cashEl && cashEl.value === '0') cashEl.value = '';
-      }
       renderThermalCanvas();
     }
 
@@ -655,9 +812,7 @@
       const it = items.find(x => x.id === id);
       if (!it || qty <= 0) return;
       it.stock = (Number(it.stock) || 0) + qty;
-      persistItems();
-      renderItemsGrid();
-      alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
+      persistItems(); renderItemsGrid(); alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
     }
     function addNewItem() {
       const name = document.getElementById('newItemName').value.trim();
@@ -666,16 +821,12 @@
       const stock = Number(document.getElementById('newItemStock').value || 0);
       if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
       items.unshift({ id: 'item_' + Date.now(), name, price, category, stock });
-      persistItems();
-      populatePurchaseSelect();
-      renderItemsGrid();
-      document.getElementById('newItemName').value = '';
-      document.getElementById('newItemPrice').value = '';
+      persistItems(); populatePurchaseSelect(); renderItemsGrid();
+      document.getElementById('newItemName').value = ''; document.getElementById('newItemPrice').value = '';
       switchTab('billing');
     }
 
     function focusCodeSearch() { document.getElementById('searchInput').focus(); }
-    function openSettingsModal() { alert(`കട: ${shopInfo.name}\nStore ID: ${activeStoreId}`); }
     function openScannerModal() { focusCodeSearch(); }
     function openAiModal() { openModal('aiModal'); }
 
@@ -709,7 +860,6 @@
           byCategory[cat] = (byCategory[cat] || 0) + (Number(r.total) || 0);
         });
       });
-
       return { bills, byCategory, byPayment, totalSales: Math.round(totalSales * 100) / 100 };
     }
 
@@ -717,82 +867,42 @@
       const rows = bill?.rows || [];
       const total = Number(bill?.total ?? 0);
       const method = PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || '💵 ക്യാഷ്';
-      const itemLines = rows.length
-        ? rows.map((r, i) => `${i + 1}. ${r.name} × ${r.qty} = ₹${Number(r.total || 0)}`).join('\n')
-        : 'ഇനങ്ങളൊന്നുമില്ല';
-
+      const itemLines = rows.length ? rows.map((r, i) => `${i + 1}. ${r.name} × ${r.qty} = ₹${Number(r.total || 0)}`).join('\n') : 'ഇനങ്ങളൊന്നുമില്ല';
       let paymentDetails = `പേയ്‌മെന്റ് രീതി: ${method}`;
       if (bill?.paymentMethod === 'split') {
-        const sOnline = Number(bill.splitOnline || 0);
-        const sCash = Number(bill.splitCash || 0);
+        const sOnline = Number(bill.splitOnline || 0), sCash = Number(bill.splitCash || 0);
         const change = Math.max(0, Math.round(((sOnline + sCash) - total) * 100) / 100);
         paymentDetails += `\n   • ഓൺലൈൻ: ₹${sOnline} | ക്യാഷ്: ₹${sCash}`;
         if (change > 0) paymentDetails += ` | *ബാക്കി തിരികെ: ₹${change}*`;
       } else if ((Number(bill?.creditAmount) || 0) > 0) {
         paymentDetails += `\n   • വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | *കടം: ₹${Number(bill.creditAmount)}*`;
-        if (bill.customerName) paymentDetails += `\n   • കടം വാങ്ങിയ ആൾ: ${bill.customerName}`;
       } else if ((Number(bill?.balanceAmount) || 0) > 0) {
         paymentDetails += `\n   • വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | *ബാക്കി തിരികെ: ₹${Number(bill.balanceAmount)}*`;
-      } else {
-        paymentDetails += `\n   • പൂർണ്ണ തുക ലഭിച്ചു (₹${Number(bill?.cashReceived ?? total)})`;
       }
-
       return [
         `🧾 *${shopInfo.name || 'സ്മാർട്ട് POS'}*`,
-        shopInfo.place ? `📍 ${shopInfo.place}` : '',
         `📅 ${bill?.date || getFormattedDate()}  🕒 ${bill?.time || getFormattedTime()}`,
-        `━━━━━━━━━━━━━━━━━━`,
-        itemLines,
-        `━━━━━━━━━━━━━━━━━━`,
-        `📦 ആകെ എണ്ണം: ${bill?.totalQty ?? rows.reduce((s, r) => s + (Number(r.qty) || 0), 0)}`,
-        `💰 *ആകെ തുക: ₹${total}*`,
-        paymentDetails,
+        `━━━━━━━━━━━━━━━━━━`, itemLines, `━━━━━━━━━━━━━━━━━━`,
+        `💰 *ആകെ തുക: ₹${total}*`, paymentDetails,
         shopInfo.footerNote ? `\n${shopInfo.footerNote}` : ''
       ].filter(Boolean).join('\n');
     }
 
     function formatWhatsAppStatementMessage(displayDate) {
       const { bills, byCategory, byPayment, totalSales } = getCategoryBreakdownForDate(displayDate);
-      const dayCredits = (creditLedger || []).filter(c => c.date === displayDate);
-      const creditTotal = dayCredits.reduce((s, c) => s + (Number(c.amount) || 0), 0);
-
       const categoryLines = Object.keys(byCategory).length
-        ? Object.entries(byCategory).sort((a, b) => b[1] - a[1]).map(([cat, amt]) => `• ${CATEGORY_LABELS[cat] || cat}: ₹${Math.round(amt * 100) / 100}`).join('\n')
+        ? Object.entries(byCategory).map(([cat, amt]) => `• ${CATEGORY_LABELS[cat] || cat}: ₹${Math.round(amt * 100) / 100}`).join('\n')
         : '• ഈ തീയതിയിൽ ഇനങ്ങളില്ല';
-
       const totalCash = Math.round(((byPayment.cash || 0) + (byPayment.splitCash || 0)) * 100) / 100;
       const totalOnline = Math.round(((byPayment.online || 0) + (byPayment.splitOnline || 0)) * 100) / 100;
       const totalCredit = Math.round((byPayment.credit || 0) * 100) / 100;
-
-      const paymentLines = [
-        `• 💵 ക്യാഷ്: ₹${totalCash}`,
-        `• 📱 ഓൺലൈൻ പേയ്‌മെന്റ്: ₹${totalOnline}`,
-        `• 📒 കടം (ബില്ലുകളിൽ): ₹${totalCredit}`
-      ].join('\n');
-
-      const creditSection = dayCredits.length
-        ? [
-            `━━━━━━━━━━━━━━━━━━`,
-            `📒 *കടം ലിസ്റ്റ് (${dayCredits.length})*`,
-            ...dayCredits.map(c => `• ${c.customerName || 'കസ്റ്റമർ'}: ₹${c.amount}${c.summary ? ` (${c.summary})` : ''}`),
-            `ആകെ കടം: ₹${Math.round(creditTotal * 100) / 100}`
-          ].join('\n')
-        : '';
-
       return [
         `📊 *${shopInfo.name || 'സ്മാർട്ട് POS'} — ദിവസ സ്റ്റേറ്റ്മെന്റ്*`,
-        `📅 തീയതി: *${displayDate}*`,
-        `🧾 ആകെ ബില്ലുകൾ: *${bills.length}*`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `🗂️ *വിഭാഗം തിരിച്ചുള്ള വിൽപ്പന*`,
+        `📅 തീയതി: *${displayDate}* • ബില്ലുകൾ: *${bills.length}*`,
         categoryLines,
-        `━━━━━━━━━━━━━━━━━━`,
-        `💳 *പേയ്‌മെന്റ് തിരിച്ചുള്ള കണക്ക്*`,
-        paymentLines,
-        creditSection,
-        `━━━━━━━━━━━━━━━━━━`,
+        `💵 ക്യാഷ്: ₹${totalCash} | 📱 ഓൺലൈൻ: ₹${totalOnline} | 📒 കടം: ₹${totalCredit}`,
         `💰 *ആകെ കച്ചവടം: ₹${totalSales}*`
-      ].filter(Boolean).join('\n');
+      ].join('\n');
     }
 
     function openCategoryStatementModal() {
@@ -803,40 +913,32 @@
       const catHtml = Object.entries(byCategory).map(([cat, amt]) =>
         `<div class="stmt-row"><span>${escapeHtml(CATEGORY_LABELS[cat] || cat)}</span><span>₹${Math.round(amt * 100) / 100}</span></div>`
       ).join('') || `<div class="history-meta">ഈ തീയതിയിൽ ബില്ലുകളില്ല</div>`;
-
       const totalCash = Math.round(((byPayment.cash || 0) + (byPayment.splitCash || 0)) * 100) / 100;
       const totalOnline = Math.round(((byPayment.online || 0) + (byPayment.splitOnline || 0)) * 100) / 100;
       const totalCredit = Math.round((byPayment.credit || 0) * 100) / 100;
-
-      const payHtml = `
-        <div class="stmt-row" style="font-weight:800;margin-top:8px;"><span>💳 പേയ്‌മെന്റ് ബ്രേക്ക്ഡൗൺ</span><span></span></div>
+      document.getElementById('stmtRowsContainer').innerHTML = catHtml + `
         <div class="stmt-row"><span>💵 ക്യാഷ്</span><span>₹${totalCash}</span></div>
         <div class="stmt-row"><span>📱 ഓൺലൈൻ പേയ്‌മെന്റ്</span><span>₹${totalOnline}</span></div>
         <div class="stmt-row"><span>📒 കടം</span><span>₹${totalCredit}</span></div>
         <div class="stmt-row total"><span>ആകെ കച്ചവടം</span><span>₹${totalSales}</span></div>
       `;
-      document.getElementById('stmtRowsContainer').innerHTML = catHtml + payHtml;
       openModal('categoryStatementModal');
     }
 
     function sendStatementWhatsApp() {
       const iso = document.getElementById('stmtDateInput').value || getIsoDateString();
-      const text = formatWhatsAppStatementMessage(isoToDisplayDate(iso));
-      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+      window.open(`https://wa.me/?text=${encodeURIComponent(formatWhatsAppStatementMessage(isoToDisplayDate(iso)))}`, '_blank');
     }
 
     function trimCanvasToY(canvas, bottomY) {
       const targetH = Math.max(240, Math.ceil(bottomY + 24));
       const temp = document.createElement('canvas');
-      temp.width = canvas.width;
-      temp.height = targetH;
+      temp.width = canvas.width; temp.height = targetH;
       const tctx = temp.getContext('2d');
-      tctx.fillStyle = '#ffffff';
-      tctx.fillRect(0, 0, temp.width, temp.height);
+      tctx.fillStyle = '#ffffff'; tctx.fillRect(0, 0, temp.width, temp.height);
       tctx.drawImage(canvas, 0, 0);
       canvas.height = targetH;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(temp, 0, 0);
+      canvas.getContext('2d').drawImage(temp, 0, 0);
     }
 
     function renderThermalCanvas() {
@@ -846,38 +948,17 @@
       const total = Number(viewingBillSnapshot ? viewingBillSnapshot.total : getCartTotal()) || 0;
       const method = viewingBillSnapshot?.paymentMethod || selectedPaymentMethod || 'cash';
       const methodLabel = PAYMENT_METHOD_LABELS[method] || '💵 ക്യാഷ്';
-
       const payInfo = viewingBillSnapshot
-        ? {
-            cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0,
-            balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0,
-            creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0,
-            splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0,
-            splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0,
-            customerName: viewingBillSnapshot.customerName || ''
-          }
-        : {
-            ...getPaymentSummary(total),
-            ...getSplitAmounts(),
-            customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
-          };
+        ? { cashReceived: Number(viewingBillSnapshot.cashReceived ?? total) || 0, balanceAmount: Number(viewingBillSnapshot.balanceAmount ?? 0) || 0, creditAmount: Number(viewingBillSnapshot.creditAmount ?? 0) || 0, splitOnline: Number(viewingBillSnapshot.splitOnline ?? 0) || 0, splitCash: Number(viewingBillSnapshot.splitCash ?? 0) || 0 }
+        : { ...getPaymentSummary(total), ...getSplitAmounts() };
 
-      const lineH = 28;
       canvas.width = 384;
-      canvas.height = Math.max(400, 185 + rows.length * lineH + 190);
+      canvas.height = Math.max(380, 185 + rows.length * 28 + 160);
       const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = '#000000';
-      ctx.textAlign = 'center';
-      ctx.font = 'bold 22px sans-serif';
-      ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
-      ctx.font = '14px sans-serif';
-      ctx.fillText(
-        viewingBillSnapshot ? `${viewingBillSnapshot.date} ${viewingBillSnapshot.time}` : `${getFormattedDate()} ${getFormattedTime()}`,
-        192,
-        62
-      );
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#000000'; ctx.textAlign = 'center';
+      ctx.font = 'bold 22px sans-serif'; ctx.fillText(shopInfo.name || 'സ്മാർട്ട് POS', 192, 36);
+      ctx.font = '14px sans-serif'; ctx.fillText(`${getFormattedDate()} ${getFormattedTime()}`, 192, 62);
       ctx.beginPath(); ctx.moveTo(16, 76); ctx.lineTo(368, 76); ctx.stroke();
 
       let y = 104;
@@ -885,83 +966,31 @@
       rows.forEach(r => {
         ctx.textAlign = 'left'; ctx.fillText(`${r.name} × ${r.qty}`, 16, y);
         ctx.textAlign = 'right'; ctx.fillText(`₹${r.total}`, 368, y);
-        y += lineH;
+        y += 28;
       });
-
       ctx.beginPath(); ctx.moveTo(16, y); ctx.lineTo(368, y); ctx.stroke(); y += 28;
       ctx.font = 'bold 18px sans-serif';
       ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
       ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
-
-      ctx.font = '14px sans-serif';
-      ctx.textAlign = 'left';
+      ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
-
-      if (method === 'split') {
-        ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y); y += 22;
-        const splitSum = payInfo.splitOnline + payInfo.splitCash;
-        if (splitSum > 0 && splitSum < total) {
-          ctx.fillText(`ബാക്കി / കടം: ₹${Math.round((total - splitSum) * 100) / 100}`, 16, y); y += 22;
-        } else if (splitSum > total) {
-          ctx.fillText(`ബാക്കി തിരികെ: ₹${Math.round((splitSum - total) * 100) / 100}`, 16, y); y += 22;
-        }
-      } else if (payInfo.creditAmount > 0) {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-        ctx.fillText(`കടം: ₹${payInfo.creditAmount}${payInfo.customerName ? ` (${payInfo.customerName})` : ''}`, 16, y); y += 22;
-      } else if (payInfo.balanceAmount > 0) {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-        ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y); y += 22;
-      } else {
-        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived}`, 16, y); y += 22;
-        if (payInfo.cashReceived < total) {
-          ctx.fillText(`കുറവ് / കടം: ₹${Math.round((total - payInfo.cashReceived) * 100) / 100}`, 16, y); y += 22;
-        }
-      }
-
+      if (method === 'split') ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y);
       y += 28;
-      ctx.textAlign = 'center';
-      ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
+      ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
       trimCanvasToY(canvas, y);
     }
 
     function buildMalayalamReceiptText(bill) {
       const rows = bill?.rows || [];
       const total = Number(bill?.total ?? 0);
-      const methodLabel = (PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || 'ക്യാഷ്').replace(/[^\u0D00-\u0D7F\w\s+&:.-]/g, '').trim();
-
-      let text = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n`;
-      if (shopInfo.place) text += `${shopInfo.place}\n`;
-      text += `തീയതി: ${bill?.date || getFormattedDate()} | ${bill?.time || getFormattedTime()}\n`;
-      text += `--------------------------------\n`;
-
-      rows.forEach((r) => {
-        text += `${r.name}\n${r.qty} x ₹${r.price} = ₹${Number(r.total || 0)}\n`;
-      });
-
-      text += `--------------------------------\n`;
-      text += `ആകെ തുക: ₹${total}\n`;
-      text += `പേയ്‌മെന്റ്: ${methodLabel}\n`;
-
-      if (bill?.paymentMethod === 'split') {
-        const sOnline = Number(bill.splitOnline || 0);
-        const sCash = Number(bill.splitCash || 0);
-        text += `ഓൺലൈൻ: ₹${sOnline} | ക്യാഷ്: ₹${sCash}\n`;
-        const change = Math.max(0, (sOnline + sCash) - total);
-        if (change > 0) text += `ബാക്കി തിരികെ: ₹${change}\n`;
-      } else if ((Number(bill?.creditAmount) || 0) > 0) {
-        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | കടം: ₹${Number(bill.creditAmount)}\n`;
-        if (bill.customerName) text += `പേര്: ${bill.customerName}\n`;
-      } else if ((Number(bill?.balanceAmount) || 0) > 0) {
-        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | ബാക്കി: ₹${Number(bill.balanceAmount)}\n`;
-      }
-
-      text += `--------------------------------\n`;
-      text += `${shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.'}\n\n`;
+      let text = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n--------------------------------\n`;
+      rows.forEach(r => { text += `${r.name} ${r.qty}x₹${r.price}=₹${r.total}\n`; });
+      text += `--------------------------------\nആകെ: ₹${total}\n${shopInfo.footerNote || 'നന്ദി!'}\n\n`;
       return text;
     }
 
     async function shareThermalImage() {
-      commitCurrentBillOnce();
+      await commitCurrentBillOnce();
       renderThermalCanvas();
       const canvas = document.getElementById('thermalCanvas');
       const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
@@ -975,42 +1004,22 @@
       setTimeout(() => URL.revokeObjectURL(url), 3000);
     }
 
-    function printSmileCartThermal() {
-      const wasHistoryView = Boolean(viewingBillSnapshot);
-      renderThermalCanvas();
-      commitCurrentBillOnce();
-
-      const bill = viewingBillSnapshot || billHistory[0] || {
-        rows: cart,
-        total: getCartTotal(),
-        totalQty: getCartTotalQty(),
-        paymentMethod: selectedPaymentMethod,
-        ...getPaymentSummary(getCartTotal()),
-        ...getSplitAmounts(),
-        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
-      };
-
-      const receiptText = buildMalayalamReceiptText(bill);
-      window.location.href = `myprint://print?text=${encodeURIComponent(receiptText)}`;
-
-      if (!wasHistoryView) {
-        setTimeout(() => {
-          cart = [];
-          viewingBillSnapshot = null;
-          currentBillCommitted = false;
-          updateBottomBar();
-          closeModal('billModal');
-          switchTab('billing');
-        }, 300);
-      } else {
-        closeModal('billModal');
-      }
+    async function printSmileCartThermal() {
+      const ok = await commitCurrentBillOnce();
+      if (!ok && !viewingBillSnapshot) return;
+      const bill = viewingBillSnapshot || billHistory[0];
+      window.location.href = `myprint://print?text=${encodeURIComponent(buildMalayalamReceiptText(bill))}`;
+      if (!viewingBillSnapshot) { cart = []; currentBillCommitted = false; updateBottomBar(); closeModal('billModal'); }
     }
 
-    function commitCurrentBillOnce() {
-      if (viewingBillSnapshot || currentBillCommitted || !cart.length) return;
-      const total = getCartTotal();
-      const qty = getCartTotalQty();
+    async function commitCurrentBillOnce() {
+      if (viewingBillSnapshot) return true;
+      if (currentBillCommitted) return true;
+      if (!cart.length) return false;
+      await checkSubscriptionStatus(false);
+      if (subscriptionState.locked) return false;
+
+      const total = getCartTotal(), qty = getCartTotalQty();
       const pay = getPaymentSummary(total);
       const split = selectedPaymentMethod === 'split' ? getSplitAmounts() : { splitOnline: 0, splitCash: 0 };
       const customerName = document.getElementById('billCreditCustomerName')?.value.trim() || 'കസ്റ്റമർ';
@@ -1020,51 +1029,34 @@
         const it = items.find(x => x.id === r.id);
         if (it) it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(r.qty) || 0));
       });
-      persistItems();
-      renderItemsGrid();
+      persistItems(); renderItemsGrid();
 
-      if (pay.creditAmount > 0) {
-        addCreditEntry({ customerName, phone, amount: pay.creditAmount, summary: cart.map(r => `${r.name}×${r.qty}`).join(', ') });
-      }
+      if (pay.creditAmount > 0) addCreditEntry({ customerName, phone, amount: pay.creditAmount, summary: cart.map(r => `${r.name}×${r.qty}`).join(', ') });
       const billObj = {
-        id: String(Date.now()),
-        createdAt: Date.now(),
-        date: getFormattedDate(),
-        time: getFormattedTime(),
-        rows: cart.map(r => ({ ...r })),
-        totalQty: qty,
-        total,
-        paymentMethod: selectedPaymentMethod,
-        cashReceived: pay.cashReceived,
-        balanceAmount: pay.balanceAmount,
-        creditAmount: pay.creditAmount,
-        splitOnline: split.splitOnline,
-        splitCash: split.splitCash,
-        customerName: pay.creditAmount > 0 ? customerName : '',
-        phone
+        id: String(Date.now()), createdAt: Date.now(), date: getFormattedDate(), time: getFormattedTime(),
+        rows: cart.map(r => ({ ...r })), totalQty: qty, total, paymentMethod: selectedPaymentMethod,
+        cashReceived: pay.cashReceived, balanceAmount: pay.balanceAmount, creditAmount: pay.creditAmount,
+        splitOnline: split.splitOnline, splitCash: split.splitCash,
+        customerName: pay.creditAmount > 0 ? customerName : '', phone
       };
       billHistory.unshift(billObj);
-      persistBillHistory();
-      recordCompletedBill(total);
+      persistBillHistory(); recordCompletedBill(total);
       currentBillCommitted = true;
-      if (activeStoreId) {
-        db.collection('pos_stores').doc(activeStoreId).collection('bills').doc(billObj.id).set(billObj).catch(() => {});
-      }
+      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('bills').doc(billObj.id).set(billObj).catch(() => {});
+      return true;
     }
 
-    function commitAndClearBill() {
-      commitCurrentBillOnce();
+    async function commitAndClearBill() {
+      const ok = await commitCurrentBillOnce();
+      if (!ok && !viewingBillSnapshot) return;
       cart = []; viewingBillSnapshot = null; currentBillCommitted = false;
       updateBottomBar(); closeModal('billModal');
     }
 
-    function sendWhatsAppBill() {
-      commitCurrentBillOnce();
-      const bill = viewingBillSnapshot || billHistory[0] || {
-        rows: cart, total: getCartTotal(), totalQty: getCartTotalQty(), paymentMethod: selectedPaymentMethod,
-        ...getPaymentSummary(getCartTotal()), ...getSplitAmounts(),
-        customerName: document.getElementById('billCreditCustomerName')?.value.trim() || ''
-      };
+    async function sendWhatsAppBill() {
+      const ok = await commitCurrentBillOnce();
+      if (!ok && !viewingBillSnapshot) return;
+      const bill = viewingBillSnapshot || billHistory[0];
       const phoneRaw = (document.getElementById('customerPhone')?.value || bill?.phone || '').replace(/\D/g, '');
       const waPhone = phoneRaw.length === 10 ? `91${phoneRaw}` : phoneRaw;
       const msg = formatWhatsAppBillMessage(bill);
@@ -1072,58 +1064,23 @@
     }
 
     function openBillHistoryModal() {
-      document.getElementById('billHistoryContainer').innerHTML = billHistory.map(b => {
-        const methodLabel = PAYMENT_METHOD_LABELS[b.paymentMethod] || '💵 ക്യാഷ്';
-        const itemsText = (b.rows || []).map(r => `${r.name}×${r.qty}`).join(', ');
-        const extra = b.creditAmount > 0 ? ` • കടം: ₹${b.creditAmount} (${escapeHtml(b.customerName || '')})` : (b.balanceAmount > 0 ? ` • ബാക്കി: ₹${b.balanceAmount}` : '');
-        return `
-          <div class="history-card">
-            <div class="history-top"><b>${b.date} ${b.time}</b><b>₹${b.total}</b></div>
-            <div class="history-meta">${escapeHtml(methodLabel)}${extra}</div>
-            <div class="history-items">${escapeHtml(itemsText)}</div>
-            <div class="history-actions">
-              <button class="btn-mini btn-sec" onclick="openHistoryBillById('${b.id}')">കാണുക</button>
-              <button class="btn-mini btn-wa" onclick="openHistoryBillById('${b.id}'); sendWhatsAppBill();">WhatsApp</button>
-            </div>
-          </div>`;
-      }).join('') || `<div class="history-meta">ബില്ലുകൾ ഇല്ല</div>`;
+      document.getElementById('billHistoryContainer').innerHTML = billHistory.map(b => `
+        <div class="history-card">
+          <div class="history-top"><b>${b.date} ${b.time}</b><b>₹${b.total}</b></div>
+          <div class="history-items">${escapeHtml((b.rows || []).map(r => `${r.name}×${r.qty}`).join(', '))}</div>
+          <div class="history-actions">
+            <button class="btn-mini btn-sec" onclick="openHistoryBillById('${b.id}')">കാണുക</button>
+          </div>
+        </div>
+      `).join('') || `<div class="history-meta">ബില്ലുകൾ ഇല്ല</div>`;
       openModal('billHistoryModal');
     }
 
     function openHistoryBillById(id) {
       const b = billHistory.find(x => x.id === id);
       if (!b) return;
-      viewingBillSnapshot = b;
-      currentBillCommitted = true;
-
-      const method = (b.paymentMethod === 'gpay' || b.paymentMethod === 'phonepe') ? 'online' : (b.paymentMethod || 'cash');
-      selectedPaymentMethod = method;
-      document.querySelectorAll('.pay-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.pay === method);
-      });
-
-      const splitBox = document.getElementById('splitFields');
-      if (splitBox) splitBox.style.display = method === 'split' ? 'grid' : 'none';
-      const splitOnlineEl = document.getElementById('splitOnlineInput');
-      const splitCashEl = document.getElementById('splitCashInput');
-      if (splitOnlineEl) splitOnlineEl.value = (b.splitOnline && Number(b.splitOnline) !== 0) ? b.splitOnline : '';
-      if (splitCashEl) splitCashEl.value = (b.splitCash && Number(b.splitCash) !== 0) ? b.splitCash : '';
-
-      const creditBox = document.getElementById('creditNameField');
-      if (creditBox) creditBox.style.display = method === 'credit' ? 'block' : 'none';
-      const creditNameEl = document.getElementById('billCreditCustomerName');
-      if (creditNameEl) creditNameEl.value = b.customerName || '';
-
-      const phoneEl = document.getElementById('customerPhone');
-      if (phoneEl) phoneEl.value = b.phone || '';
-
-      const cashEl = document.getElementById('cashReceivedInput');
-      if (cashEl) cashEl.value = (b.cashReceived && Number(b.cashReceived) !== 0) ? b.cashReceived : '';
-
-      closeModal('billHistoryModal');
-      renderCartEditor();
-      renderThermalCanvas();
-      openModal('billModal');
+      viewingBillSnapshot = b; currentBillCommitted = true;
+      closeModal('billHistoryModal'); renderCartEditor(); renderThermalCanvas(); openModal('billModal');
     }
 
     function appendAiMsg(role, text) {
@@ -1133,36 +1090,23 @@
       div.innerHTML = `<b>${role === 'user' ? 'നിങ്ങൾ' : 'AI'}:</b> ${escapeHtml(text)}`;
       log.appendChild(div); log.scrollTop = log.scrollHeight;
     }
-
     function sendAiFromInput() {
       const inp = document.getElementById('aiChatInput');
       const q = (inp.value || '').trim();
       if (!q) return;
       inp.value = ''; appendAiMsg('user', q);
-      if (q.includes('കച്ചവടം') || q.includes('സ്റ്റേറ്റ്മെന്റ്')) {
-        appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`);
-        return;
-      }
+      if (q.includes('കച്ചവടം')) { appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`); return; }
       const matched = items.find(it => q.toLowerCase().includes(it.name.toLowerCase()));
       if (matched) { addToCart(matched.id); appendAiMsg('ai', `${matched.name} ബില്ലിൽ ചേർത്തു (₹${matched.price}).`); }
-      else { appendAiMsg('ai', 'ഇന്നത്തെ കച്ചവടം അറിയാൻ "ഇന്നത്തെ കച്ചവടം" എന്നോ സാധനത്തിന്റെ പേരോ പറയുക.'); }
+      else appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
     }
-
     function toggleAiVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const btn = document.getElementById('aiMicBtn');
-      if (!SR) { alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് പിന്തുണയ്ക്കുന്നില്ല. Chrome തുറന്ന് ടൈപ്പ് ചെയ്യുക.'); return; }
+      if (!SR) return alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല.');
       if (aiMicActive && aiRecognition) { aiRecognition.stop(); aiMicActive = false; btn?.classList.remove('listening'); return; }
-      aiRecognition = new SR();
-      aiRecognition.lang = 'ml-IN';
-      aiRecognition.interimResults = false;
-      aiMicActive = true; btn?.classList.add('listening');
-      aiRecognition.onresult = (ev) => {
-        const transcript = ev.results?.[0]?.[0]?.transcript || '';
-        const input = document.getElementById('aiChatInput');
-        if (input && transcript) { input.value = transcript; sendAiFromInput(); }
-      };
-      aiRecognition.onerror = () => { alert('വോയിസ് പിടിച്ചെടുക്കാൻ കഴിഞ്ഞില്ല. മൈക്രോഫോൺ അനുമതി പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.'); };
+      aiRecognition = new SR(); aiRecognition.lang = 'ml-IN'; aiMicActive = true; btn?.classList.add('listening');
+      aiRecognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ''; if (t) { document.getElementById('aiChatInput').value = t; sendAiFromInput(); } };
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
@@ -1173,19 +1117,8 @@
       try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
       window.addEventListener('popstate', () => {
         const openEl = document.querySelector('.modal.show');
-        if (openEl) {
-          openEl.classList.remove('show');
-          try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
-          return;
-        }
-        const purchaseVisible = document.getElementById('tab-purchase')?.style.display !== 'none';
-        const itemsVisible = document.getElementById('tab-items')?.style.display !== 'none';
-        if (purchaseVisible || itemsVisible) {
-          switchTab('billing');
-          try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
-          return;
-        }
-        try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {}
+        if (openEl) { openEl.classList.remove('show'); try { history.pushState({ posGuard: true }, '', location.href); } catch (e) {} return; }
+        switchTab('billing');
       });
     })();
   </script>
