@@ -1098,6 +1098,62 @@
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
+private fun handleIncomingIntent(incoming: Intent?) {
+    if (incoming == null) return
+
+    if (incoming.action == Intent.ACTION_SEND) {
+        val savedMac = prefs.getString("printer_mac", "")?.trim().orEmpty().ifEmpty {
+            etMacAddress.text.toString().trim()
+        }
+        val streamUri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            incoming.getParcelableExtra(Intent.EXTRA_STREAM, android.net.Uri::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            incoming.getParcelableExtra(Intent.EXTRA_STREAM)
+        }
+        if (streamUri != null && savedMac.isNotEmpty()) {
+            tvStatus.text = "ചിത്രം പ്രിന്റ് ചെയ്യുന്നു..."
+            try {
+                contentResolver.openInputStream(streamUri)?.use { input ->
+                    val bitmap = android.graphics.BitmapFactory.decodeStream(input)
+                    if (bitmap != null) {
+                        val escPosBytes = EscPosGsV0Encoder.encode(bitmap)
+                        printerManager.enqueuePrint(savedMac, escPosBytes) { result ->
+                            runOnUiThread {
+                                result.onSuccess {
+                                    tvStatus.text = "പ്രിന്റിംഗ് പൂർത്തിയായി"
+                                    Toast.makeText(this, "പ്രിന്റിംഗ് പൂർത്തിയായി", Toast.LENGTH_SHORT).show()
+                                    tvStatus.postDelayed({ finish() }, 600)
+                                }.onFailure { err ->
+                                    tvStatus.text = err.message ?: "പ്രിന്റ് പിഴവ്"
+                                    Toast.makeText(this, err.message ?: "പ്രിന്റ് പിഴവ്", Toast.LENGTH_LONG).show()
+                                }
+                            }
+                        }
+                        return
+                    }
+                }
+            } catch (e: Exception) {
+                tvStatus.text = "ചിത്രം വായിക്കാൻ കഴിഞ്ഞില്ല: ${e.message}"
+            }
+        }
+    }
+
+    val extracted = PrintPayloadParser.extractReceiptText(incoming.data) ?: return
+    etReceiptText.setText("")
+    etReceiptText.setText(extracted)
+
+    val savedMac = prefs.getString("printer_mac", "")?.trim().orEmpty().ifEmpty {
+        etMacAddress.text.toString().trim()
+    }
+
+    if (savedMac.isNotEmpty()) {
+        etMacAddress.setText(savedMac)
+        printMalayalamText(savedMac, extracted, autoReturn = true)
+    } else {
+        tvStatus.text = "ബിൽ ലഭിച്ചു — പ്രിന്റർ തിരഞ്ഞെടുക്കുക"
+    }
+}
 
     // ബാക്ക് ബട്ടൺ ഗാർഡ്: ആപ്പിൽ നിന്ന് പുറത്തുപോകാതെ മോഡൽ/ടാബ് അടയ്ക്കുക
     (function setupBackButtonGuard() {
