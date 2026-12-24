@@ -12,108 +12,135 @@
       --green-dark: #064e2a;
       --green: #0b6b3a;
       --green-btn: #16a34a;
-      --bg: #f3f4f6;
+      --bg: #f2f4f7;
       --card: #ffffff;
-      --border: #e5e7eb;
+      --border: rgba(17, 24, 39, 0.08);
       --text: #111827;
       --muted: #6b7280;
+      --ios-spring: cubic-bezier(0.2, 0.9, 0.3, 1.05);
       --ios-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Noto Sans Malayalam', system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 96px; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 102px; }
 
-    /* iOS-style smooth buttons */
-    button, .chip, .item-card, .bill-summary, .pay-btn {
-      transition: transform 0.16s var(--ios-ease), box-shadow 0.22s var(--ios-ease), background-color 0.2s var(--ios-ease), opacity 0.2s var(--ios-ease);
+    /* Ultra-smooth Apple/iOS-style buttons */
+    button, .chip, .item-card, .bill-summary, .pay-btn, .paper-btn, .qty-btn {
+      transition: transform 0.22s var(--ios-spring), box-shadow 0.25s var(--ios-ease), background-color 0.2s var(--ios-ease), opacity 0.2s var(--ios-ease);
       will-change: transform;
+      touch-action: manipulation;
     }
-    button:active, .chip:active, .item-card:active, .bill-summary:active, .pay-btn:active {
-      transform: scale(0.955);
+    button:active, .chip:active, .item-card:active, .bill-summary:active, .pay-btn:active, .paper-btn:active, .qty-btn:active {
+      transform: scale(0.945);
     }
+
+    /* Smooth Toast */
+    #posToast {
+      position: fixed;
+      left: 50%;
+      top: 18px;
+      transform: translate(-50%, -24px);
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(14px);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: .84rem;
+      font-weight: 700;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      transition: transform 0.32s var(--ios-spring), opacity 0.24s var(--ios-ease);
+      max-width: 92vw;
+      text-align: center;
+    }
+    #posToast.show { opacity: 1; transform: translate(-50%, 0); }
 
     #authGate { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(160deg, var(--green-dark), var(--green)); }
-    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 22px 50px rgba(0,0,0,.24); }
-    .auth-card h1 { font-size: 1.3rem; color: var(--green); text-align: center; }
+    .auth-card { width: 100%; max-width: 390px; background: #fff; border-radius: 26px; padding: 24px; box-shadow: 0 24px 55px rgba(0,0,0,.24); }
+    .auth-card h1 { font-size: 1.32rem; color: var(--green); text-align: center; }
     .auth-card p { font-size: .86rem; color: var(--muted); text-align: center; margin: 4px 0 16px; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: .83rem; font-weight: 700; margin-bottom: 4px; }
-    .input { width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 14px; font-size: .95rem; background: #f9fafb; transition: border-color 0.2s var(--ios-ease), box-shadow 0.2s var(--ios-ease); }
-    .input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15); background: #fff; }
-    .btn-primary { width: 100%; border: none; border-radius: 14px; padding: 12px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28); }
-    .btn-primary:hover { box-shadow: 0 10px 24px rgba(22, 163, 74, 0.34); }
+    .input { width: 100%; padding: 11px 13px; border: 1px solid #d1d5db; border-radius: 14px; font-size: .95rem; background: #f9fafb; transition: border-color 0.2s var(--ios-ease), box-shadow 0.22s var(--ios-ease), background-color 0.2s var(--ios-ease); }
+    .input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.16); background: #fff; }
+    .btn-primary { width: 100%; border: none; border-radius: 16px; padding: 12.5px; background: var(--green-btn); color: #fff; font-weight: 800; font-size: .98rem; cursor: pointer; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.28); }
+    .btn-primary:hover { box-shadow: 0 12px 26px rgba(22, 163, 74, 0.35); }
     .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
     .btn-link { width: 100%; background: none; border: none; color: var(--green); font-weight: 700; font-size: .86rem; margin-top: 10px; cursor: pointer; }
     .auth-err { color: #dc2626; font-size: .84rem; font-weight: 700; text-align: center; margin-top: 8px; }
 
     #posApp { display: none; }
-    .topbar { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; padding: 14px 16px 18px; }
+    .topbar { background: linear-gradient(135deg, var(--green-dark), var(--green)); color: #fff; padding: 15px 16px 19px; }
     .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .shop-title { font-size: 1.25rem; font-weight: 800; }
+    .shop-title { font-size: 1.26rem; font-weight: 800; letter-spacing: -0.01em; }
     .shop-sub { font-size: .78rem; opacity: .9; margin-top: 2px; }
-    .icon-btn { border: none; border-radius: 999px; padding: 8px 13px; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.16); }
+    .icon-btn { border: none; border-radius: 999px; padding: 8px 13px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 14px rgba(0,0,0,.18); }
     .scan-btn { background: #facc15; color: #111827; }
-    .gear-btn { background: rgba(255,255,255,.2); color: #fff; backdrop-filter: blur(8px); }
+    .gear-btn { background: rgba(255,255,255,.22); color: #fff; backdrop-filter: blur(10px); }
     .search-row { display: flex; gap: 8px; margin-top: 12px; }
-    .search-input { flex: 1; border: none; border-radius: 14px; padding: 10px 13px; font-size: .95rem; box-shadow: 0 4px 14px rgba(0,0,0,.08); }
-    .code-btn { border: none; border-radius: 14px; padding: 0 15px; background: rgba(255,255,255,.22); color: #fff; font-weight: 800; cursor: pointer; backdrop-filter: blur(8px); }
+    .search-input { flex: 1; border: none; border-radius: 15px; padding: 10.5px 14px; font-size: .95rem; box-shadow: 0 6px 16px rgba(0,0,0,.1); }
+    .code-btn { border: none; border-radius: 15px; padding: 0 16px; background: rgba(255,255,255,.24); color: #fff; font-weight: 800; cursor: pointer; backdrop-filter: blur(10px); }
 
-    .tabs { display: flex; gap: 8px; padding: 10px 12px; background: #fff; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .tab-btn { border: none; background: #f3f4f6; color: #374151; padding: 9px 15px; border-radius: 999px; font-weight: 800; cursor: pointer; white-space: nowrap; }
-    .tab-btn.active { background: #dcfce7; color: var(--green); box-shadow: 0 2px 10px rgba(22, 163, 74, 0.16); }
+    .tabs { display: flex; gap: 8px; padding: 10px 12px; background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); overflow-x: auto; position: sticky; top: 0; z-index: 20; }
+    .tab-btn { border: none; background: #f3f4f6; color: #374151; padding: 9px 16px; border-radius: 999px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .tab-btn.active { background: #dcfce7; color: var(--green); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.18); }
 
     .wrap { max-width: 900px; margin: 12px auto; padding: 0 12px; display: grid; gap: 12px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: 0 4px 18px rgba(0,0,0,.04); }
-    .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { border: 1px solid #d1d5db; background: #fff; border-radius: 999px; padding: 6px 13px; font-size: .82rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.04); }
-    .chip.active { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 6px 14px rgba(11, 107, 58, 0.24); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 22px; padding: 15px; box-shadow: 0 6px 22px rgba(17, 24, 39, 0.05); }
+    .chip-row { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { border: 1px solid rgba(17,24,39,0.12); background: #fff; border-radius: 999px; padding: 7px 14px; font-size: .82rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
+    .chip.active { background: var(--green); color: #fff; border-color: var(--green); box-shadow: 0 8px 18px rgba(11, 107, 58, 0.25); }
     .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    .summary-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
-    .summary-box .num { font-size: 1.35rem; font-weight: 800; margin-top: 4px; }
+    .summary-box { background: #f9fafb; border: 1px solid var(--border); border-radius: 16px; padding: 12px; }
+    .summary-box .num { font-size: 1.38rem; font-weight: 800; margin-top: 4px; }
 
     .items-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-    .item-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 12px; cursor: pointer; text-align: left; box-shadow: 0 4px 14px rgba(0,0,0,.04); }
-    .item-card:hover { box-shadow: 0 8px 22px rgba(0,0,0,.08); }
+    .item-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 13px; cursor: pointer; text-align: left; box-shadow: 0 5px 16px rgba(17,24,39,.05); }
+    .item-card:hover { box-shadow: 0 10px 24px rgba(17,24,39,.09); }
     .item-card .price { color: var(--green); font-weight: 800; margin-top: 4px; }
     .item-card .stock { font-size: .78rem; color: #ea580c; font-weight: 700; margin-top: 4px; }
 
-    .bill-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.92); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 10px; align-items: center; z-index: 30; }
-    .bill-summary { flex: 1; background: #facc15; color: #111827; border-radius: 14px; padding: 10px 14px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; box-shadow: 0 6px 16px rgba(250, 204, 21, 0.35); }
-    .bill-cta { border: none; border-radius: 14px; background: var(--green-btn); color: #fff; padding: 12px 20px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3); }
+    .bill-bar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.88); backdrop-filter: blur(18px) saturate(180%); border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 10px; align-items: center; z-index: 30; }
+    .bill-summary { flex: 1; background: #facc15; color: #111827; border-radius: 16px; padding: 11px 15px; font-weight: 800; display: flex; justify-content: space-between; cursor: pointer; box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35); }
+    .bill-cta { border: none; border-radius: 16px; background: var(--green-btn); color: #fff; padding: 12px 21px; font-weight: 800; cursor: pointer; box-shadow: 0 8px 20px rgba(22, 163, 74, 0.32); }
 
-    .ai-fab { position: fixed; right: 14px; bottom: 78px; border: none; border-radius: 999px; background: #4f46e5; color: #fff; padding: 11px 16px; font-weight: 800; box-shadow: 0 12px 26px rgba(79,70,229,.38); cursor: pointer; z-index: 35; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.52); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
-    .modal.show { display: flex; animation: modalFade 0.2s var(--ios-ease); }
-    @keyframes modalFade { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .modal-box { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.28); }
+    .ai-fab { position: fixed; right: 14px; bottom: 80px; border: none; border-radius: 999px; background: #4f46e5; color: #fff; padding: 11px 17px; font-weight: 800; box-shadow: 0 14px 28px rgba(79,70,229,.38); cursor: pointer; z-index: 35; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.48); backdrop-filter: blur(6px); z-index: 50; align-items: center; justify-content: center; padding: 12px; }
+    .modal.show { display: flex; animation: modalPop 0.28s var(--ios-spring); }
+    @keyframes modalPop { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-box { width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 26px; padding: 17px; box-shadow: 0 28px 65px rgba(0,0,0,.28); }
     .stmt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; font-size: .92rem; }
     .stmt-row.total { font-weight: 800; border-top: 2px solid #111827; border-bottom: none; margin-top: 6px; padding-top: 10px; }
     .pay-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
-    .pay-btn { border: 1px solid #d1d5db; background: #fff; border-radius: 12px; padding: 9px 6px; font-weight: 800; font-size: .82rem; cursor: pointer; }
-    .pay-btn.active { border-color: var(--green); background: #dcfce7; color: var(--green); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.16); }
-    .history-card { border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 8px; }
+    .pay-btn { border: 1px solid rgba(17,24,39,0.12); background: #fff; border-radius: 14px; padding: 9px 6px; font-weight: 800; font-size: .82rem; cursor: pointer; }
+    .pay-btn.active { border-color: var(--green); background: #dcfce7; color: var(--green); box-shadow: 0 6px 14px rgba(22, 163, 74, 0.18); }
+    .history-card { border: 1px solid var(--border); border-radius: 16px; padding: 11px; margin-bottom: 8px; }
     .history-top { display: flex; justify-content: space-between; font-size: .9rem; }
     .history-meta, .history-items { font-size: .8rem; color: var(--muted); margin-top: 4px; }
     .history-actions { display: flex; gap: 6px; margin-top: 8px; }
-    .btn-mini { border: none; border-radius: 11px; padding: 8px 12px; font-weight: 700; font-size: .8rem; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+    .btn-mini { border: none; border-radius: 13px; padding: 8.5px 13px; font-weight: 700; font-size: .8rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,.09); }
     .btn-wa { background: #15803d; color: #fff; }
     .btn-print { background: #0f766e; color: #fff; }
     .btn-danger { background: #fee2e2; color: #b91c1c; }
     .btn-sec { background: #e5e7eb; color: #111827; }
     .listening { outline: 3px solid #ef4444; }
 
-    .paper-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; background: #f3f4f6; border-radius: 12px; }
+    .paper-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 11px; background: #f3f4f6; border-radius: 15px; }
     .paper-toggle { display: inline-flex; background: #e5e7eb; padding: 3px; border-radius: 999px; gap: 2px; }
-    .paper-btn { border: none; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #374151; cursor: pointer; }
-    .paper-btn.active { background: #fff; color: var(--green); box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+    .paper-btn { border: none; background: transparent; padding: 5px 13px; border-radius: 999px; font-size: .78rem; font-weight: 800; color: #374151; cursor: pointer; }
+    .paper-btn.active { background: #fff; color: var(--green); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
 
-    .cart-editor { border: 1px solid var(--border); border-radius: 14px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
+    .cart-editor { border: 1px solid var(--border); border-radius: 16px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
     .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
     .cart-row:last-child { border-bottom: none; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
-    .qty-btn { width: 30px; height: 30px; border: 1px solid #d1d5db; background: #fff; border-radius: 999px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .qty-btn { width: 31px; height: 31px; border: 1px solid rgba(17,24,39,0.12); background: #fff; border-radius: 999px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,.06); }
   </style>
 </head>
 <body>
+  <div id="posToast"></div>
+
   <div id="authGate">
     <div class="auth-card">
       <h1>സ്മാർട്ട് POS ലോഗിൻ</h1>
@@ -231,7 +258,7 @@
         <div id="cartEditorList"></div>
       </div>
 
-      <canvas id="thermalCanvas" style="width:100%;border:1px solid #e5e7eb;border-radius:12px;margin:10px 0;background:#fff;"></canvas>
+      <canvas id="thermalCanvas" style="width:100%;border:1px solid #e5e7eb;border-radius:14px;margin:10px 0;background:#fff;"></canvas>
       <div class="field"><label>കസ്റ്റമർ വാട്സ്ആപ്പ് നമ്പർ (ഓപ്ഷണൽ)</label><input id="customerPhone" class="input" placeholder="9847000000" /></div>
       <div class="pay-grid">
         <button class="pay-btn active" data-pay="cash" onclick="selectPaymentMethod('cash')">💵 ക്യാഷ്</button>
@@ -354,6 +381,16 @@
     let aiRecognition = null;
     let aiMicActive = false;
     let unsubMeta = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('posToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
 
     function getIsoDateString() {
       const d = new Date();
@@ -390,6 +427,7 @@
       localStorage.setItem('smartpos_paper_mm', paperWidthMm);
       syncPaperToggleUI();
       renderThermalCanvas();
+      showToast(`പേപ്പർ: ${paperWidthMm}mm`);
     }
 
     function loadLocalStoreData() {
@@ -567,6 +605,7 @@
         cart.push({ id: it.id, name: it.name, price: it.price, category: it.category || 'other', qty: 1, total: it.price });
       }
       updateBottomBar();
+      showToast(`${it.name} ചേർത്തു`);
     }
 
     function changeCartQty(itemId, delta) {
@@ -666,7 +705,7 @@
     }
 
     function openBillModal() {
-      if (!cart.length && !viewingBillSnapshot) return alert('ആദ്യം സാധനങ്ങൾ ചേർക്കുക.');
+      if (!cart.length && !viewingBillSnapshot) { showToast('ആദ്യം സാധനങ്ങൾ ചേർക്കുക.'); return; }
       if (!viewingBillSnapshot) {
         document.getElementById('cashReceivedInput').value = '';
       }
@@ -687,14 +726,14 @@
       it.stock = (Number(it.stock) || 0) + qty;
       persistItems();
       renderItemsGrid();
-      alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
+      showToast('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
     }
     function addNewItem() {
       const name = document.getElementById('newItemName').value.trim();
       const price = Number(document.getElementById('newItemPrice').value || 0);
       const category = document.getElementById('newItemCategory').value;
       const stock = Number(document.getElementById('newItemStock').value || 0);
-      if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
+      if (!name || price <= 0) { showToast('പേരും വിലയും നൽകുക.'); return; }
       items.unshift({ id: 'item_' + Date.now(), name, price, category, stock });
       persistItems();
       populatePurchaseSelect();
@@ -702,10 +741,11 @@
       document.getElementById('newItemName').value = '';
       document.getElementById('newItemPrice').value = '';
       switchTab('billing');
+      showToast('പുതിയ സാധനം ചേർത്തു.');
     }
 
     function focusCodeSearch() { document.getElementById('searchInput').focus(); }
-    function openSettingsModal() { alert(`കട: ${shopInfo.name}\nStore ID: ${activeStoreId}\nPaper: ${paperWidthMm}mm`); }
+    function openSettingsModal() { showToast(`${shopInfo.name} • ${paperWidthMm}mm`); }
     function openScannerModal() { focusCodeSearch(); }
     function openAiModal() { openModal('aiModal'); }
 
@@ -938,7 +978,6 @@
       drawDashedRule(ctx, y - 4, pad, canvas.width, spec.dash);
       y += 14;
 
-      // 2-line thermal item format
       rows.forEach(r => {
         const qty = Number(r.qty || 1);
         const rate = Number(r.price ?? (qty ? (Number(r.total || 0) / qty) : 0));
@@ -1010,7 +1049,7 @@
       const spec = THERMAL_PAPER_SPECS[paperWidthMm] || THERMAL_PAPER_SPECS['58'];
       const dataUrl = canvas.toDataURL('image/png');
       const win = window.open('', '_blank', 'width=440,height=660');
-      if (!win) { alert('പോപ്പ്-അപ്പ് ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു. ബ്രൗസറിൽ അനുവദിക്കുക.'); return; }
+      if (!win) { showToast('പോപ്പ്-അപ്പ് ബ്ലോക്ക് ചെയ്തിരിക്കുന്നു.'); return; }
       win.document.write(`
         <html><head><title>ബിൽ പ്രിന്റ് (${spec.cssMm})</title>
         <style>@page{margin:0;size:${spec.cssMm} auto;}body{margin:0;text-align:center;background:#fff;}img{width:100%;max-width:${spec.widthPx}px;}</style>
@@ -1034,29 +1073,42 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 3000);
+      showToast('PNG സേവ് ചെയ്തു.');
     }
 
     async function printSmileCartThermal() {
       const wasHistoryView = Boolean(viewingBillSnapshot);
-      renderThermalCanvas();
-      const canvas = document.getElementById('thermalCanvas');
-      if (!canvas) return;
-      const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
-      if (!blob) return;
-      const file = new File([blob], `smilecart-${paperWidthMm}mm-${Date.now()}.png`, { type: 'image/png' });
+      const bill = viewingBillSnapshot || {
+        billNo: Date.now().toString().slice(-4),
+        date: getFormattedDate(),
+        time: getFormattedTime(),
+        rows: cart.map(r => ({ ...r })),
+        total: getCartTotal()
+      };
 
-      let shared = false;
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({ title: `${shopInfo.name || 'POS'} Bill (${paperWidthMm}mm)`, text: 'Smile kart മലയാളം പ്രിന്റർ', files: [file] });
-          shared = true;
-        } catch (e) {}
-      }
-      if (!shared) {
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 3000);
-      }
+      const divider = paperWidthMm === '80'
+        ? '----------------------------------------'
+        : '------------------------------';
+
+      let plainText = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n`;
+      if (shopInfo.place) plainText += `${shopInfo.place}\n`;
+      plainText += `തീയതി: ${bill.date} | ${bill.time}\n${divider}\n`;
+      (bill.rows || []).forEach(r => {
+        plainText += `${r.name}\n${r.qty} x ₹${r.price} = ₹${r.total}\n`;
+      });
+      plainText += `${divider}\nആകെ തുക: ₹${bill.total}\n`;
+      plainText += `${shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.'}\n`;
+
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(plainText);
+        }
+      } catch (e) {}
+
+      showToast('ബിൽ കോപ്പി ചെയ്തു • Smile kart തുറക്കുന്നു...');
+      try {
+        window.location.href = `myprint://print?text=${encodeURIComponent(plainText.slice(0, 1800))}`;
+      } catch (e) {}
 
       if (!wasHistoryView) {
         commitAndClearBill();
@@ -1115,6 +1167,7 @@
       commitCurrentBillOnce();
       cart = []; viewingBillSnapshot = null; currentBillCommitted = false;
       updateBottomBar(); closeModal('billModal');
+      showToast('ബിൽ പൂർത്തിയായി.');
     }
 
     function sendWhatsAppBill() {
@@ -1211,7 +1264,7 @@
     function toggleAiVoiceInput() {
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const btn = document.getElementById('aiMicBtn');
-      if (!SR) { alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് പിന്തുണയ്ക്കുന്നില്ല. Chrome തുറന്ന് ടൈപ്പ് ചെയ്യുക.'); return; }
+      if (!SR) { showToast('വോയിസ് ഇൻപുട്ട് പിന്തുണയ്ക്കുന്നില്ല.'); return; }
       if (aiMicActive && aiRecognition) { aiRecognition.stop(); aiMicActive = false; btn?.classList.remove('listening'); return; }
       aiRecognition = new SR();
       aiRecognition.lang = 'ml-IN';
@@ -1222,7 +1275,7 @@
         const input = document.getElementById('aiChatInput');
         if (input && transcript) { input.value = transcript; sendAiFromInput(); }
       };
-      aiRecognition.onerror = () => { alert('വോയിസ് പിടിച്ചെടുക്കാൻ കഴിഞ്ഞില്ല. മൈക്രോഫോൺ അനുമതി പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.'); };
+      aiRecognition.onerror = () => { showToast('വോയിസ് പിടിച്ചെടുക്കാൻ കഴിഞ്ഞില്ല.'); };
       aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
       aiRecognition.start();
     }
