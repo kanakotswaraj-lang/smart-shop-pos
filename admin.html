@@ -73,7 +73,6 @@
     .btn-white { background: rgba(255,255,255,0.2); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 8px 12px; font-size: 0.8rem; white-space: nowrap; }
     .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 999px; background: #e5e7eb; color: #111827; font-weight: 700; }
     .btn-sm.green { background: #dcfce7; color: #166534; }
-    .btn-sm.red { background: #fee2e2; color: #991b1b; }
     .msg { margin-top: 8px; font-size: 0.84rem; font-weight: 700; min-height: 18px; }
     .msg.ok { color: var(--green); }
     .msg.err { color: var(--red); }
@@ -112,7 +111,6 @@
 </head>
 <body>
 
-  <!-- Login View -->
   <div id="authSection" class="auth-wrap">
     <div class="card auth-card">
       <div class="card-title" style="text-align:center; font-size:1.25rem;">സ്മാർട്ട് POS അഡ്മിൻ</div>
@@ -130,7 +128,6 @@
     </div>
   </div>
 
-  <!-- Admin Dashboard -->
   <div id="dashboardSection" class="container" style="display:none;">
     <div class="header">
       <div>
@@ -140,7 +137,6 @@
       <button class="btn-white" onclick="adminLogout()">ലോഗൗട്ട്</button>
     </div>
 
-    <!-- Subscription Manager -->
     <div class="card">
       <div class="card-title">1. കടയുടെ സബ്സ്ക്രിപ്ഷൻ നിയന്ത്രിക്കുക</div>
       <div class="card-sub">Store ID നൽകി കാലാവധിയും സ്റ്റാറ്റസും (active / blocked) സേവ് ചെയ്യുക</div>
@@ -174,7 +170,6 @@
       <div id="subMsg" class="msg"></div>
     </div>
 
-    <!-- User Role / Store Mapping -->
     <div class="card">
       <div class="card-title">2. പുതിയ കട ഉടമയെ (User) Store-മായി ബന്ധിപ്പിക്കുക</div>
       <div class="card-sub">Firebase Authentication-ൽ നിന്ന് ലഭിക്കുന്ന User UID ഇവിടെ നൽകി save ചെയ്യുക</div>
@@ -199,7 +194,6 @@
       <div id="mapMsg" class="msg"></div>
     </div>
 
-    <!-- Stores List -->
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <div>
@@ -301,13 +295,15 @@
       if (!storeId) { setMsg('subMsg', 'Store ID നൽകുക.', true); return; }
       setMsg('subMsg', 'സേവ് ചെയ്യുന്നു...');
       try {
+        const expiresAt = dateVal ? new Date(dateVal + 'T23:59:59') : null;
         const payload = {
           status,
-          expiresAt: dateVal ? new Date(dateVal + 'T23:59:59') : null,
+          expiresAt,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         };
         await db.collection('pos_stores').doc(storeId).set({ storeId, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         await db.collection('pos_stores').doc(storeId).collection('meta').doc('subscription').set(payload, { merge: true });
+        await db.collection('pos_admin_stores').doc(storeId).set({ storeId, ...payload }, { merge: true });
         setMsg('subMsg', `✓ "${storeId}" സബ്സ്ക്രിപ്ഷൻ അപ്ഡേറ്റ് ചെയ്തു!`);
         loadStores();
       } catch (err) {
@@ -333,64 +329,99 @@
       }
     }
 
-    function selectStore(storeId, status, expiryIso) {
+    function selectStoreFromEl(btn) {
+      const storeId = btn.dataset.id || '';
+      const status = btn.dataset.status || 'active';
+      const expiryIso = btn.dataset.expiry || '';
       document.getElementById('subStoreId').value = storeId;
       document.getElementById('mapStoreId').value = storeId;
       document.getElementById('subStatus').value = status === 'blocked' ? 'blocked' : 'active';
-      document.getElementById('subExpiry').value = expiryIso || '';
+      document.getElementById('subExpiry').value = expiryIso;
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function parseExpiry(raw) {
+      if (!raw) return { text: 'സെറ്റ് ചെയ്തിട്ടില്ല', iso: '' };
+      const d = raw.toDate ? raw.toDate() : new Date(raw);
+      if (isNaN(d.getTime())) return { text: 'സെറ്റ് ചെയ്തിട്ടില്ല', iso: '' };
+      return {
+        text: `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`,
+        iso: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+      };
     }
 
     async function loadStores() {
       const box = document.getElementById('storeList');
       box.innerHTML = 'ലോഡ് ചെയ്യുന്നു...';
       try {
-        const snap = await db.collection('pos_stores').get();
-        if (snap.empty) {
-          box.innerHTML = '<div style="color:#6b7280; font-size:0.86rem;">ഇതുവരെ കടകൾ ഒന്നും കാണുന്നില്ല.</div>';
-          return;
-        }
-        const rows = await Promise.all(snap.docs.map(async (doc) => {
+        const storeMap = new Map();
+
+        const [storesSnap, adminStoresSnap] = await Promise.all([
+          db.collection('pos_stores').get().catch(() => ({ docs: [] })),
+          db.collection('pos_admin_stores').get().catch(() => ({ docs: [] }))
+        ]);
+
+        (adminStoresSnap.docs || []).forEach((doc) => {
+          const data = doc.data() || {};
+          storeMap.set(doc.id, {
+            id: doc.id,
+            name: data.name || data.shopName || doc.id,
+            phone: data.phone || '',
+            status: data.status === 'blocked' ? 'blocked' : 'active',
+            expiresAt: data.expiresAt || null
+          });
+        });
+
+        await Promise.all((storesSnap.docs || []).map(async (doc) => {
           const id = doc.id;
-          let shop = {};
-          let sub = {};
+          const current = storeMap.get(id) || { id, name: id, phone: '', status: 'active', expiresAt: null };
           try {
             const [sSnap, subSnap] = await Promise.all([
               db.collection('pos_stores').doc(id).collection('meta').doc('shop_info').get(),
               db.collection('pos_stores').doc(id).collection('meta').doc('subscription').get()
             ]);
-            if (sSnap.exists) shop = sSnap.data() || {};
-            if (subSnap.exists) sub = subSnap.data() || {};
-          } catch (e) {}
-
-          const status = sub.status === 'blocked' ? 'blocked' : 'active';
-          let expiryText = 'സെറ്റ് ചെയ്തിട്ടില്ല';
-          let expiryIso = '';
-          if (sub.expiresAt) {
-            const d = sub.expiresAt.toDate ? sub.expiresAt.toDate() : new Date(sub.expiresAt);
-            if (!isNaN(d.getTime())) {
-              expiryText = `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
-              expiryIso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+            if (sSnap.exists) {
+              const s = sSnap.data() || {};
+              current.name = s.name || current.name;
+              current.phone = s.phone || current.phone;
             }
-          }
+            if (subSnap.exists) {
+              const sub = subSnap.data() || {};
+              if (sub.status) current.status = sub.status === 'blocked' ? 'blocked' : 'active';
+              if (sub.expiresAt) current.expiresAt = sub.expiresAt;
+            }
+          } catch (e) {}
+          storeMap.set(id, current);
+        }));
 
+        const list = Array.from(storeMap.values());
+        if (!list.length) {
+          box.innerHTML = '<div style="color:#6b7280; font-size:0.86rem;">ഇതുവരെ കടകൾ ഒന്നും കാണുന്നില്ല.</div>';
+          return;
+        }
+
+        box.innerHTML = list.map((item) => {
+          const exp = parseExpiry(item.expiresAt);
           return `
             <div class="store-item">
               <div>
                 <div>
-                  <b>${escapeHtml(shop.name || id)}</b>
-                  <span class="badge ${status}">${status === 'blocked' ? 'BLOCKED' : 'ACTIVE'}</span>
+                  <b>${escapeHtml(item.name)}</b>
+                  <span class="badge ${item.status}">${item.status === 'blocked' ? 'BLOCKED' : 'ACTIVE'}</span>
                 </div>
                 <div class="store-meta">
-                  ID: <b>${escapeHtml(id)}</b> ${shop.phone ? `• ഫോൺ: ${escapeHtml(shop.phone)}` : ''}<br/>
-                  കാലാവധി: <b>${escapeHtml(expiryText)}</b>
+                  ID: <b>${escapeHtml(item.id)}</b> ${item.phone ? `• ഫോൺ: ${escapeHtml(item.phone)}` : ''}<br/>
+                  കാലാവധി: <b>${escapeHtml(exp.text)}</b>
                 </div>
               </div>
-              <button class="btn-sm green" onclick="selectStore('${escapeHtml(id)}', '${status}', '${expiryIso}')">തിരഞ്ഞെടുക്കുക</button>
+              <button class="btn-sm green"
+                data-id="${escapeHtml(item.id)}"
+                data-status="${escapeHtml(item.status)}"
+                data-expiry="${escapeHtml(exp.iso)}"
+                onclick="selectStoreFromEl(this)">തിരഞ്ഞെടുക്കുക</button>
             </div>
           `;
-        }));
-        box.innerHTML = rows.join('');
+        }).join('');
       } catch (err) {
         box.innerHTML = `<div class="msg err">കടകൾ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല: ${escapeHtml(err.message || err)}</div>`;
       }
