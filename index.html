@@ -88,12 +88,11 @@
     .listening { outline: 3px solid #ef4444; }
 
     .cart-editor { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 10px; background: #f9fafb; }
-    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #e5e7eb; }
+    .cart-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed #e5e7eb; }
     .cart-row:last-child { border-bottom: none; }
     .qty-controls { display: flex; align-items: center; gap: 6px; }
     .qty-btn { width: 28px; height: 28px; border: 1px solid #d1d5db; background: #fff; border-radius: 8px; font-weight: 800; cursor: pointer; }
 
-    /* Subscription Banner, Settings Box & Lock Overlay */
     .sub-banner { display: none; margin: 10px 12px 0; padding: 10px 12px; border-radius: 14px; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: .82rem; font-weight: 700; align-items: center; justify-content: space-between; gap: 8px; }
     .sub-banner.show { display: flex; }
     .sub-banner.urgent { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
@@ -182,22 +181,32 @@
         <button class="btn-primary" onclick="savePurchaseEntry()">പർച്ചേസ് സേവ് ചെയ്യുക</button>
       </section>
 
-      <section id="tab-items" class="card" style="display:none;">
-        <b>+ പുതിയ സാധനം ചേർക്കുക</b>
-        <div class="field" style="margin-top:10px;"><label>പേര്</label><input id="newItemName" class="input" placeholder="ഉദാ: സമോസ" /></div>
-        <div class="field"><label>വില (₹)</label><input id="newItemPrice" type="number" class="input" step="0.01" /></div>
-        <div class="field"><label>വിഭാഗം</label>
-          <select id="newItemCategory" class="input">
-            <option value="tea_snack">ചായ & കടി</option>
-            <option value="bakery">ബേക്കറി</option>
-            <option value="dairy">പാൽ ഉൽപ്പന്നങ്ങൾ</option>
-            <option value="grocery">പലചരക്ക്</option>
-            <option value="vegetable">പച്ചക്കറി</option>
-            <option value="other">മറ്റുള്ളവ</option>
-          </select>
+      <section id="tab-items" style="display:none;">
+        <div class="card">
+          <b>+ പുതിയ സാധനം ചേർക്കുക</b>
+          <div class="field" style="margin-top:10px;"><label>പേര്</label><input id="newItemName" class="input" placeholder="ഉദാ: സമോസ" /></div>
+          <div class="field"><label>വില (₹)</label><input id="newItemPrice" type="number" class="input" step="0.01" /></div>
+          <div class="field"><label>വിഭാഗം</label>
+            <select id="newItemCategory" class="input">
+              <option value="tea_snack">ചായ & കടി</option>
+              <option value="bakery">ബേക്കറി</option>
+              <option value="dairy">പാൽ ഉൽപ്പന്നങ്ങൾ</option>
+              <option value="grocery">പലചരക്ക്</option>
+              <option value="vegetable">പച്ചക്കറി</option>
+              <option value="other">മറ്റുള്ളവ</option>
+            </select>
+          </div>
+          <div class="field"><label>സ്റ്റോക്ക്</label><input id="newItemStock" type="number" class="input" value="20" /></div>
+          <button class="btn-primary" onclick="addNewItem()">സേവ് ചെയ്യുക</button>
         </div>
-        <div class="field"><label>സ്റ്റോക്ക്</label><input id="newItemStock" type="number" class="input" value="20" /></div>
-        <button class="btn-primary" onclick="addNewItem()">സേവ് ചെയ്യുക</button>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <b>📋 ചേർത്ത സാധനങ്ങൾ</b>
+            <span id="manageItemsCount" class="history-meta">0 എണ്ണം</span>
+          </div>
+          <div id="manageItemsList"></div>
+        </div>
       </section>
     </main>
 
@@ -328,7 +337,7 @@
       </div>
       <div id="aiChatLog" style="max-height:240px;overflow-y:auto;margin-bottom:10px;"></div>
       <div style="display:flex;gap:6px;">
-        <input id="aiChatInput" class="input" placeholder="ഉദാ: 2 ചായ, ഇന്നത്തെ കച്ചവടം?" onkeydown="if(event.key==='Enter') sendAiFromInput();" />
+        <input id="aiChatInput" class="input" placeholder="ഉദാ: 2 ചായ, പ്ലം കേക്ക്, ഇന്നത്തെ കച്ചവടം?" onkeydown="if(event.key==='Enter') sendAiFromInput();" />
         <button id="aiMicBtn" class="btn-mini btn-sec" onclick="toggleAiVoiceInput()">🎤</button>
         <button class="btn-mini btn-wa" onclick="sendAiFromInput()">അയക്കുക</button>
       </div>
@@ -392,7 +401,12 @@
     let aiMicActive = false;
     let unsubMeta = null;
     let unsubSub = null;
+    let unsubItems = null;
 
+    function normalizeCategory(cat) {
+      const c = String(cat || 'other').trim().toLowerCase();
+      return CATEGORY_LABELS[c] && c !== 'all' ? c : 'other';
+    }
     function getIsoDateString() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -500,7 +514,9 @@
     function loadLocalStoreData() {
       try {
         const savedItems = JSON.parse(localStorage.getItem(storageKey('items')) || 'null');
-        if (Array.isArray(savedItems) && savedItems.length) items = savedItems;
+        if (Array.isArray(savedItems) && savedItems.length) {
+          items = savedItems.map(it => ({ ...it, category: normalizeCategory(it.category) }));
+        }
         billHistory = JSON.parse(localStorage.getItem(storageKey('bills')) || '[]');
         creditLedger = JSON.parse(localStorage.getItem(storageKey('credits')) || '[]');
         const savedShop = JSON.parse(localStorage.getItem(storageKey('shop')) || 'null');
@@ -575,6 +591,7 @@
     async function handleLogout() {
       if (unsubMeta) { unsubMeta(); unsubMeta = null; }
       if (unsubSub) { unsubSub(); unsubSub = null; }
+      if (unsubItems) { unsubItems(); unsubItems = null; }
       await auth.signOut();
     }
 
@@ -602,6 +619,7 @@
         attachStoreListeners();
         renderCategoryChips();
         renderItemsGrid();
+        renderManageItemsList();
         populatePurchaseSelect();
         recomputeTodayFromHistory();
         updateBottomBar();
@@ -616,6 +634,7 @@
     function attachStoreListeners() {
       if (unsubMeta) unsubMeta();
       if (unsubSub) unsubSub();
+      if (unsubItems) unsubItems();
       const storeRef = db.collection('pos_stores').doc(activeStoreId);
       unsubMeta = storeRef.collection('meta').doc('shop_info').onSnapshot((snap) => {
         if (snap.exists) {
@@ -627,6 +646,19 @@
       }, () => {});
       unsubSub = storeRef.collection('meta').doc('subscription').onSnapshot(() => {
         checkSubscriptionStatus(false);
+      }, () => {});
+      unsubItems = storeRef.collection('items').onSnapshot((snap) => {
+        if (!snap.empty) {
+          const cloudItems = snap.docs.map(d => ({ id: d.id, ...d.data(), category: normalizeCategory(d.data()?.category) }));
+          const map = new Map();
+          items.forEach(it => map.set(it.id, it));
+          cloudItems.forEach(it => map.set(it.id, it));
+          items = Array.from(map.values());
+          persistItems();
+          populatePurchaseSelect();
+          renderItemsGrid();
+          renderManageItemsList();
+        }
       }, () => {});
     }
 
@@ -659,6 +691,7 @@
         document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
         document.querySelector(`.tab-btn[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
       });
+      if (tab === 'items') renderManageItemsList();
     }
 
     function renderCategoryChips() {
@@ -671,30 +704,73 @@
     function renderItemsGrid() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
       const list = items.filter(it => {
-        const matchCat = selectedCategory === 'all' || it.category === selectedCategory;
-        const matchQ = !q || it.name.toLowerCase().includes(q) || String(it.id).toLowerCase().includes(q);
+        const cat = normalizeCategory(it.category);
+        const matchCat = selectedCategory === 'all' || cat === selectedCategory;
+        const matchQ = !q || String(it.name || '').toLowerCase().includes(q) || String(it.id || '').toLowerCase().includes(q);
         return matchCat && matchQ;
       });
-      document.getElementById('itemsGrid').innerHTML = list.map(it => `
-        <button class="item-card" onclick="addToCart('${it.id}')">
-          <div style="font-weight:800;">${escapeHtml(it.name)}</div>
-          <div class="price">₹${it.price}</div>
-          <div class="stock">സ്റ്റോക്ക്: ${it.stock ?? 0} എണ്ണം</div>
-        </button>
-      `).join('');
+      document.getElementById('itemsGrid').innerHTML = list.length
+        ? list.map(it => `
+          <button class="item-card" onclick="addToCart('${it.id}')">
+            <div style="font-weight:800;">${escapeHtml(it.name)}</div>
+            <div class="price">₹${it.price}</div>
+            <div class="stock">സ്റ്റോക്ക്: ${it.stock ?? 0} എണ്ണം</div>
+          </button>
+        `).join('')
+        : `<div class="card" style="grid-column:1/-1;color:#6b7280;font-size:.9rem;">ഈ വിഭാഗത്തിൽ സാധനങ്ങൾ ഇല്ല.</div>`;
     }
 
-    function addToCart(itemId) {
+    function renderManageItemsList() {
+      const box = document.getElementById('manageItemsList');
+      const countEl = document.getElementById('manageItemsCount');
+      if (!box) return;
+      if (countEl) countEl.textContent = `${items.length} എണ്ണം`;
+      if (!items.length) {
+        box.innerHTML = `<div class="history-meta">സാധനങ്ങൾ ഒന്നും ഇല്ല.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const catLabel = CATEGORY_LABELS[normalizeCategory(it.category)] || 'മറ്റുള്ളവ';
+        return `
+          <div class="cart-row">
+            <div>
+              <div style="font-weight:800;font-size:.92rem;">${escapeHtml(it.name)}</div>
+              <div class="history-meta">${escapeHtml(catLabel)} • ₹${it.price} • സ്റ്റോക്ക്: ${it.stock ?? 0}</div>
+            </div>
+            <button class="btn-mini btn-danger" onclick="deleteItemById('${it.id}')">🗑️ ഡിലീറ്റ്</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function deleteItemById(itemId) {
       const it = items.find(x => x.id === itemId);
       if (!it) return;
+      if (!confirm(`"${it.name}" ഡിലീറ്റ് ചെയ്യണോ?`)) return;
+      items = items.filter(x => x.id !== itemId);
+      cart = cart.filter(c => c.id !== itemId);
+      persistItems();
+      updateBottomBar();
+      populatePurchaseSelect();
+      renderItemsGrid();
+      renderManageItemsList();
+      if (activeStoreId) {
+        await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(itemId).delete().catch(() => {});
+      }
+    }
+
+    function addToCart(itemId, qtyToAdd = 1) {
+      const it = items.find(x => x.id === itemId);
+      if (!it) return;
+      const qty = Math.max(1, Number(qtyToAdd) || 1);
       viewingBillSnapshot = null;
       currentBillCommitted = false;
       const existing = cart.find(c => c.id === it.id);
       if (existing) {
-        existing.qty += 1;
+        existing.qty += qty;
         existing.total = Math.round(existing.qty * existing.price * 100) / 100;
       } else {
-        cart.push({ id: it.id, name: it.name, price: it.price, category: it.category || 'other', qty: 1, total: it.price });
+        cart.push({ id: it.id, name: it.name, price: it.price, category: normalizeCategory(it.category), qty, total: Math.round(qty * it.price * 100) / 100 });
       }
       updateBottomBar();
     }
@@ -812,16 +888,24 @@
       const it = items.find(x => x.id === id);
       if (!it || qty <= 0) return;
       it.stock = (Number(it.stock) || 0) + qty;
-      persistItems(); renderItemsGrid(); alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
+      persistItems(); renderItemsGrid(); renderManageItemsList();
+      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
+      alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
     }
     function addNewItem() {
       const name = document.getElementById('newItemName').value.trim();
       const price = Number(document.getElementById('newItemPrice').value || 0);
-      const category = document.getElementById('newItemCategory').value;
+      const category = normalizeCategory(document.getElementById('newItemCategory').value);
       const stock = Number(document.getElementById('newItemStock').value || 0);
       if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
-      items.unshift({ id: 'item_' + Date.now(), name, price, category, stock });
-      persistItems(); populatePurchaseSelect(); renderItemsGrid();
+      const newObj = { id: 'item_' + Date.now(), name, price, category, stock };
+      items.unshift(newObj);
+      persistItems(); populatePurchaseSelect();
+      selectedCategory = 'all';
+      renderCategoryChips();
+      renderItemsGrid();
+      renderManageItemsList();
+      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(newObj.id).set(newObj, { merge: true }).catch(() => {});
       document.getElementById('newItemName').value = ''; document.getElementById('newItemPrice').value = '';
       switchTab('billing');
     }
@@ -829,6 +913,67 @@
     function focusCodeSearch() { document.getElementById('searchInput').focus(); }
     function openScannerModal() { focusCodeSearch(); }
     function openAiModal() { openModal('aiModal'); }
+
+    function appendAiMsg(role, text) {
+      const log = document.getElementById('aiChatLog');
+      const div = document.createElement('div');
+      div.style.marginBottom = '8px';
+      div.innerHTML = `<b>${role === 'user' ? 'നിങ്ങൾ' : 'AI'}:</b> ${escapeHtml(text)}`;
+      log.appendChild(div); log.scrollTop = log.scrollHeight;
+    }
+
+    function parseQtyFromQuery(q) {
+      const m = q.match(/(?:^|\s)(\d+)(?:\s|$)/);
+      return m ? Math.max(1, parseInt(m[1], 10)) : 1;
+    }
+
+    function findBestItemMatch(q) {
+      const normQ = q.toLowerCase().replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം/g, ' ').replace(/\s+/g, ' ').trim();
+      let match = items.find(it => normQ.includes(String(it.name || '').trim().toLowerCase()));
+      if (match) return match;
+      const tokens = normQ.split(' ').filter(t => t.length >= 2);
+      if (!tokens.length) return null;
+      let best = null;
+      let bestScore = 0;
+      items.forEach(it => {
+        const nameLc = String(it.name || '').toLowerCase();
+        let score = 0;
+        tokens.forEach(t => { if (nameLc.includes(t)) score += 1; });
+        if (score > bestScore) { bestScore = score; best = it; }
+      });
+      return bestScore > 0 ? best : null;
+    }
+
+    function sendAiFromInput() {
+      const inp = document.getElementById('aiChatInput');
+      const q = (inp.value || '').trim();
+      if (!q) return;
+      inp.value = '';
+      appendAiMsg('user', q);
+      if (q.includes('കച്ചവടം') || q.includes('സ്റ്റേറ്റ്മെന്റ്')) {
+        appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`);
+        return;
+      }
+      const matched = findBestItemMatch(q);
+      if (matched) {
+        const qty = parseQtyFromQuery(q);
+        addToCart(matched.id, qty);
+        appendAiMsg('ai', `${matched.name} × ${qty} ബില്ലിൽ ചേർത്തു (₹${matched.price * qty}).`);
+      } else {
+        appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
+      }
+    }
+
+    function toggleAiVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const btn = document.getElementById('aiMicBtn');
+      if (!SR) return alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല.');
+      if (aiMicActive && aiRecognition) { aiRecognition.stop(); aiMicActive = false; btn?.classList.remove('listening'); return; }
+      aiRecognition = new SR(); aiRecognition.lang = 'ml-IN'; aiMicActive = true; btn?.classList.add('listening');
+      aiRecognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ''; if (t) { document.getElementById('aiChatInput').value = t; sendAiFromInput(); } };
+      aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
+      aiRecognition.start();
+    }
 
     function getCategoryBreakdownForDate(displayDate) {
       const bills = billHistory.filter(b => b.date === displayDate);
@@ -856,7 +1001,7 @@
           byPayment.cash += billTotal;
         }
         (b.rows || []).forEach(r => {
-          const cat = r.category || 'other';
+          const cat = normalizeCategory(r.category);
           byCategory[cat] = (byCategory[cat] || 0) + (Number(r.total) || 0);
         });
       });
@@ -1029,7 +1174,7 @@
         const it = items.find(x => x.id === r.id);
         if (it) it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(r.qty) || 0));
       });
-      persistItems(); renderItemsGrid();
+      persistItems(); renderItemsGrid(); renderManageItemsList();
 
       if (pay.creditAmount > 0) addCreditEntry({ customerName, phone, amount: pay.creditAmount, summary: cart.map(r => `${r.name}×${r.qty}`).join(', ') });
       const billObj = {
@@ -1081,34 +1226,6 @@
       if (!b) return;
       viewingBillSnapshot = b; currentBillCommitted = true;
       closeModal('billHistoryModal'); renderCartEditor(); renderThermalCanvas(); openModal('billModal');
-    }
-
-    function appendAiMsg(role, text) {
-      const log = document.getElementById('aiChatLog');
-      const div = document.createElement('div');
-      div.style.marginBottom = '8px';
-      div.innerHTML = `<b>${role === 'user' ? 'നിങ്ങൾ' : 'AI'}:</b> ${escapeHtml(text)}`;
-      log.appendChild(div); log.scrollTop = log.scrollHeight;
-    }
-    function sendAiFromInput() {
-      const inp = document.getElementById('aiChatInput');
-      const q = (inp.value || '').trim();
-      if (!q) return;
-      inp.value = ''; appendAiMsg('user', q);
-      if (q.includes('കച്ചവടം')) { appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`); return; }
-      const matched = items.find(it => q.toLowerCase().includes(it.name.toLowerCase()));
-      if (matched) { addToCart(matched.id); appendAiMsg('ai', `${matched.name} ബില്ലിൽ ചേർത്തു (₹${matched.price}).`); }
-      else appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
-    }
-    function toggleAiVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const btn = document.getElementById('aiMicBtn');
-      if (!SR) return alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല.');
-      if (aiMicActive && aiRecognition) { aiRecognition.stop(); aiMicActive = false; btn?.classList.remove('listening'); return; }
-      aiRecognition = new SR(); aiRecognition.lang = 'ml-IN'; aiMicActive = true; btn?.classList.add('listening');
-      aiRecognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ''; if (t) { document.getElementById('aiChatInput').value = t; sendAiFromInput(); } };
-      aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
-      aiRecognition.start();
     }
 
     (function setupBackButtonGuard() {
