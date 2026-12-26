@@ -175,7 +175,19 @@
 
       <section id="tab-purchase" class="card" style="display:none;">
         <b>📦 പർച്ചേസ് എൻട്രി</b>
-        <div class="field" style="margin-top:10px;"><label>സാധനം</label><select id="purchaseItemSelect" class="input"></select></div>
+        <div class="field" style="margin-top:10px;">
+          <label>വിഭാഗം (Category)</label>
+          <select id="purchaseCategorySelect" class="input" onchange="populatePurchaseSelect()">
+            <option value="all">എല്ലാം</option>
+            <option value="tea_snack">☕ ചായ & കടി</option>
+            <option value="bakery">🥐 ബേക്കറി</option>
+            <option value="dairy">🥛 പാൽ ഉൽപ്പന്നങ്ങൾ</option>
+            <option value="grocery">⚖️ പലചരക്ക്</option>
+            <option value="vegetable">🥬 പച്ചക്കറി</option>
+            <option value="other">🧾 മറ്റുള്ളവ</option>
+          </select>
+        </div>
+        <div class="field"><label>സാധനം</label><select id="purchaseItemSelect" class="input"></select></div>
         <div class="field"><label>അളവ് / എണ്ണം</label><input id="purchaseQtyInput" type="number" class="input" min="1" value="1" /></div>
         <div class="field"><label>ആകെ പർച്ചേസ് തുക (₹)</label><input id="purchaseCostInput" type="number" class="input" min="0" step="0.01" /></div>
         <button class="btn-primary" onclick="savePurchaseEntry()">പർച്ചേസ് സേവ് ചെയ്യുക</button>
@@ -335,9 +347,11 @@
         <b>✨ AI സഹായി</b>
         <button class="btn-mini btn-sec" onclick="closeModal('aiModal')">✕</button>
       </div>
-      <div id="aiChatLog" style="max-height:240px;overflow-y:auto;margin-bottom:10px;"></div>
+      <div id="aiChatLog" style="max-height:240px;overflow-y:auto;margin-bottom:10px;">
+        <div class="history-meta">ഉദാ: "2 ചായ, 1 സമോസ" • "പുതിയ സാധനം സമോസ 15 രൂപ ബേക്കറി" • "പർച്ചേസ് 10 ചായ" • "ഇന്നത്തെ കച്ചവടം"</div>
+      </div>
       <div style="display:flex;gap:6px;">
-        <input id="aiChatInput" class="input" placeholder="ഉദാ: 2 ചായ, പ്ലം കേക്ക്, ഇന്നത്തെ കച്ചവടം?" onkeydown="if(event.key==='Enter') sendAiFromInput();" />
+        <input id="aiChatInput" class="input" placeholder="നിർദ്ദേശം നൽകുക..." onkeydown="if(event.key==='Enter') sendAiFromInput();" />
         <button id="aiMicBtn" class="btn-mini btn-sec" onclick="toggleAiVoiceInput()">🎤</button>
         <button class="btn-mini btn-wa" onclick="sendAiFromInput()">അയക്കുക</button>
       </div>
@@ -404,8 +418,14 @@
     let unsubItems = null;
 
     function normalizeCategory(cat) {
-      const c = String(cat || 'other').trim().toLowerCase();
-      return CATEGORY_LABELS[c] && c !== 'all' ? c : 'other';
+      const raw = String(cat || 'other').trim().toLowerCase();
+      if (CATEGORY_LABELS[raw] && raw !== 'all') return raw;
+      if (raw.includes('ബേക്കറി') || raw.includes('bakery')) return 'bakery';
+      if (raw.includes('ചായ') || raw.includes('കടി') || raw.includes('tea')) return 'tea_snack';
+      if (raw.includes('പാൽ') || raw.includes('dairy')) return 'dairy';
+      if (raw.includes('പലചരക്ക്') || raw.includes('grocery')) return 'grocery';
+      if (raw.includes('പച്ചക്കറി') || raw.includes('veg')) return 'vegetable';
+      return 'other';
     }
     function getIsoDateString() {
       const d = new Date();
@@ -692,6 +712,7 @@
         document.querySelector(`.tab-btn[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
       });
       if (tab === 'items') renderManageItemsList();
+      if (tab === 'purchase') populatePurchaseSelect();
     }
 
     function renderCategoryChips() {
@@ -769,10 +790,10 @@
       currentBillCommitted = false;
       const existing = cart.find(c => c.id === it.id);
       if (existing) {
-        existing.qty += qty;
-        existing.total = Math.round(existing.qty * existing.price * 100) / 100;
+        existing.qty = (Number(existing.qty) || 0) + qty;
+        existing.total = Math.round(existing.qty * Number(existing.price || 0) * 100) / 100;
       } else {
-        cart.push({ id: it.id, name: it.name, price: it.price, category: normalizeCategory(it.category), qty, total: Math.round(qty * it.price * 100) / 100 });
+        cart.push({ id: it.id, name: it.name, price: Number(it.price || 0), category: normalizeCategory(it.category), qty, total: Math.round(qty * Number(it.price || 0) * 100) / 100 });
       }
       updateBottomBar();
     }
@@ -882,29 +903,34 @@
     }
 
     function populatePurchaseSelect() {
-      document.getElementById('purchaseItemSelect').innerHTML = items.map(it => `<option value="${it.id}">${escapeHtml(it.name)}</option>`).join('');
+      const catSel = document.getElementById('purchaseCategorySelect');
+      const itemSel = document.getElementById('purchaseItemSelect');
+      if (!itemSel) return;
+      const cat = catSel ? catSel.value : 'all';
+      const filtered = items.filter(it => cat === 'all' || normalizeCategory(it.category) === cat);
+      const list = filtered.length ? filtered : items;
+      itemSel.innerHTML = list.map(it => `<option value="${it.id}">${escapeHtml(it.name)} (സ്റ്റോക്ക്: ${it.stock ?? 0})</option>`).join('');
     }
+
     function savePurchaseEntry() {
       const id = document.getElementById('purchaseItemSelect').value;
       const qty = Number(document.getElementById('purchaseQtyInput').value || 0);
       const it = items.find(x => x.id === id);
-      if (!it || qty <= 0) return;
+      if (!it || qty <= 0) return alert('സാധനവും അളവും ശരിയായി നൽകുക.');
       it.stock = (Number(it.stock) || 0) + qty;
-      persistItems(); renderItemsGrid(); renderManageItemsList();
+      persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
       if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
-      alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
+      alert(`${it.name} സ്റ്റോക്ക് +${qty} ചേർത്തു.`);
     }
 
-    async function addNewItem() {
-      const name = document.getElementById('newItemName').value.trim();
-      const price = Number(document.getElementById('newItemPrice').value || 0);
-      const category = normalizeCategory(document.getElementById('newItemCategory').value);
-      const stock = Number(document.getElementById('newItemStock').value || 0);
-      if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
-      const btn = document.getElementById('saveNewItemBtn');
-      if (btn) btn.disabled = true;
+    async function createItemRecord(name, price, category, stock) {
+      const cleanName = String(name || '').trim();
+      const numPrice = Number(price || 0);
+      const normCat = normalizeCategory(category);
+      const numStock = Math.max(0, Number(stock || 0));
+      if (!cleanName || numPrice <= 0) return null;
 
-      const newObj = { id: 'item_' + Date.now(), name, price, category, stock };
+      const newObj = { id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: cleanName, price: numPrice, category: normCat, stock: numStock };
       items.unshift(newObj);
       persistItems();
       populatePurchaseSelect();
@@ -920,7 +946,18 @@
           alert('Firebase സേവ് പിശക് (ലോക്കലിൽ സേവ് ആയിട്ടുണ്ട്): ' + (err.message || err));
         }
       }
+      return newObj;
+    }
 
+    async function addNewItem() {
+      const name = document.getElementById('newItemName').value.trim();
+      const price = Number(document.getElementById('newItemPrice').value || 0);
+      const category = document.getElementById('newItemCategory').value;
+      const stock = Number(document.getElementById('newItemStock').value || 0);
+      if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
+      const btn = document.getElementById('saveNewItemBtn');
+      if (btn) btn.disabled = true;
+      await createItemRecord(name, price, category, stock);
       document.getElementById('newItemName').value = '';
       document.getElementById('newItemPrice').value = '';
       if (btn) btn.disabled = false;
@@ -948,7 +985,7 @@
 
     function findBestItemMatch(q) {
       const normQ = q.toLowerCase()
-        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം/g, ' ')
+        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം|ഒന്ന്|രണ്ട്|മൂന്ന്|നാല്|അഞ്ച്/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
       let match = items.find(it => normQ.includes(String(it.name || '').trim().toLowerCase()));
@@ -966,23 +1003,70 @@
       return bestScore > 0 ? best : null;
     }
 
-    function sendAiFromInput() {
+    async function sendAiFromInput() {
       const inp = document.getElementById('aiChatInput');
       const q = (inp?.value || '').trim();
       if (!q) return;
       inp.value = '';
       appendAiMsg('user', q);
+
       if (q.includes('കച്ചവടം') || q.includes('സ്റ്റേറ്റ്മെന്റ്')) {
         appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`);
         return;
       }
-      const matched = findBestItemMatch(q);
-      if (matched) {
+
+      if (q.includes('പുതിയ സാധനം') || (q.includes('ചേർക്കുക') && (q.includes('രൂപ') || q.includes('₹')))) {
+        const priceMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:രൂപ|₹)?/);
+        const stockMatch = q.match(/സ്റ്റോക്ക്\s*(\d+)/i);
+        const price = priceMatch ? Number(priceMatch[1]) : 0;
+        const stock = stockMatch ? Number(stockMatch[1]) : 20;
+        const category = normalizeCategory(q);
+        const name = q
+          .replace(/പുതിയ സാധനം|ചേർക്കുക|കൂട്ടിച്ചേർക്കുക|രൂപ|₹|സ്റ്റോക്ക്\s*\d+|ബേക്കറി|ചായ\s*&\s*കടി|പാൽ\s*ഉൽപ്പന്നങ്ങൾ|പലചരക്ക്|പച്ചക്കറി|മറ്റുള്ളവ|\d+(?:\.\d+)?/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!name || price <= 0) {
+          appendAiMsg('ai', 'ഉദാഹരണം: "പുതിയ സാധനം സമോസ 15 രൂപ ബേക്കറി" എന്ന് പറയുക.');
+          return;
+        }
+        const created = await createItemRecord(name, price, category, stock);
+        if (created) {
+          appendAiMsg('ai', `✓ പുതിയ സാധനം ചേർത്തു: ${created.name} (₹${created.price}, ${CATEGORY_LABELS[created.category]}).`);
+        }
+        return;
+      }
+
+      if (q.includes('പർച്ചേസ്') || q.includes('സ്റ്റോക്ക്')) {
+        const matched = findBestItemMatch(q);
         const qty = parseQtyFromQuery(q);
-        addToCart(matched.id, qty);
-        appendAiMsg('ai', `${matched.name} × ${qty} ബില്ലിൽ ചേർത്തു (₹${matched.price * qty}).`);
+        if (matched) {
+          matched.stock = (Number(matched.stock) || 0) + qty;
+          persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
+          if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(matched.id).set(matched, { merge: true }).catch(() => {});
+          appendAiMsg('ai', `✓ പർച്ചേസ് ചേർത്തു: ${matched.name} +${qty} (പുതിയ സ്റ്റോക്ക്: ${matched.stock}).`);
+        } else {
+          appendAiMsg('ai', 'ഏത് സാധനത്തിന്റെ പർച്ചേസ് ആണ് ചേർക്കേണ്ടതെന്ന് പറയുക.');
+        }
+        return;
+      }
+
+      const parts = q.split(/,|കൂടി|ഒപ്പം/).map(s => s.trim()).filter(Boolean);
+      let addedCount = 0;
+      const addedSummary = [];
+      parts.forEach(part => {
+        const matched = findBestItemMatch(part);
+        if (matched) {
+          const qty = parseQtyFromQuery(part);
+          addToCart(matched.id, qty);
+          addedCount += 1;
+          addedSummary.push(`${matched.name} × ${qty}`);
+        }
+      });
+
+      if (addedCount > 0) {
+        appendAiMsg('ai', `${addedSummary.join(', ')} ബില്ലിൽ ചേർത്തു (ആകെ: ₹${getCartTotal()}).`);
       } else {
-        appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
+        appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ, "പുതിയ സാധനം സമോസ 15 രൂപ", "പർച്ചേസ് 10 ചായ", "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
       }
     }
 
@@ -1213,7 +1297,7 @@
         const it = items.find(x => x.id === r.id);
         if (it) it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(r.qty) || 0));
       });
-      persistItems(); renderItemsGrid(); renderManageItemsList();
+      persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
 
       if (pay.creditAmount > 0) addCreditEntry({ customerName, phone, amount: pay.creditAmount, summary: cart.map(r => `${r.name}×${r.qty}`).join(', ') });
       const billObj = {
