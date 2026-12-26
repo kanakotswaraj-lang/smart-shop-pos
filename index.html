@@ -197,7 +197,7 @@
             </select>
           </div>
           <div class="field"><label>സ്റ്റോക്ക്</label><input id="newItemStock" type="number" class="input" value="20" /></div>
-          <button class="btn-primary" onclick="addNewItem()">സേവ് ചെയ്യുക</button>
+          <button id="saveNewItemBtn" class="btn-primary" onclick="addNewItem()">സേവ് ചെയ്യുക</button>
         </div>
 
         <div class="card">
@@ -755,7 +755,9 @@
       renderItemsGrid();
       renderManageItemsList();
       if (activeStoreId) {
-        await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(itemId).delete().catch(() => {});
+        await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(itemId).delete().catch((err) => {
+          alert('Firebase ഡിലീറ്റ് പിശക്: ' + (err.message || err));
+        });
       }
     }
 
@@ -892,21 +894,36 @@
       if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
       alert('സ്റ്റോക്ക് അപ്ഡേറ്റ് ചെയ്തു.');
     }
-    function addNewItem() {
+
+    async function addNewItem() {
       const name = document.getElementById('newItemName').value.trim();
       const price = Number(document.getElementById('newItemPrice').value || 0);
       const category = normalizeCategory(document.getElementById('newItemCategory').value);
       const stock = Number(document.getElementById('newItemStock').value || 0);
       if (!name || price <= 0) return alert('പേരും വിലയും നൽകുക.');
+      const btn = document.getElementById('saveNewItemBtn');
+      if (btn) btn.disabled = true;
+
       const newObj = { id: 'item_' + Date.now(), name, price, category, stock };
       items.unshift(newObj);
-      persistItems(); populatePurchaseSelect();
+      persistItems();
+      populatePurchaseSelect();
       selectedCategory = 'all';
       renderCategoryChips();
       renderItemsGrid();
       renderManageItemsList();
-      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(newObj.id).set(newObj, { merge: true }).catch(() => {});
-      document.getElementById('newItemName').value = ''; document.getElementById('newItemPrice').value = '';
+
+      if (activeStoreId) {
+        try {
+          await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(newObj.id).set(newObj, { merge: true });
+        } catch (err) {
+          alert('Firebase സേവ് പിശക് (ലോക്കലിൽ സേവ് ആയിട്ടുണ്ട്): ' + (err.message || err));
+        }
+      }
+
+      document.getElementById('newItemName').value = '';
+      document.getElementById('newItemPrice').value = '';
+      if (btn) btn.disabled = false;
       switchTab('billing');
     }
 
@@ -916,10 +933,12 @@
 
     function appendAiMsg(role, text) {
       const log = document.getElementById('aiChatLog');
+      if (!log) return;
       const div = document.createElement('div');
       div.style.marginBottom = '8px';
       div.innerHTML = `<b>${role === 'user' ? 'നിങ്ങൾ' : 'AI'}:</b> ${escapeHtml(text)}`;
-      log.appendChild(div); log.scrollTop = log.scrollHeight;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
     }
 
     function parseQtyFromQuery(q) {
@@ -928,7 +947,10 @@
     }
 
     function findBestItemMatch(q) {
-      const normQ = q.toLowerCase().replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം/g, ' ').replace(/\s+/g, ' ').trim();
+      const normQ = q.toLowerCase()
+        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
       let match = items.find(it => normQ.includes(String(it.name || '').trim().toLowerCase()));
       if (match) return match;
       const tokens = normQ.split(' ').filter(t => t.length >= 2);
@@ -946,7 +968,7 @@
 
     function sendAiFromInput() {
       const inp = document.getElementById('aiChatInput');
-      const q = (inp.value || '').trim();
+      const q = (inp?.value || '').trim();
       if (!q) return;
       inp.value = '';
       appendAiMsg('user', q);
@@ -968,10 +990,27 @@
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       const btn = document.getElementById('aiMicBtn');
       if (!SR) return alert('ഈ ബ്രൗസറിൽ വോയിസ് ഇൻപുട്ട് ലഭ്യമല്ല.');
-      if (aiMicActive && aiRecognition) { aiRecognition.stop(); aiMicActive = false; btn?.classList.remove('listening'); return; }
-      aiRecognition = new SR(); aiRecognition.lang = 'ml-IN'; aiMicActive = true; btn?.classList.add('listening');
-      aiRecognition.onresult = (ev) => { const t = ev.results?.[0]?.[0]?.transcript || ''; if (t) { document.getElementById('aiChatInput').value = t; sendAiFromInput(); } };
-      aiRecognition.onend = () => { aiMicActive = false; btn?.classList.remove('listening'); };
+      if (aiMicActive && aiRecognition) {
+        aiRecognition.stop();
+        aiMicActive = false;
+        btn?.classList.remove('listening');
+        return;
+      }
+      aiRecognition = new SR();
+      aiRecognition.lang = 'ml-IN';
+      aiMicActive = true;
+      btn?.classList.add('listening');
+      aiRecognition.onresult = (ev) => {
+        const t = ev.results?.[0]?.[0]?.transcript || '';
+        if (t) {
+          document.getElementById('aiChatInput').value = t;
+          sendAiFromInput();
+        }
+      };
+      aiRecognition.onend = () => {
+        aiMicActive = false;
+        btn?.classList.remove('listening');
+      };
       aiRecognition.start();
     }
 
