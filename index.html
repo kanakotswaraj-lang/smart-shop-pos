@@ -284,9 +284,13 @@
           onfocus="if(this.value==='0') this.value='';" oninput="renderThermalCanvas()" />
       </div>
       <div id="balancePreviewBox" class="stmt-row" style="font-weight:800;color:#0b6b3a;">
-  <span>ബാക്കി തിരികെ</span>
-  <span id="balancePreviewVal">₹0</span>
-</div>
+        <span>ബാക്കി തിരികെ</span>
+        <span id="balancePreviewVal">₹0</span>
+      </div>
+      <div id="creditDueBox" class="stmt-row" style="font-weight:800;color:#b45309;display:none;">
+        <span>കടം ബാക്കി</span>
+        <span id="creditDueVal">₹0</span>
+      </div>
 
       <div id="creditNameField" class="field" style="display:none;"><label>കടം വാങ്ങിയ ആളുടെ പേര്</label><input id="billCreditCustomerName" class="input" placeholder="രാജേഷ്" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -550,6 +554,10 @@
     }
 
     function loadLocalStoreData() {
+      shopInfo = { name: activeStoreId || 'സ്മാർട്ട് POS', place: '', footerNote: 'നന്ദി! വീണ്ടും വരിക.' };
+      billHistory = [];
+      purchaseHistory = [];
+      creditLedger = [];
       try {
         const savedItems = JSON.parse(localStorage.getItem(storageKey('items')) || 'null');
         if (Array.isArray(savedItems) && savedItems.length) {
@@ -559,7 +567,7 @@
         purchaseHistory = JSON.parse(localStorage.getItem(storageKey('purchases')) || '[]');
         creditLedger = JSON.parse(localStorage.getItem(storageKey('credits')) || '[]');
         const savedShop = JSON.parse(localStorage.getItem(storageKey('shop')) || 'null');
-        if (savedShop) shopInfo = { ...shopInfo, ...savedShop };
+        if (savedShop && savedShop.name) shopInfo = { ...shopInfo, ...savedShop };
       } catch (e) {}
     }
 
@@ -656,6 +664,8 @@
           return;
         }
         loadLocalStoreData();
+        document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
+        document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • Firebase (${activeStoreId})`;
         gate.style.display = 'none';
         app.style.display = 'block';
         attachStoreListeners();
@@ -683,7 +693,8 @@
       const storeRef = db.collection('pos_stores').doc(activeStoreId);
       unsubMeta = storeRef.collection('meta').doc('shop_info').onSnapshot((snap) => {
         if (snap.exists) {
-          shopInfo = { ...shopInfo, ...snap.data() };
+          const data = snap.data() || {};
+          shopInfo = { ...shopInfo, ...data, name: data.name || shopInfo.name || activeStoreId };
           localStorage.setItem(storageKey('shop'), JSON.stringify(shopInfo));
         }
         document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
@@ -708,20 +719,12 @@
       unsubBills = storeRef.collection('bills')
         .limit(300)
         .onSnapshot((snap) => {
-          const cloudBills = snap.docs
+          billHistory = snap.docs
             .map(d => ({ id: d.id, ...d.data() }))
             .sort((a, b) => (Number(b.createdAt) || Number(b.id) || 0) - (Number(a.createdAt) || Number(a.id) || 0));
-
-          if (cloudBills.length) {
-            billHistory = cloudBills;
-            persistBillHistory();
-          } else {
-            try {
-              const localBills = JSON.parse(localStorage.getItem(storageKey('bills')) || '[]');
-              if (Array.isArray(localBills) && localBills.length) billHistory = localBills;
-            } catch (e) {}
-          }
+          persistBillHistory();
           recomputeTodayFromHistory();
+          if (document.getElementById('billHistoryModal')?.classList.contains('show')) openBillHistoryModal();
         }, (err) => {
           console.warn('Bills read error:', err);
         });
@@ -1356,8 +1359,9 @@
         const change = Math.max(0, Math.round(((sOnline + sCash) - total) * 100) / 100);
         paymentDetails += `\n   • ഓൺലൈൻ: ₹${sOnline} | ക്യാഷ്: ₹${sCash}`;
         if (change > 0) paymentDetails += ` | *ബാക്കി തിരികെ: ₹${change}*`;
-      } else if ((Number(bill?.creditAmount) || 0) > 0) {
-        paymentDetails += `\n   • വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | *കടം: ₹${Number(bill.creditAmount)}*`;
+      } else if (bill?.paymentMethod === 'credit' || (Number(bill?.creditAmount) || 0) > 0) {
+        const creditAmt = Number(bill?.creditAmount ?? Math.max(0, total - (Number(bill?.cashReceived) || 0)));
+        paymentDetails += `\n   • വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | *കടം: ₹${creditAmt}*`;
       } else if ((Number(bill?.balanceAmount) || 0) > 0) {
         paymentDetails += `\n   • വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | *ബാക്കി തിരികെ: ₹${Number(bill.balanceAmount)}*`;
       }
@@ -1435,7 +1439,7 @@
         : { ...getPaymentSummary(total), ...getSplitAmounts() };
 
       canvas.width = 384;
-      canvas.height = Math.max(380, 185 + rows.length * 28 + 160);
+      canvas.height = Math.max(400, 185 + rows.length * 28 + 180);
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#000000'; ctx.textAlign = 'center';
@@ -1455,15 +1459,30 @@
       ctx.textAlign = 'left'; ctx.fillText('ആകെ', 16, y);
       ctx.textAlign = 'right'; ctx.fillText(`₹${total}`, 368, y); y += 28;
       ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
-      ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
-      if (method === 'split') ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y);
-     const balEl = document.getElementById('balancePreviewVal');
-if (balEl) balEl.textContent = `₹${payInfo.balanceAmount || 0}`;
-if (method !== 'credit' && (Number(payInfo.balanceAmount) || 0) > 0) {
-  y += 22;
-  ctx.font = 'bold 14px sans-serif';
-  ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y);
-}
+      ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y);
+      if (method === 'split') {
+        y += 22;
+        ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y);
+      }
+
+      const balEl = document.getElementById('balancePreviewVal');
+      if (balEl) balEl.textContent = `₹${payInfo.balanceAmount || 0}`;
+
+      const creditBox = document.getElementById('creditDueBox');
+      const creditValEl = document.getElementById('creditDueVal');
+      const creditDue = method === 'credit' ? (Number(payInfo.creditAmount) || 0) : 0;
+      if (creditBox) creditBox.style.display = method === 'credit' ? 'flex' : 'none';
+      if (creditValEl) creditValEl.textContent = `₹${creditDue}`;
+
+      if (method === 'credit') {
+        y += 22;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`വാങ്ങിയത്: ₹${payInfo.cashReceived || 0} | കടം ബാക്കി: ₹${creditDue}`, 16, y);
+      } else if ((Number(payInfo.balanceAmount) || 0) > 0) {
+        y += 22;
+        ctx.font = 'bold 14px sans-serif';
+        ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y);
+      }
 
       y += 28;
       ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
@@ -1475,7 +1494,13 @@ if (method !== 'credit' && (Number(payInfo.balanceAmount) || 0) > 0) {
       const total = Number(bill?.total ?? 0);
       let text = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n--------------------------------\n`;
       rows.forEach(r => { text += `${r.name} ${r.qty}x₹${r.price}=₹${r.total}\n`; });
-      text += `--------------------------------\nആകെ: ₹${total}\n${shopInfo.footerNote || 'നന്ദി!'}\n\n`;
+      text += `--------------------------------\nആകെ: ₹${total}\n`;
+      if (bill?.paymentMethod === 'credit') {
+        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | കടം: ₹${Number(bill.creditAmount || 0)}\n`;
+      } else if ((Number(bill?.balanceAmount) || 0) > 0) {
+        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | ബാക്കി തിരികെ: ₹${Number(bill.balanceAmount)}\n`;
+      }
+      text += `${shopInfo.footerNote || 'നന്ദി!'}\n\n`;
       return text;
     }
 
@@ -1560,10 +1585,26 @@ if (method !== 'credit' && (Number(payInfo.balanceAmount) || 0) > 0) {
           <div class="history-items">${escapeHtml((b.rows || []).map(r => `${r.name}×${r.qty}`).join(', '))}</div>
           <div class="history-actions">
             <button class="btn-mini btn-sec" onclick="openHistoryBillById('${b.id}')">കാണുക</button>
+            <button class="btn-mini btn-danger" onclick="deleteBillById('${b.id}')">🗑️ ഡിലീറ്റ്</button>
           </div>
         </div>
       `).join('') || `<div class="history-meta">ബില്ലുകൾ ഇല്ല</div>`;
       openModal('billHistoryModal');
+    }
+
+    async function deleteBillById(billId) {
+      const b = billHistory.find(x => x.id === billId);
+      if (!b) return;
+      if (!confirm(`₹${b.total} (${b.date} ${b.time}) ബിൽ ഡിലീറ്റ് ചെയ്യണോ?`)) return;
+      billHistory = billHistory.filter(x => x.id !== billId);
+      persistBillHistory();
+      recomputeTodayFromHistory();
+      openBillHistoryModal();
+      if (activeStoreId) {
+        await db.collection('pos_stores').doc(activeStoreId).collection('bills').doc(billId).delete().catch((err) => {
+          alert('Firebase ഡിലീറ്റ് പിശക്: ' + (err.message || err));
+        });
+      }
     }
 
     function openHistoryBillById(id) {
