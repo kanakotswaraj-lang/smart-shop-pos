@@ -1136,14 +1136,14 @@
           return;
         }
         const details = extractNewItemDetails(q);
-        if (details.name) {
-          const created = await createItemRecord(details.name, details.price || 10, details.category, qty);
+        if (details.name && details.price > 0) {
+          const created = await createItemRecord(details.name, details.price, details.category, qty);
           if (created) {
-            appendAiMsg('ai', `✓ പുതിയ സാധനവും പർച്ചേസും ചേർത്തു: ${created.name} (സ്റ്റോക്ക്: ${created.stock}).`);
+            appendAiMsg('ai', `✓ പുതിയ സാധനവും പർച്ചേസും ചേർത്തു: ${created.name} (₹${created.price}, സ്റ്റോക്ക്: ${created.stock}).`);
             return;
           }
         }
-        appendAiMsg('ai', 'പർച്ചേസിന് ഉദാഹരണം: "10 ചായ" അല്ലെങ്കിൽ "പർച്ചേസ് 5 ഉള്ളിവട".');
+        appendAiMsg('ai', 'ഈ സാധനം ലിസ്റ്റിൽ ഇല്ല. പുതിയതായി ചേർക്കാൻ വില കൂടി പറയുക (ഉദാ: "പഴംപൊരി 15 രൂപ സ്റ്റോക്ക് 10").');
         return;
       }
 
