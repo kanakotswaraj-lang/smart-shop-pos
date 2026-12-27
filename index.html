@@ -416,6 +416,7 @@
     let unsubMeta = null;
     let unsubSub = null;
     let unsubItems = null;
+    let unsubBills = null;
 
     function normalizeCategory(cat) {
       const raw = String(cat || 'other').trim().toLowerCase();
@@ -612,6 +613,7 @@
       if (unsubMeta) { unsubMeta(); unsubMeta = null; }
       if (unsubSub) { unsubSub(); unsubSub = null; }
       if (unsubItems) { unsubItems(); unsubItems = null; }
+      if (unsubBills) { unsubBills(); unsubBills = null; }
       await auth.signOut();
     }
 
@@ -655,6 +657,7 @@
       if (unsubMeta) unsubMeta();
       if (unsubSub) unsubSub();
       if (unsubItems) unsubItems();
+      if (unsubBills) unsubBills();
       const storeRef = db.collection('pos_stores').doc(activeStoreId);
       unsubMeta = storeRef.collection('meta').doc('shop_info').onSnapshot((snap) => {
         if (snap.exists) {
@@ -680,6 +683,26 @@
           renderManageItemsList();
         }
       }, () => {});
+      unsubBills = storeRef.collection('bills')
+        .limit(300)
+        .onSnapshot((snap) => {
+          const cloudBills = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(b.createdAt) || Number(b.id) || 0) - (Number(a.createdAt) || Number(a.id) || 0));
+
+          if (cloudBills.length) {
+            billHistory = cloudBills;
+            persistBillHistory();
+          } else {
+            try {
+              const localBills = JSON.parse(localStorage.getItem(storageKey('bills')) || '[]');
+              if (Array.isArray(localBills) && localBills.length) billHistory = localBills;
+            } catch (e) {}
+          }
+          recomputeTodayFromHistory();
+        }, (err) => {
+          console.warn('Bills read error:', err);
+        });
     }
 
     function openSettingsModal() {
@@ -1000,22 +1023,65 @@
       log.scrollTop = log.scrollHeight;
     }
 
+    function malayalamWordsToNumber(text) {
+      const map = [
+        ['പതിനഞ്ച്', 15], ['പതിനാറ്', 16], ['പതിനേഴ്', 17], ['പതിനെട്ട്', 18], ['പത്തൊൻപത്', 19],
+        ['പത്ത്', 10], ['പത്തെണ്ണം', 10], ['ഒരു', 1], ['ഒന്ന്', 1], ['രണ്ട്', 2], ['രണ്ടെണ്ണം', 2],
+        ['മൂന്ന്', 3], ['മൂന്നെണ്ണം', 3], ['നാല്', 4], ['നാലെണ്ണം', 4], ['അഞ്ച്', 5], ['അഞ്ചെണ്ണം', 5],
+        ['ആറ്', 6], ['ആറെണ്ണം', 6], ['ഏഴ്', 7], ['ഏഴെണ്ണം', 7], ['എട്ട്', 8], ['എട്ടെണ്ണം', 8],
+        ['ഒൻപത്', 9], ['ഒൻപതെണ്ണം', 9], ['ഇരുപത്', 20], ['മുപ്പത്', 30], ['അൻപത്', 50]
+      ];
+      let out = String(text || '').toLowerCase();
+      for (const [word, num] of map) {
+        out = out.replace(new RegExp(`(^|\\s)${word}(?=\\s|$)`, 'g'), `$1 ${num} `);
+      }
+      return out.replace(/\s+/g, ' ').trim();
+    }
+
     function parseQtyFromQuery(q) {
-      const m = q.match(/(?:^|\s)(\d+)(?:\s|$)/);
+      const converted = malayalamWordsToNumber(q);
+      const m = converted.match(/(?:^|\s)(\d+)(?:\s|$)/);
       return m ? Math.max(1, parseInt(m[1], 10)) : 1;
     }
 
+    function splitMultiItemQuery(q) {
+      const converted = malayalamWordsToNumber(q);
+      let parts = converted
+        .split(/,|കൂടി|ഒപ്പം|ആൻഡ്|\band\b|പിന്നെ|\+/i)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (parts.length === 1) {
+        const namesPattern = items
+          .map(it => String(it.name || '').trim())
+          .filter(Boolean)
+          .sort((a, b) => b.length - a.length)
+          .map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+
+        if (namesPattern.length) {
+          const regex = new RegExp(`(${namesPattern.join('|')})(?:\\s*\\d+)?`, 'gi');
+          const matches = converted.match(regex);
+          if (matches && matches.length > 1) {
+            parts = matches.map(s => s.trim()).filter(Boolean);
+          }
+        }
+      }
+      return parts;
+    }
+
     function findBestItemMatch(q) {
-      const normQ = q.toLowerCase()
-        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം|രൂപ|₹|ഒന്ന്|രണ്ട്|മൂന്ന്|നാല്|അഞ്ച്|\d+/g, ' ')
+      const normQ = malayalamWordsToNumber(q)
+        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|പർച്ചേസ്|സ്റ്റോക്ക്|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം|രൂപ|₹|\d+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
       if (!normQ) return null;
+
       let match = items.find(it => {
         const nameLc = String(it.name || '').trim().toLowerCase();
         return nameLc && (normQ === nameLc || normQ.includes(nameLc) || nameLc.includes(normQ));
       });
       if (match) return match;
+
       const tokens = normQ.split(' ').filter(t => t.length >= 2);
       if (!tokens.length) return null;
       let best = null;
@@ -1030,13 +1096,14 @@
     }
 
     function extractNewItemDetails(text) {
-      const priceMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:രൂപ|₹|rs)/i) || text.match(/\s(\d+(?:\.\d+)?)$/);
-      const stockMatch = text.match(/സ്റ്റോക്ക്\s*(\d+)/i);
+      const converted = malayalamWordsToNumber(text);
+      const priceMatch = converted.match(/(\d+(?:\.\d+)?)\s*(?:രൂപ|₹|rs)/i) || converted.match(/\s(\d+(?:\.\d+)?)$/);
+      const stockMatch = converted.match(/സ്റ്റോക്ക്\s*(\d+)/i);
       const price = priceMatch ? Number(priceMatch[1]) : 0;
       const stock = stockMatch ? Number(stockMatch[1]) : 20;
-      const category = normalizeCategory(text);
-      const name = text
-        .replace(/പുതിയ സാധനം|ചേർക്കുക|കൂട്ടിച്ചേർക്കുക|രൂപ|₹|rs|സ്റ്റോക്ക്\s*\d+|ബേക്കറി|ചായ\s*&\s*കടി|പാൽ\s*ഉൽപ്പന്നങ്ങൾ|പലചരക്ക്|പച്ചക്കറി|മറ്റുള്ളവ|\d+(?:\.\d+)?/gi, ' ')
+      const category = normalizeCategory(converted);
+      const name = converted
+        .replace(/പുതിയ സാധനം|ചേർക്കുക|കൂട്ടിച്ചേർക്കുക|രൂപ|₹|rs|സ്റ്റോക്ക്\s*\d+|ബേക്കറി|ചായ\s*&\s*കടി|പാൽ\s*ഉൽപ്പന്നങ്ങൾ|പലചരക്ക്|പച്ചക്കറി|മറ്റുള്ളവ|\b(1|2|3|4|5|6|7|8|9|10|15|20|30|50)\b/gi, ' ')
         .replace(/\s+/g, ' ')
         .trim();
       return { name, price, category, stock };
@@ -1049,16 +1116,22 @@
       inp.value = '';
       appendAiMsg('user', q);
 
+      const activeTab = document.querySelector('.tab-btn.active')?.dataset?.tab || 'billing';
+
       if (q.includes('കച്ചവടം') || q.includes('സ്റ്റേറ്റ്മെന്റ്')) {
         appendAiMsg('ai', `ഇന്നത്തെ കച്ചവടം: ₹${todayStats.sales} (${todayStats.bills} ബില്ലുകൾ).`);
         return;
       }
 
-      if (q.includes('പർച്ചേസ്') || q.includes('സ്റ്റോക്ക്')) {
+      if (activeTab === 'purchase' || q.includes('പർച്ചേസ്') || q.includes('സ്റ്റോക്ക്')) {
         const matched = findBestItemMatch(q);
         const qty = parseQtyFromQuery(q);
         if (matched) {
           const updated = addPurchaseStock(matched.id, qty);
+          const pSel = document.getElementById('purchaseItemSelect');
+          const pQty = document.getElementById('purchaseQtyInput');
+          if (pSel) pSel.value = matched.id;
+          if (pQty) pQty.value = qty;
           appendAiMsg('ai', `✓ പർച്ചേസ് ചേർത്തു: ${updated.name} +${qty} (പുതിയ സ്റ്റോക്ക്: ${updated.stock}).`);
           return;
         }
@@ -1070,11 +1143,11 @@
             return;
           }
         }
-        appendAiMsg('ai', 'ഏത് സാധനത്തിന്റെ പർച്ചേസ് ആണ് ചേർക്കേണ്ടതെന്ന് പറയുക (ഉദാ: "പർച്ചേസ് 10 ചായ").');
+        appendAiMsg('ai', 'പർച്ചേസിന് ഉദാഹരണം: "10 ചായ" അല്ലെങ്കിൽ "പർച്ചേസ് 5 ഉള്ളിവട".');
         return;
       }
 
-      const parts = q.split(/,|കൂടി|ഒപ്പം|ആൻഡ്|\band\b|പിന്നെ|\+/i).map(s => s.trim()).filter(Boolean);
+      const parts = splitMultiItemQuery(q);
       const addedSummary = [];
       const createdSummary = [];
       const missingSummary = [];
@@ -1104,7 +1177,7 @@
       if (createdSummary.length) replies.push(`പുതിയ സാധനം ചേർത്തു: ${createdSummary.join(', ')}`);
       if (addedSummary.length) replies.push(`ബില്ലിൽ ചേർത്തു: ${addedSummary.join(', ')} (ആകെ: ₹${getCartTotal()})`);
       if (missingSummary.length) replies.push(`കണ്ടെത്താനായില്ല: ${missingSummary.join(', ')} (വില കൂടി ചേർത്ത് പറയുക, ഉദാ: "പൊറോട്ട 12 രൂപ")`);
-      appendAiMsg('ai', replies.join(' • ') || 'സാധനത്തിന്റെ പേരോ, "പഴംപൊരി 15 രൂപ", "പർച്ചേസ് 10 ചായ", "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
+      appendAiMsg('ai', replies.join(' • ') || 'സാധനത്തിന്റെ പേരോ, "ചായ 1 കാപ്പി 1 ഉള്ളിവട 1", "പർച്ചേസ് 10 ചായ" എന്നോ പറയുക.');
     }
 
     function toggleAiVoiceInput() {
