@@ -283,6 +283,11 @@
         <input id="cashReceivedInput" type="number" inputmode="decimal" class="input" placeholder="0"
           onfocus="if(this.value==='0') this.value='';" oninput="renderThermalCanvas()" />
       </div>
+      <div id="balancePreviewBox" class="stmt-row" style="font-weight:800;color:#0b6b3a;">
+  <span>ബാക്കി തിരികെ</span>
+  <span id="balancePreviewVal">₹0</span>
+</div>
+
       <div id="creditNameField" class="field" style="display:none;"><label>കടം വാങ്ങിയ ആളുടെ പേര്</label><input id="billCreditCustomerName" class="input" placeholder="രാജേഷ്" /></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
         <button class="btn-mini btn-print" onclick="printSmileCartThermal()">🖨️ Smile kart പ്രിന്റ്</button>
@@ -1452,6 +1457,14 @@
       ctx.font = '14px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(`പേയ്‌മെന്റ്: ${methodLabel}`, 16, y); y += 22;
       if (method === 'split') ctx.fillText(`ഓൺലൈൻ: ₹${payInfo.splitOnline} | ക്യാഷ്: ₹${payInfo.splitCash}`, 16, y);
+     const balEl = document.getElementById('balancePreviewVal');
+if (balEl) balEl.textContent = `₹${payInfo.balanceAmount || 0}`;
+if (method !== 'credit' && (Number(payInfo.balanceAmount) || 0) > 0) {
+  y += 22;
+  ctx.font = 'bold 14px sans-serif';
+  ctx.fillText(`ബാക്കി തിരികെ: ₹${payInfo.balanceAmount}`, 16, y);
+}
+
       y += 28;
       ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
       trimCanvasToY(canvas, y);
