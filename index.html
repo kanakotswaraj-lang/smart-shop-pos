@@ -348,7 +348,7 @@
         <button class="btn-mini btn-sec" onclick="closeModal('aiModal')">✕</button>
       </div>
       <div id="aiChatLog" style="max-height:240px;overflow-y:auto;margin-bottom:10px;">
-        <div class="history-meta">ഉദാ: "2 ചായ, 1 സമോസ" • "പുതിയ സാധനം സമോസ 15 രൂപ ബേക്കറി" • "പർച്ചേസ് 10 ചായ" • "ഇന്നത്തെ കച്ചവടം"</div>
+        <div class="history-meta">ഉദാ: "2 ചായ, 1 കാപ്പി" • "പഴംപൊരി 15 രൂപ" • "പർച്ചേസ് 10 ചായ" • "ഇന്നത്തെ കച്ചവടം"</div>
       </div>
       <div style="display:flex;gap:6px;">
         <input id="aiChatInput" class="input" placeholder="നിർദ്ദേശം നൽകുക..." onkeydown="if(event.key==='Enter') sendAiFromInput();" />
@@ -420,8 +420,8 @@
     function normalizeCategory(cat) {
       const raw = String(cat || 'other').trim().toLowerCase();
       if (CATEGORY_LABELS[raw] && raw !== 'all') return raw;
-      if (raw.includes('ബേക്കറി') || raw.includes('bakery')) return 'bakery';
-      if (raw.includes('ചായ') || raw.includes('കടി') || raw.includes('tea')) return 'tea_snack';
+      if (raw.includes('ബേക്കറി') || raw.includes('bakery') || raw.includes('കേക്ക്') || raw.includes('പഴംപൊരി') || raw.includes('പൊറോട്ട')) return 'bakery';
+      if (raw.includes('ചായ') || raw.includes('കടി') || raw.includes('tea') || raw.includes('വട') || raw.includes('സമോസ')) return 'tea_snack';
       if (raw.includes('പാൽ') || raw.includes('dairy')) return 'dairy';
       if (raw.includes('പലചരക്ക്') || raw.includes('grocery')) return 'grocery';
       if (raw.includes('പച്ചക്കറി') || raw.includes('veg')) return 'vegetable';
@@ -912,15 +912,22 @@
       itemSel.innerHTML = list.map(it => `<option value="${it.id}">${escapeHtml(it.name)} (സ്റ്റോക്ക്: ${it.stock ?? 0})</option>`).join('');
     }
 
+    function addPurchaseStock(itemId, qty) {
+      const it = items.find(x => x.id === itemId);
+      const numQty = Number(qty || 0);
+      if (!it || numQty <= 0) return null;
+      it.stock = (Number(it.stock) || 0) + numQty;
+      persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
+      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
+      return it;
+    }
+
     function savePurchaseEntry() {
       const id = document.getElementById('purchaseItemSelect').value;
       const qty = Number(document.getElementById('purchaseQtyInput').value || 0);
-      const it = items.find(x => x.id === id);
-      if (!it || qty <= 0) return alert('സാധനവും അളവും ശരിയായി നൽകുക.');
-      it.stock = (Number(it.stock) || 0) + qty;
-      persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
-      if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
-      alert(`${it.name} സ്റ്റോക്ക് +${qty} ചേർത്തു.`);
+      const updated = addPurchaseStock(id, qty);
+      if (!updated) return alert('സാധനവും അളവും ശരിയായി നൽകുക.');
+      alert(`${updated.name} സ്റ്റോക്ക് +${qty} ചേർത്തു.`);
     }
 
     async function createItemRecord(name, price, category, stock) {
@@ -929,6 +936,21 @@
       const normCat = normalizeCategory(category);
       const numStock = Math.max(0, Number(stock || 0));
       if (!cleanName || numPrice <= 0) return null;
+
+      const existing = items.find(it => String(it.name || '').trim().toLowerCase() === cleanName.toLowerCase());
+      if (existing) {
+        existing.price = numPrice;
+        existing.category = normCat;
+        existing.stock = (Number(existing.stock) || 0) + numStock;
+        persistItems();
+        populatePurchaseSelect();
+        renderItemsGrid();
+        renderManageItemsList();
+        if (activeStoreId) {
+          await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(existing.id).set(existing, { merge: true }).catch(() => {});
+        }
+        return existing;
+      }
 
       const newObj = { id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: cleanName, price: numPrice, category: normCat, stock: numStock };
       items.unshift(newObj);
@@ -985,10 +1007,14 @@
 
     function findBestItemMatch(q) {
       const normQ = q.toLowerCase()
-        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം|ഒന്ന്|രണ്ട്|മൂന്ന്|നാല്|അഞ്ച്/g, ' ')
+        .replace(/കൂട്ടിച്ചേർക്കുക|ചേർക്കുക|ബില്ലിൽ|സാധനത്തിന്റെ|പേര്|വേണം|എണ്ണം|രൂപ|₹|ഒന്ന്|രണ്ട്|മൂന്ന്|നാല്|അഞ്ച്|\d+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
-      let match = items.find(it => normQ.includes(String(it.name || '').trim().toLowerCase()));
+      if (!normQ) return null;
+      let match = items.find(it => {
+        const nameLc = String(it.name || '').trim().toLowerCase();
+        return nameLc && (normQ === nameLc || normQ.includes(nameLc) || nameLc.includes(normQ));
+      });
       if (match) return match;
       const tokens = normQ.split(' ').filter(t => t.length >= 2);
       if (!tokens.length) return null;
@@ -1003,6 +1029,19 @@
       return bestScore > 0 ? best : null;
     }
 
+    function extractNewItemDetails(text) {
+      const priceMatch = text.match(/(\d+(?:\.\d+)?)\s*(?:രൂപ|₹|rs)/i) || text.match(/\s(\d+(?:\.\d+)?)$/);
+      const stockMatch = text.match(/സ്റ്റോക്ക്\s*(\d+)/i);
+      const price = priceMatch ? Number(priceMatch[1]) : 0;
+      const stock = stockMatch ? Number(stockMatch[1]) : 20;
+      const category = normalizeCategory(text);
+      const name = text
+        .replace(/പുതിയ സാധനം|ചേർക്കുക|കൂട്ടിച്ചേർക്കുക|രൂപ|₹|rs|സ്റ്റോക്ക്\s*\d+|ബേക്കറി|ചായ\s*&\s*കടി|പാൽ\s*ഉൽപ്പന്നങ്ങൾ|പലചരക്ക്|പച്ചക്കറി|മറ്റുള്ളവ|\d+(?:\.\d+)?/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      return { name, price, category, stock };
+    }
+
     async function sendAiFromInput() {
       const inp = document.getElementById('aiChatInput');
       const q = (inp?.value || '').trim();
@@ -1015,59 +1054,57 @@
         return;
       }
 
-      if (q.includes('പുതിയ സാധനം') || (q.includes('ചേർക്കുക') && (q.includes('രൂപ') || q.includes('₹')))) {
-        const priceMatch = q.match(/(\d+(?:\.\d+)?)\s*(?:രൂപ|₹)?/);
-        const stockMatch = q.match(/സ്റ്റോക്ക്\s*(\d+)/i);
-        const price = priceMatch ? Number(priceMatch[1]) : 0;
-        const stock = stockMatch ? Number(stockMatch[1]) : 20;
-        const category = normalizeCategory(q);
-        const name = q
-          .replace(/പുതിയ സാധനം|ചേർക്കുക|കൂട്ടിച്ചേർക്കുക|രൂപ|₹|സ്റ്റോക്ക്\s*\d+|ബേക്കറി|ചായ\s*&\s*കടി|പാൽ\s*ഉൽപ്പന്നങ്ങൾ|പലചരക്ക്|പച്ചക്കറി|മറ്റുള്ളവ|\d+(?:\.\d+)?/gi, ' ')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (!name || price <= 0) {
-          appendAiMsg('ai', 'ഉദാഹരണം: "പുതിയ സാധനം സമോസ 15 രൂപ ബേക്കറി" എന്ന് പറയുക.');
-          return;
-        }
-        const created = await createItemRecord(name, price, category, stock);
-        if (created) {
-          appendAiMsg('ai', `✓ പുതിയ സാധനം ചേർത്തു: ${created.name} (₹${created.price}, ${CATEGORY_LABELS[created.category]}).`);
-        }
-        return;
-      }
-
       if (q.includes('പർച്ചേസ്') || q.includes('സ്റ്റോക്ക്')) {
         const matched = findBestItemMatch(q);
         const qty = parseQtyFromQuery(q);
         if (matched) {
-          matched.stock = (Number(matched.stock) || 0) + qty;
-          persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
-          if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(matched.id).set(matched, { merge: true }).catch(() => {});
-          appendAiMsg('ai', `✓ പർച്ചേസ് ചേർത്തു: ${matched.name} +${qty} (പുതിയ സ്റ്റോക്ക്: ${matched.stock}).`);
-        } else {
-          appendAiMsg('ai', 'ഏത് സാധനത്തിന്റെ പർച്ചേസ് ആണ് ചേർക്കേണ്ടതെന്ന് പറയുക.');
+          const updated = addPurchaseStock(matched.id, qty);
+          appendAiMsg('ai', `✓ പർച്ചേസ് ചേർത്തു: ${updated.name} +${qty} (പുതിയ സ്റ്റോക്ക്: ${updated.stock}).`);
+          return;
         }
+        const details = extractNewItemDetails(q);
+        if (details.name) {
+          const created = await createItemRecord(details.name, details.price || 10, details.category, qty);
+          if (created) {
+            appendAiMsg('ai', `✓ പുതിയ സാധനവും പർച്ചേസും ചേർത്തു: ${created.name} (സ്റ്റോക്ക്: ${created.stock}).`);
+            return;
+          }
+        }
+        appendAiMsg('ai', 'ഏത് സാധനത്തിന്റെ പർച്ചേസ് ആണ് ചേർക്കേണ്ടതെന്ന് പറയുക (ഉദാ: "പർച്ചേസ് 10 ചായ").');
         return;
       }
 
-      const parts = q.split(/,|കൂടി|ഒപ്പം/).map(s => s.trim()).filter(Boolean);
-      let addedCount = 0;
+      const parts = q.split(/,|കൂടി|ഒപ്പം|ആൻഡ്|\band\b|പിന്നെ|\+/i).map(s => s.trim()).filter(Boolean);
       const addedSummary = [];
-      parts.forEach(part => {
+      const createdSummary = [];
+      const missingSummary = [];
+
+      for (const part of parts) {
         const matched = findBestItemMatch(part);
         if (matched) {
           const qty = parseQtyFromQuery(part);
           addToCart(matched.id, qty);
-          addedCount += 1;
           addedSummary.push(`${matched.name} × ${qty}`);
+          continue;
         }
-      });
 
-      if (addedCount > 0) {
-        appendAiMsg('ai', `${addedSummary.join(', ')} ബില്ലിൽ ചേർത്തു (ആകെ: ₹${getCartTotal()}).`);
-      } else {
-        appendAiMsg('ai', 'സാധനത്തിന്റെ പേരോ, "പുതിയ സാധനം സമോസ 15 രൂപ", "പർച്ചേസ് 10 ചായ", "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
+        const details = extractNewItemDetails(part);
+        if (details.name && details.price > 0) {
+          const created = await createItemRecord(details.name, details.price, details.category, details.stock);
+          if (created) {
+            createdSummary.push(`${created.name} (₹${created.price})`);
+            addToCart(created.id, 1);
+            continue;
+          }
+        }
+        missingSummary.push(part);
       }
+
+      const replies = [];
+      if (createdSummary.length) replies.push(`പുതിയ സാധനം ചേർത്തു: ${createdSummary.join(', ')}`);
+      if (addedSummary.length) replies.push(`ബില്ലിൽ ചേർത്തു: ${addedSummary.join(', ')} (ആകെ: ₹${getCartTotal()})`);
+      if (missingSummary.length) replies.push(`കണ്ടെത്താനായില്ല: ${missingSummary.join(', ')} (വില കൂടി ചേർത്ത് പറയുക, ഉദാ: "പൊറോട്ട 12 രൂപ")`);
+      appendAiMsg('ai', replies.join(' • ') || 'സാധനത്തിന്റെ പേരോ, "പഴംപൊരി 15 രൂപ", "പർച്ചേസ് 10 ചായ", "ഇന്നത്തെ കച്ചവടം" എന്നോ പറയുക.');
     }
 
     function toggleAiVoiceInput() {
