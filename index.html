@@ -173,24 +173,34 @@
         <div id="itemsGrid" class="items-grid"></div>
       </section>
 
-      <section id="tab-purchase" class="card" style="display:none;">
-        <b>📦 പർച്ചേസ് എൻട്രി</b>
-        <div class="field" style="margin-top:10px;">
-          <label>വിഭാഗം (Category)</label>
-          <select id="purchaseCategorySelect" class="input" onchange="populatePurchaseSelect()">
-            <option value="all">എല്ലാം</option>
-            <option value="tea_snack">☕ ചായ & കടി</option>
-            <option value="bakery">🥐 ബേക്കറി</option>
-            <option value="dairy">🥛 പാൽ ഉൽപ്പന്നങ്ങൾ</option>
-            <option value="grocery">⚖️ പലചരക്ക്</option>
-            <option value="vegetable">🥬 പച്ചക്കറി</option>
-            <option value="other">🧾 മറ്റുള്ളവ</option>
-          </select>
+      <section id="tab-purchase" style="display:none;">
+        <div class="card">
+          <b>📦 പർച്ചേസ് എൻട്രി</b>
+          <div class="field" style="margin-top:10px;">
+            <label>വിഭാഗം (Category)</label>
+            <select id="purchaseCategorySelect" class="input" onchange="populatePurchaseSelect()">
+              <option value="all">എല്ലാം</option>
+              <option value="tea_snack">☕ ചായ & കടി</option>
+              <option value="bakery">🥐 ബേക്കറി</option>
+              <option value="dairy">🥛 പാൽ ഉൽപ്പന്നങ്ങൾ</option>
+              <option value="grocery">⚖️ പലചരക്ക്</option>
+              <option value="vegetable">🥬 പച്ചക്കറി</option>
+              <option value="other">🧾 മറ്റുള്ളവ</option>
+            </select>
+          </div>
+          <div class="field"><label>സാധനം</label><select id="purchaseItemSelect" class="input"></select></div>
+          <div class="field"><label>അളവ് / എണ്ണം</label><input id="purchaseQtyInput" type="number" class="input" min="1" value="1" /></div>
+          <div class="field"><label>ആകെ പർച്ചേസ് തുക (₹)</label><input id="purchaseCostInput" type="number" class="input" min="0" step="0.01" /></div>
+          <button class="btn-primary" onclick="savePurchaseEntry()">പർച്ചേസ് സേവ് ചെയ്യുക</button>
         </div>
-        <div class="field"><label>സാധനം</label><select id="purchaseItemSelect" class="input"></select></div>
-        <div class="field"><label>അളവ് / എണ്ണം</label><input id="purchaseQtyInput" type="number" class="input" min="1" value="1" /></div>
-        <div class="field"><label>ആകെ പർച്ചേസ് തുക (₹)</label><input id="purchaseCostInput" type="number" class="input" min="0" step="0.01" /></div>
-        <button class="btn-primary" onclick="savePurchaseEntry()">പർച്ചേസ് സേവ് ചെയ്യുക</button>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <b>📋 ചേർത്ത പർച്ചേസുകൾ</b>
+            <span id="purchaseHistoryCount" class="history-meta">0 എണ്ണം</span>
+          </div>
+          <div id="purchaseHistoryList"></div>
+        </div>
       </section>
 
       <section id="tab-items" style="display:none;">
@@ -406,6 +416,7 @@
     let selectedCategory = 'all';
     let cart = [];
     let billHistory = [];
+    let purchaseHistory = [];
     let creditLedger = [];
     let selectedPaymentMethod = 'cash';
     let viewingBillSnapshot = null;
@@ -417,6 +428,7 @@
     let unsubSub = null;
     let unsubItems = null;
     let unsubBills = null;
+    let unsubPurchases = null;
 
     function normalizeCategory(cat) {
       const raw = String(cat || 'other').trim().toLowerCase();
@@ -539,6 +551,7 @@
           items = savedItems.map(it => ({ ...it, category: normalizeCategory(it.category) }));
         }
         billHistory = JSON.parse(localStorage.getItem(storageKey('bills')) || '[]');
+        purchaseHistory = JSON.parse(localStorage.getItem(storageKey('purchases')) || '[]');
         creditLedger = JSON.parse(localStorage.getItem(storageKey('credits')) || '[]');
         const savedShop = JSON.parse(localStorage.getItem(storageKey('shop')) || 'null');
         if (savedShop) shopInfo = { ...shopInfo, ...savedShop };
@@ -547,6 +560,7 @@
 
     function persistItems() { localStorage.setItem(storageKey('items'), JSON.stringify(items)); }
     function persistBillHistory() { localStorage.setItem(storageKey('bills'), JSON.stringify(billHistory.slice(0, 300))); }
+    function persistPurchaseHistory() { localStorage.setItem(storageKey('purchases'), JSON.stringify(purchaseHistory.slice(0, 300))); }
     function persistCredits() { localStorage.setItem(storageKey('credits'), JSON.stringify(creditLedger.slice(0, 300))); }
 
     function addCreditEntry(entry) {
@@ -614,6 +628,7 @@
       if (unsubSub) { unsubSub(); unsubSub = null; }
       if (unsubItems) { unsubItems(); unsubItems = null; }
       if (unsubBills) { unsubBills(); unsubBills = null; }
+      if (unsubPurchases) { unsubPurchases(); unsubPurchases = null; }
       await auth.signOut();
     }
 
@@ -642,6 +657,7 @@
         renderCategoryChips();
         renderItemsGrid();
         renderManageItemsList();
+        renderPurchaseHistoryList();
         populatePurchaseSelect();
         recomputeTodayFromHistory();
         updateBottomBar();
@@ -658,6 +674,7 @@
       if (unsubSub) unsubSub();
       if (unsubItems) unsubItems();
       if (unsubBills) unsubBills();
+      if (unsubPurchases) unsubPurchases();
       const storeRef = db.collection('pos_stores').doc(activeStoreId);
       unsubMeta = storeRef.collection('meta').doc('shop_info').onSnapshot((snap) => {
         if (snap.exists) {
@@ -703,6 +720,18 @@
         }, (err) => {
           console.warn('Bills read error:', err);
         });
+      unsubPurchases = storeRef.collection('purchases')
+        .limit(300)
+        .onSnapshot((snap) => {
+          const cloudPurchases = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(b.createdAt) || Number(b.id) || 0) - (Number(a.createdAt) || Number(a.id) || 0));
+          if (cloudPurchases.length) {
+            purchaseHistory = cloudPurchases;
+            persistPurchaseHistory();
+          }
+          renderPurchaseHistoryList();
+        }, () => {});
     }
 
     function openSettingsModal() {
@@ -735,7 +764,7 @@
         document.querySelector(`.tab-btn[data-tab="${t}"]`)?.classList.toggle('active', t === tab);
       });
       if (tab === 'items') renderManageItemsList();
-      if (tab === 'purchase') populatePurchaseSelect();
+      if (tab === 'purchase') { populatePurchaseSelect(); renderPurchaseHistoryList(); }
     }
 
     function renderCategoryChips() {
@@ -935,12 +964,79 @@
       itemSel.innerHTML = list.map(it => `<option value="${it.id}">${escapeHtml(it.name)} (സ്റ്റോക്ക്: ${it.stock ?? 0})</option>`).join('');
     }
 
-    function addPurchaseStock(itemId, qty) {
+    function renderPurchaseHistoryList() {
+      const box = document.getElementById('purchaseHistoryList');
+      const countEl = document.getElementById('purchaseHistoryCount');
+      if (!box) return;
+      if (countEl) countEl.textContent = `${purchaseHistory.length} എണ്ണം`;
+      if (!purchaseHistory.length) {
+        box.innerHTML = `<div class="history-meta">പർച്ചേസ് എൻട്രികൾ ഒന്നും ഇല്ല.</div>`;
+        return;
+      }
+      box.innerHTML = purchaseHistory.map(p => `
+        <div class="cart-row">
+          <div>
+            <div style="font-weight:800;font-size:.92rem;">${escapeHtml(p.itemName)} (+${p.qty})</div>
+            <div class="history-meta">${escapeHtml(p.date || '')} ${escapeHtml(p.time || '')}${Number(p.cost) > 0 ? ` • ₹${p.cost}` : ''}</div>
+          </div>
+          <button class="btn-mini btn-danger" onclick="deletePurchaseById('${p.id}')">🗑️ ഡിലീറ്റ്</button>
+        </div>
+      `).join('');
+    }
+
+    function recordPurchaseEntry(item, qty, cost = 0) {
+      const entry = {
+        id: 'pur_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        createdAt: Date.now(),
+        date: getFormattedDate(),
+        time: getFormattedTime(),
+        itemId: item.id,
+        itemName: item.name,
+        qty: Number(qty) || 0,
+        cost: Number(cost) || 0
+      };
+      purchaseHistory.unshift(entry);
+      persistPurchaseHistory();
+      renderPurchaseHistoryList();
+      if (activeStoreId) {
+        db.collection('pos_stores').doc(activeStoreId).collection('purchases').doc(entry.id).set(entry).catch(() => {});
+      }
+    }
+
+    async function deletePurchaseById(purchaseId) {
+      const p = purchaseHistory.find(x => x.id === purchaseId);
+      if (!p) return;
+      if (!confirm(`"${p.itemName} (+${p.qty})" പർച്ചേസ് ഡിലീറ്റ് ചെയ്യണോ? സ്റ്റോക്കിൽ നിന്ന് ${p.qty} കുറയും.`)) return;
+
+      const it = items.find(x => x.id === p.itemId) || items.find(x => String(x.name || '').trim().toLowerCase() === String(p.itemName || '').trim().toLowerCase());
+      if (it) {
+        it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(p.qty) || 0));
+        persistItems();
+        renderItemsGrid();
+        renderManageItemsList();
+        populatePurchaseSelect();
+        if (activeStoreId) {
+          await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
+        }
+      }
+
+      purchaseHistory = purchaseHistory.filter(x => x.id !== purchaseId);
+      persistPurchaseHistory();
+      renderPurchaseHistoryList();
+      if (activeStoreId) {
+        await db.collection('pos_stores').doc(activeStoreId).collection('purchases').doc(purchaseId).delete().catch((err) => {
+          alert('Firebase ഡിലീറ്റ് പിശക്: ' + (err.message || err));
+        });
+      }
+    }
+
+    function addPurchaseStock(itemId, qty, cost = 0) {
       const it = items.find(x => x.id === itemId);
       const numQty = Number(qty || 0);
       if (!it || numQty <= 0) return null;
       it.stock = (Number(it.stock) || 0) + numQty;
       persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
+      recordPurchaseEntry(it, numQty, cost);
       if (activeStoreId) db.collection('pos_stores').doc(activeStoreId).collection('items').doc(it.id).set(it, { merge: true }).catch(() => {});
       return it;
     }
@@ -948,8 +1044,10 @@
     function savePurchaseEntry() {
       const id = document.getElementById('purchaseItemSelect').value;
       const qty = Number(document.getElementById('purchaseQtyInput').value || 0);
-      const updated = addPurchaseStock(id, qty);
+      const cost = Number(document.getElementById('purchaseCostInput')?.value || 0);
+      const updated = addPurchaseStock(id, qty, cost);
       if (!updated) return alert('സാധനവും അളവും ശരിയായി നൽകുക.');
+      if (document.getElementById('purchaseCostInput')) document.getElementById('purchaseCostInput').value = '';
       alert(`${updated.name} സ്റ്റോക്ക് +${qty} ചേർത്തു.`);
     }
 
@@ -1139,6 +1237,7 @@
         if (details.name && details.price > 0) {
           const created = await createItemRecord(details.name, details.price, details.category, qty);
           if (created) {
+            recordPurchaseEntry(created, qty, 0);
             appendAiMsg('ai', `✓ പുതിയ സാധനവും പർച്ചേസും ചേർത്തു: ${created.name} (₹${created.price}, സ്റ്റോക്ക്: ${created.stock}).`);
             return;
           }
