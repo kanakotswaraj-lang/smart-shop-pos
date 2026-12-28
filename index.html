@@ -302,6 +302,45 @@
     </div>
   </div>
 
+  <div id="editItemModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b>✏️ സാധനം എഡിറ്റ് ചെയ്യുക</b>
+        <button class="btn-mini btn-sec" onclick="closeModal('editItemModal')">✕</button>
+      </div>
+      <input type="hidden" id="editItemId" />
+      <div class="field"><label>പേര്</label><input id="editItemName" class="input" /></div>
+      <div class="field"><label>വില (₹)</label><input id="editItemPrice" type="number" step="0.01" class="input" /></div>
+      <div class="field">
+        <label>വിഭാഗം</label>
+        <select id="editItemCategory" class="input">
+          <option value="tea_snack">ചായ & കടി</option>
+          <option value="bakery">ബേക്കറി</option>
+          <option value="dairy">പാൽ ഉൽപ്പന്നങ്ങൾ</option>
+          <option value="grocery">പലചരക്ക്</option>
+          <option value="vegetable">പച്ചക്കറി</option>
+          <option value="other">മറ്റുള്ളവ</option>
+        </select>
+      </div>
+      <div class="field"><label>സ്റ്റോക്ക്</label><input id="editItemStock" type="number" class="input" /></div>
+      <div class="field">
+        <label>വേരിയന്റുകൾ (ഓപ്ഷണൽ — ഉദാ: Quarter:30, Half:60, Full:120)</label>
+        <input id="editItemVariants" class="input" placeholder="Quarter:30, Half:60, Full:120" />
+      </div>
+      <button class="btn-primary" onclick="saveEditedItem()">മാറ്റങ്ങൾ സേവ് ചെയ്യുക</button>
+    </div>
+  </div>
+
+  <div id="variantModal" class="modal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <b id="variantModalTitle">അളവ് തിരഞ്ഞെടുക്കുക</b>
+        <button class="btn-mini btn-sec" onclick="closeModal('variantModal')">✕</button>
+      </div>
+      <div id="variantButtonsList" style="display:grid;gap:8px;"></div>
+    </div>
+  </div>
+
   <div id="categoryStatementModal" class="modal">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -724,6 +763,7 @@
             .sort((a, b) => (Number(b.createdAt) || Number(b.id) || 0) - (Number(a.createdAt) || Number(a.id) || 0));
           persistBillHistory();
           recomputeTodayFromHistory();
+          renderItemsGrid();
           if (document.getElementById('billHistoryModal')?.classList.contains('show')) openBillHistoryModal();
         }, (err) => {
           console.warn('Bills read error:', err);
@@ -782,23 +822,155 @@
     }
     function selectCategory(cat) { selectedCategory = cat; renderCategoryChips(); renderItemsGrid(); }
 
+    function getSalesCountMap() {
+      const counts = {};
+      (billHistory || []).forEach(b => {
+        (b.rows || []).forEach(r => {
+          const id = r.itemId || String(r.id || '').split('__')[0];
+          const qty = Number(r.qty) || 1;
+          if (id) counts[id] = (counts[id] || 0) + qty;
+        });
+      });
+      return counts;
+    }
+
     function renderItemsGrid() {
       const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
-      const list = items.filter(it => {
-        const cat = normalizeCategory(it.category);
-        const matchCat = selectedCategory === 'all' || cat === selectedCategory;
-        const matchQ = !q || String(it.name || '').toLowerCase().includes(q) || String(it.id || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
+      const salesMap = getSalesCountMap();
+      const list = items
+        .filter(it => {
+          const cat = normalizeCategory(it.category);
+          const matchCat = selectedCategory === 'all' || cat === selectedCategory;
+          const matchQ = !q || String(it.name || '').toLowerCase().includes(q) || String(it.id || '').toLowerCase().includes(q);
+          return matchCat && matchQ;
+        })
+        .sort((a, b) => (salesMap[b.id] || 0) - (salesMap[a.id] || 0));
+
       document.getElementById('itemsGrid').innerHTML = list.length
-        ? list.map(it => `
-          <button class="item-card" onclick="addToCart('${it.id}')">
-            <div style="font-weight:800;">${escapeHtml(it.name)}</div>
-            <div class="price">₹${it.price}</div>
-            <div class="stock">സ്റ്റോക്ക്: ${it.stock ?? 0} എണ്ണം</div>
-          </button>
-        `).join('')
+        ? list.map(it => {
+            const hasVariants = Array.isArray(it.variants) && it.variants.length > 0;
+            const soldQty = salesMap[it.id] || 0;
+            return `
+              <button class="item-card" onclick="handleItemCardClick('${it.id}')">
+                <div style="font-weight:800;">${escapeHtml(it.name)}</div>
+                <div class="price">₹${it.price}${hasVariants ? ' <span style="font-size:.75rem;color:#4f46e5;">• അളവുകൾ</span>' : ''}</div>
+                <div class="stock">സ്റ്റോക്ക്: ${it.stock ?? 0} എണ്ണം${soldQty > 0 ? ` • വിറ്റത്: ${soldQty}` : ''}</div>
+              </button>
+            `;
+          }).join('')
         : `<div class="card" style="grid-column:1/-1;color:#6b7280;font-size:.9rem;">ഈ വിഭാഗത്തിൽ സാധനങ്ങൾ ഇല്ല.</div>`;
+    }
+
+    function parseVariantsText(rawText, basePrice) {
+      const base = Number(basePrice) || 0;
+      const txt = String(rawText || '').trim();
+      if (!txt) return [];
+      return txt.split(',').map(part => {
+        const [labelPart, pricePart] = part.split(':').map(s => s.trim());
+        if (!labelPart) return null;
+        let price = Number(pricePart);
+        if (!Number.isFinite(price) || price <= 0) {
+          const lc = labelPart.toLowerCase();
+          if (lc.includes('quarter') || lc.includes('കാൽ')) price = Math.round(base * 0.25 * 100) / 100;
+          else if (lc.includes('half') || lc.includes('പകുതി')) price = Math.round(base * 0.5 * 100) / 100;
+          else price = base;
+        }
+        return { label: labelPart, price };
+      }).filter(Boolean);
+    }
+
+    function formatVariantsText(variants) {
+      if (!Array.isArray(variants) || !variants.length) return '';
+      return variants.map(v => `${v.label}:${v.price}`).join(', ');
+    }
+
+    function openEditItemModal(itemId) {
+      const it = items.find(x => x.id === itemId);
+      if (!it) return;
+      document.getElementById('editItemId').value = it.id;
+      document.getElementById('editItemName').value = it.name || '';
+      document.getElementById('editItemPrice').value = it.price ?? 0;
+      document.getElementById('editItemCategory').value = normalizeCategory(it.category);
+      document.getElementById('editItemStock').value = it.stock ?? 0;
+      document.getElementById('editItemVariants').value = formatVariantsText(it.variants);
+      openModal('editItemModal');
+    }
+
+    async function saveEditedItem() {
+      const id = document.getElementById('editItemId').value;
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+
+      const name = document.getElementById('editItemName').value.trim();
+      const price = Number(document.getElementById('editItemPrice').value || 0);
+      const category = normalizeCategory(document.getElementById('editItemCategory').value);
+      const stock = Math.max(0, Number(document.getElementById('editItemStock').value || 0));
+      const variants = parseVariantsText(document.getElementById('editItemVariants').value, price);
+
+      if (!name || price <= 0) return alert('പേരും വിലയും ശരിയായി നൽകുക.');
+
+      it.name = name;
+      it.price = price;
+      it.category = category;
+      it.stock = stock;
+      it.variants = variants;
+
+      persistItems();
+      populatePurchaseSelect();
+      renderItemsGrid();
+      renderManageItemsList();
+
+      if (activeStoreId) {
+        await db.collection('pos_stores').doc(activeStoreId).collection('items').doc(id).set(it, { merge: true }).catch((err) => {
+          alert('Firebase അപ്ഡേറ്റ് പിശക്: ' + (err.message || err));
+        });
+      }
+      closeModal('editItemModal');
+    }
+
+    function handleItemCardClick(itemId) {
+      const it = items.find(x => x.id === itemId);
+      if (!it) return;
+      if (Array.isArray(it.variants) && it.variants.length) {
+        document.getElementById('variantModalTitle').textContent = `${it.name} — അളവ് തിരഞ്ഞെടുക്കുക`;
+        document.getElementById('variantButtonsList').innerHTML = it.variants.map((v, idx) => `
+          <button class="btn-primary" style="text-align:left;display:flex;justify-content:space-between;" onclick="addVariantToCart('${it.id}', ${idx})">
+            <span>${escapeHtml(v.label)}</span>
+            <span>₹${v.price}</span>
+          </button>
+        `).join('');
+        openModal('variantModal');
+        return;
+      }
+      addToCart(itemId, 1);
+    }
+
+    function addVariantToCart(itemId, variantIdx) {
+      const it = items.find(x => x.id === itemId);
+      const v = it?.variants?.[variantIdx];
+      if (!it || !v) return;
+
+      viewingBillSnapshot = null;
+      currentBillCommitted = false;
+      const lineId = `${it.id}__${v.label}`;
+      const displayName = `${it.name} (${v.label})`;
+      const existing = cart.find(c => c.id === lineId);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 0) + 1;
+        existing.total = Math.round(existing.qty * Number(existing.price || 0) * 100) / 100;
+      } else {
+        cart.push({
+          id: lineId,
+          itemId: it.id,
+          name: displayName,
+          price: Number(v.price || 0),
+          category: normalizeCategory(it.category),
+          qty: 1,
+          total: Number(v.price || 0)
+        });
+      }
+      updateBottomBar();
+      closeModal('variantModal');
     }
 
     function renderManageItemsList() {
@@ -812,13 +984,17 @@
       }
       box.innerHTML = items.map(it => {
         const catLabel = CATEGORY_LABELS[normalizeCategory(it.category)] || 'മറ്റുള്ളവ';
+        const varText = Array.isArray(it.variants) && it.variants.length ? ` • ${it.variants.map(v => v.label).join('/')}` : '';
         return `
           <div class="cart-row">
             <div>
               <div style="font-weight:800;font-size:.92rem;">${escapeHtml(it.name)}</div>
-              <div class="history-meta">${escapeHtml(catLabel)} • ₹${it.price} • സ്റ്റോക്ക്: ${it.stock ?? 0}</div>
+              <div class="history-meta">${escapeHtml(catLabel)} • ₹${it.price} • സ്റ്റോക്ക്: ${it.stock ?? 0}${escapeHtml(varText)}</div>
             </div>
-            <button class="btn-mini btn-danger" onclick="deleteItemById('${it.id}')">🗑️ ഡിലീറ്റ്</button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-mini btn-sec" onclick="openEditItemModal('${it.id}')">✏️ എഡിറ്റ്</button>
+              <button class="btn-mini btn-danger" onclick="deleteItemById('${it.id}')">🗑️ ഡിലീറ്റ്</button>
+            </div>
           </div>
         `;
       }).join('');
@@ -829,7 +1005,7 @@
       if (!it) return;
       if (!confirm(`"${it.name}" ഡിലീറ്റ് ചെയ്യണോ?`)) return;
       items = items.filter(x => x.id !== itemId);
-      cart = cart.filter(c => c.id !== itemId);
+      cart = cart.filter(c => (c.itemId || c.id) !== itemId);
       persistItems();
       updateBottomBar();
       populatePurchaseSelect();
@@ -853,7 +1029,7 @@
         existing.qty = (Number(existing.qty) || 0) + qty;
         existing.total = Math.round(existing.qty * Number(existing.price || 0) * 100) / 100;
       } else {
-        cart.push({ id: it.id, name: it.name, price: Number(it.price || 0), category: normalizeCategory(it.category), qty, total: Math.round(qty * Number(it.price || 0) * 100) / 100 });
+        cart.push({ id: it.id, itemId: it.id, name: it.name, price: Number(it.price || 0), category: normalizeCategory(it.category), qty, total: Math.round(qty * Number(it.price || 0) * 100) / 100 });
       }
       updateBottomBar();
     }
@@ -1081,7 +1257,7 @@
         return existing;
       }
 
-      const newObj = { id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: cleanName, price: numPrice, category: normCat, stock: numStock };
+      const newObj = { id: 'item_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name: cleanName, price: numPrice, category: normCat, stock: numStock, variants: [] };
       items.unshift(newObj);
       persistItems();
       populatePurchaseSelect();
@@ -1488,47 +1664,52 @@
       ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
       trimCanvasToY(canvas, y);
     }
-function buildMalayalamReceiptText(bill) {
-  const rows = bill?.rows || [];
-  const total = Number(bill?.total ?? 0);
-  const methodLabel = (PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || 'ക്യാഷ്')
-    .replace(/^[^\p{L}\p{N}]+/u, '')
-    .trim();
 
-  const lines = [
-    (shopInfo.name || activeStoreId || 'സ്മാർട്ട് POS').toUpperCase(),
-    shopInfo.place ? `${shopInfo.place}` : '',
-    `${bill?.date || getFormattedDate()}  ${bill?.time || getFormattedTime()}`,
-    '--------------------------------',
-    ...rows.map((r, i) => `${i + 1}. ${r.name}\n   ${r.qty} x ₹${r.price} = ₹${r.total}`),
-    '--------------------------------',
-    `ആകെ തുക        : ₹${total}`,
-    `പേയ്‌മെന്റ്      : ${methodLabel}`
-  ];
+    function buildMalayalamReceiptText(bill) {
+      const rows = bill?.rows || [];
+      const total = Number(bill?.total ?? 0);
+      const methodLabel = (PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || 'ക്യാഷ്')
+        .replace(/^[^\p{L}\p{N}]+/u, '')
+        .trim();
+      const shopName = (shopInfo.name || activeStoreId || 'സ്മാർട്ട് POS').toUpperCase();
+      const placeLine = shopInfo.place && !shopName.toLowerCase().includes(String(shopInfo.place).toLowerCase())
+        ? shopInfo.place
+        : '';
 
-  if (bill?.paymentMethod === 'split') {
-    const sOnline = Number(bill.splitOnline || 0);
-    const sCash = Number(bill.splitCash || 0);
-    const change = Math.max(0, Math.round(((sOnline + sCash) - total) * 100) / 100);
-    lines.push(`ഓൺലൈൻ/ക്യാഷ്  : ₹${sOnline} / ₹${sCash}`);
-    if (change > 0) lines.push(`ബാക്കി തിരികെ  : ₹${change}`);
-  } else if (bill?.paymentMethod === 'credit' || (Number(bill?.creditAmount) || 0) > 0) {
-    const paid = Number(bill.cashReceived || 0);
-    const creditAmt = Number(bill?.creditAmount ?? Math.max(0, total - paid));
-    lines.push(`വാങ്ങിയ പണം    : ₹${paid}`);
-    lines.push(`കടം ബാക്കി      : ₹${creditAmt}`);
-    if (bill?.customerName) lines.push(`കസ്റ്റമർ         : ${bill.customerName}`);
-  } else if ((Number(bill?.balanceAmount) || 0) > 0) {
-    lines.push(`വാങ്ങിയ പണം    : ₹${Number(bill.cashReceived || 0)}`);
-    lines.push(`ബാക്കി തിരികെ  : ₹${Number(bill.balanceAmount)}`);
-  }
+      const lines = [
+        shopName,
+        placeLine,
+        `${bill?.date || getFormattedDate()}  ${bill?.time || getFormattedTime()}`,
+        '--------------------------------',
+        ...rows.map((r, i) => `${i + 1}. ${r.name}\n   ${r.qty} x ₹${r.price} = ₹${r.total}`),
+        '--------------------------------',
+        `ആകെ തുക        : ₹${total}`,
+        `പേയ്‌മെന്റ്      : ${methodLabel}`
+      ];
 
-  lines.push('--------------------------------');
-  lines.push(shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.');
-  lines.push('\n\n');
+      if (bill?.paymentMethod === 'split') {
+        const sOnline = Number(bill.splitOnline || 0);
+        const sCash = Number(bill.splitCash || 0);
+        const change = Math.max(0, Math.round(((sOnline + sCash) - total) * 100) / 100);
+        lines.push(`ഓൺലൈൻ/ക്യാഷ്  : ₹${sOnline} / ₹${sCash}`);
+        if (change > 0) lines.push(`ബാക്കി തിരികെ  : ₹${change}`);
+      } else if (bill?.paymentMethod === 'credit' || (Number(bill?.creditAmount) || 0) > 0) {
+        const paid = Number(bill.cashReceived || 0);
+        const creditAmt = Number(bill?.creditAmount ?? Math.max(0, total - paid));
+        lines.push(`വാങ്ങിയ പണം    : ₹${paid}`);
+        lines.push(`കടം ബാക്കി      : ₹${creditAmt}`);
+        if (bill?.customerName) lines.push(`കസ്റ്റമർ         : ${bill.customerName}`);
+      } else if ((Number(bill?.balanceAmount) || 0) > 0) {
+        lines.push(`വാങ്ങിയ പണം    : ₹${Number(bill.cashReceived || 0)}`);
+        lines.push(`ബാക്കി തിരികെ  : ₹${Number(bill.balanceAmount)}`);
+      }
 
-  return lines.filter(Boolean).join('\n');
-}
+      lines.push('--------------------------------');
+      lines.push(shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.');
+      lines.push('\n\n');
+
+      return lines.filter(Boolean).join('\n');
+    }
 
     async function shareThermalImage() {
       await commitCurrentBillOnce();
@@ -1567,7 +1748,8 @@ function buildMalayalamReceiptText(bill) {
       const phone = document.getElementById('customerPhone')?.value.trim() || '';
 
       cart.forEach(r => {
-        const it = items.find(x => x.id === r.id);
+        const targetId = r.itemId || String(r.id || '').split('__')[0];
+        const it = items.find(x => x.id === targetId);
         if (it) it.stock = Math.max(0, (Number(it.stock) || 0) - (Number(r.qty) || 0));
       });
       persistItems(); renderItemsGrid(); renderManageItemsList(); populatePurchaseSelect();
@@ -1625,6 +1807,7 @@ function buildMalayalamReceiptText(bill) {
       billHistory = billHistory.filter(x => x.id !== billId);
       persistBillHistory();
       recomputeTodayFromHistory();
+      renderItemsGrid();
       openBillHistoryModal();
       if (activeStoreId) {
         await db.collection('pos_stores').doc(activeStoreId).collection('bills').doc(billId).delete().catch((err) => {
