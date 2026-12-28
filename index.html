@@ -1488,21 +1488,47 @@
       ctx.textAlign = 'center'; ctx.fillText(shopInfo.footerNote || 'നന്ദി!', 192, y);
       trimCanvasToY(canvas, y);
     }
+function buildMalayalamReceiptText(bill) {
+  const rows = bill?.rows || [];
+  const total = Number(bill?.total ?? 0);
+  const methodLabel = (PAYMENT_METHOD_LABELS[bill?.paymentMethod || 'cash'] || 'ക്യാഷ്')
+    .replace(/^[^\p{L}\p{N}]+/u, '')
+    .trim();
 
-    function buildMalayalamReceiptText(bill) {
-      const rows = bill?.rows || [];
-      const total = Number(bill?.total ?? 0);
-      let text = `${shopInfo.name || 'സ്മാർട്ട് POS'}\n--------------------------------\n`;
-      rows.forEach(r => { text += `${r.name} ${r.qty}x₹${r.price}=₹${r.total}\n`; });
-      text += `--------------------------------\nആകെ: ₹${total}\n`;
-      if (bill?.paymentMethod === 'credit') {
-        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | കടം: ₹${Number(bill.creditAmount || 0)}\n`;
-      } else if ((Number(bill?.balanceAmount) || 0) > 0) {
-        text += `വാങ്ങിയത്: ₹${Number(bill.cashReceived || 0)} | ബാക്കി തിരികെ: ₹${Number(bill.balanceAmount)}\n`;
-      }
-      text += `${shopInfo.footerNote || 'നന്ദി!'}\n\n`;
-      return text;
-    }
+  const lines = [
+    (shopInfo.name || activeStoreId || 'സ്മാർട്ട് POS').toUpperCase(),
+    shopInfo.place ? `${shopInfo.place}` : '',
+    `${bill?.date || getFormattedDate()}  ${bill?.time || getFormattedTime()}`,
+    '--------------------------------',
+    ...rows.map((r, i) => `${i + 1}. ${r.name}\n   ${r.qty} x ₹${r.price} = ₹${r.total}`),
+    '--------------------------------',
+    `ആകെ തുക        : ₹${total}`,
+    `പേയ്‌മെന്റ്      : ${methodLabel}`
+  ];
+
+  if (bill?.paymentMethod === 'split') {
+    const sOnline = Number(bill.splitOnline || 0);
+    const sCash = Number(bill.splitCash || 0);
+    const change = Math.max(0, Math.round(((sOnline + sCash) - total) * 100) / 100);
+    lines.push(`ഓൺലൈൻ/ക്യാഷ്  : ₹${sOnline} / ₹${sCash}`);
+    if (change > 0) lines.push(`ബാക്കി തിരികെ  : ₹${change}`);
+  } else if (bill?.paymentMethod === 'credit' || (Number(bill?.creditAmount) || 0) > 0) {
+    const paid = Number(bill.cashReceived || 0);
+    const creditAmt = Number(bill?.creditAmount ?? Math.max(0, total - paid));
+    lines.push(`വാങ്ങിയ പണം    : ₹${paid}`);
+    lines.push(`കടം ബാക്കി      : ₹${creditAmt}`);
+    if (bill?.customerName) lines.push(`കസ്റ്റമർ         : ${bill.customerName}`);
+  } else if ((Number(bill?.balanceAmount) || 0) > 0) {
+    lines.push(`വാങ്ങിയ പണം    : ₹${Number(bill.cashReceived || 0)}`);
+    lines.push(`ബാക്കി തിരികെ  : ₹${Number(bill.balanceAmount)}`);
+  }
+
+  lines.push('--------------------------------');
+  lines.push(shopInfo.footerNote || 'നന്ദി! വീണ്ടും വരിക.');
+  lines.push('\n\n');
+
+  return lines.filter(Boolean).join('\n');
+}
 
     async function shareThermalImage() {
       await commitCurrentBillOnce();
