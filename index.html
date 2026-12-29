@@ -860,24 +860,40 @@
           }).join('')
         : `<div class="card" style="grid-column:1/-1;color:#6b7280;font-size:.9rem;">ഈ വിഭാഗത്തിൽ സാധനങ്ങൾ ഇല്ല.</div>`;
     }
+function parseVariantsText(rawText, basePrice) {
+  const base = Number(basePrice) || 0;
+  const txt = String(rawText || '').trim();
+  if (!txt) return [];
+  return txt.split(',').map(part => {
+    const clean = part.trim();
+    if (!clean) return null;
 
-    function parseVariantsText(rawText, basePrice) {
-      const base = Number(basePrice) || 0;
-      const txt = String(rawText || '').trim();
-      if (!txt) return [];
-      return txt.split(',').map(part => {
-        const [labelPart, pricePart] = part.split(':').map(s => s.trim());
-        if (!labelPart) return null;
-        let price = Number(pricePart);
-        if (!Number.isFinite(price) || price <= 0) {
-          const lc = labelPart.toLowerCase();
-          if (lc.includes('quarter') || lc.includes('കാൽ')) price = Math.round(base * 0.25 * 100) / 100;
-          else if (lc.includes('half') || lc.includes('പകുതി')) price = Math.round(base * 0.5 * 100) / 100;
-          else price = base;
-        }
-        return { label: labelPart, price };
-      }).filter(Boolean);
+    let labelPart = clean;
+    let price = NaN;
+
+    if (clean.includes(':')) {
+      const [l, p] = clean.split(':').map(s => s.trim());
+      labelPart = l;
+      price = Number(p);
+    } else {
+      const m = clean.match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);
+      if (m) {
+        labelPart = m[1].trim();
+        price = Number(m[2]);
+      }
     }
+
+    if (!labelPart) return null;
+    if (!Number.isFinite(price) || price <= 0) {
+      const lc = labelPart.toLowerCase();
+      if (lc.includes('quarter') || lc.includes('ക്വാർട്ടർ') || lc.includes('കാൽ')) price = Math.round(base * 0.25 * 100) / 100;
+      else if (lc.includes('half') || lc.includes('ഹാഫ്') || lc.includes('പകുതി')) price = Math.round(base * 0.5 * 100) / 100;
+      else price = base;
+    }
+    return { label: labelPart, price };
+  }).filter(Boolean);
+}
+
 
     function formatVariantsText(variants) {
       if (!Array.isArray(variants) || !variants.length) return '';
