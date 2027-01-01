@@ -513,6 +513,24 @@
     }
     function storageKey(prefix) { return `smartpos_${activeStoreId || 'default'}_${prefix}`; }
 
+    function saveLastSession(uid, storeId, profile) {
+      try {
+        localStorage.setItem('smartpos_last_session', JSON.stringify({
+          uid: uid || '',
+          storeId: storeId || '',
+          profile: profile || {}
+        }));
+      } catch (e) {}
+    }
+
+    function getLastSession() {
+      try {
+        return JSON.parse(localStorage.getItem('smartpos_last_session') || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
     function parseExpiryDate(raw) {
       if (!raw) return null;
       if (typeof raw?.toDate === 'function') return raw.toDate();
@@ -556,6 +574,10 @@
 
     async function checkSubscriptionStatus(showAlert = false) {
       if (!activeStoreId) return;
+      if (!navigator.onLine) {
+        if (showAlert) alert('ഓഫ്‌ലൈൻ മോഡിൽ സബ്സ്ക്രിപ്ഷൻ പരിശോധിക്കാൻ കഴിയില്ല.');
+        return;
+      }
       try {
         const subSnap = await db.collection('pos_stores').doc(activeStoreId).collection('meta').doc('subscription').get();
         const subData = subSnap.exists ? subSnap.data() : {};
@@ -653,7 +675,8 @@
       try {
         await auth.signInWithEmailAndPassword(email, pass);
       } catch (e) {
-        errEl.textContent = 'ലോഗിൻ പരാജയപ്പെട്ടു: ഇമെയിൽ അല്ലെങ്കിൽ പാസ്‌വേഡ് ശരിയല്ല.';
+        const code = e && e.code ? ` (${e.code})` : '';
+        errEl.textContent = `ലോഗിൻ പരാജയപ്പെട്ടു${code}`;
       }
     }
 
@@ -681,6 +704,7 @@
       if (unsubItems) { unsubItems(); unsubItems = null; }
       if (unsubBills) { unsubBills(); unsubBills = null; }
       if (unsubPurchases) { unsubPurchases(); unsubPurchases = null; }
+      try { localStorage.removeItem('smartpos_last_session'); } catch (e) {}
       await auth.signOut();
     }
 
@@ -688,23 +712,58 @@
       const gate = document.getElementById('authGate');
       const app = document.getElementById('posApp');
       if (!user) {
+        const last = getLastSession();
+        if (!navigator.onLine && last && last.storeId) {
+          currentUserProfile = last.profile || {};
+          activeStoreId = String(last.storeId || '').trim();
+          loadLocalStoreData();
+          document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
+          document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • Offline (${activeStoreId})`;
+          gate.style.display = 'none';
+          app.style.display = 'block';
+          renderCategoryChips();
+          renderItemsGrid();
+          renderManageItemsList();
+          renderPurchaseHistoryList();
+          populatePurchaseSelect();
+          recomputeTodayFromHistory();
+          updateBottomBar();
+          document.getElementById('stmtDateInput').value = getIsoDateString();
+          return;
+        }
         app.style.display = 'none';
         gate.style.display = 'flex';
         return;
       }
       try {
-        const userDoc = await db.collection('users').doc(user.uid).get();
-        currentUserProfile = userDoc.exists ? userDoc.data() : {};
-        activeStoreId = String(currentUserProfile.storeId || '').trim();
+        let profile = {};
+        let storeId = '';
+        try {
+          const userDoc = await db.collection('users').doc(user.uid).get();
+          profile = userDoc.exists ? userDoc.data() : {};
+          storeId = String(profile.storeId || '').trim();
+        } catch (firestoreErr) {
+          const last = getLastSession();
+          if (!navigator.onLine && last && last.uid === user.uid && last.storeId) {
+            profile = last.profile || {};
+            storeId = String(last.storeId || '').trim();
+          } else {
+            throw firestoreErr;
+          }
+        }
+
+        currentUserProfile = profile;
+        activeStoreId = storeId;
         if (!activeStoreId) {
           document.getElementById('loginError').style.color = '#dc2626';
           document.getElementById('loginError').textContent = 'ഈ അക്കൗണ്ടിന് storeId അനുവദിച്ചിട്ടില്ല.';
           await auth.signOut();
           return;
         }
+        saveLastSession(user.uid, activeStoreId, currentUserProfile);
         loadLocalStoreData();
         document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
-        document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • Firebase (${activeStoreId})`;
+        document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • ${navigator.onLine ? 'Firebase' : 'Offline'} (${activeStoreId})`;
         gate.style.display = 'none';
         app.style.display = 'block';
         attachStoreListeners();
@@ -737,7 +796,7 @@
           localStorage.setItem(storageKey('shop'), JSON.stringify(shopInfo));
         }
         document.getElementById('shopTitleDisplay').textContent = shopInfo.name || activeStoreId;
-        document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • Firebase (${activeStoreId})`;
+        document.getElementById('shopMetaDisplay').textContent = `തീയതി: ${getFormattedDate()} • ${navigator.onLine ? 'Firebase' : 'Offline'} (${activeStoreId})`;
       }, () => {});
       unsubSub = storeRef.collection('meta').doc('subscription').onSnapshot(() => {
         checkSubscriptionStatus(false);
@@ -860,40 +919,39 @@
           }).join('')
         : `<div class="card" style="grid-column:1/-1;color:#6b7280;font-size:.9rem;">ഈ വിഭാഗത്തിൽ സാധനങ്ങൾ ഇല്ല.</div>`;
     }
-function parseVariantsText(rawText, basePrice) {
-  const base = Number(basePrice) || 0;
-  const txt = String(rawText || '').trim();
-  if (!txt) return [];
-  return txt.split(',').map(part => {
-    const clean = part.trim();
-    if (!clean) return null;
+    function parseVariantsText(rawText, basePrice) {
+      const base = Number(basePrice) || 0;
+      const txt = String(rawText || '').trim();
+      if (!txt) return [];
+      return txt.split(',').map(part => {
+        const clean = part.trim();
+        if (!clean) return null;
 
-    let labelPart = clean;
-    let price = NaN;
+        let labelPart = clean;
+        let price = NaN;
 
-    if (clean.includes(':')) {
-      const [l, p] = clean.split(':').map(s => s.trim());
-      labelPart = l;
-      price = Number(p);
-    } else {
-      const m = clean.match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);
-      if (m) {
-        labelPart = m[1].trim();
-        price = Number(m[2]);
-      }
+        if (clean.includes(':')) {
+          const [l, p] = clean.split(':').map(s => s.trim());
+          labelPart = l;
+          price = Number(p);
+        } else {
+          const m = clean.match(/^(.*?)\s+(\d+(?:\.\d+)?)$/);
+          if (m) {
+            labelPart = m[1].trim();
+            price = Number(m[2]);
+          }
+        }
+
+        if (!labelPart) return null;
+        if (!Number.isFinite(price) || price <= 0) {
+          const lc = labelPart.toLowerCase();
+          if (lc.includes('quarter') || lc.includes('ക്വാർട്ടർ') || lc.includes('കാൽ')) price = Math.round(base * 0.25 * 100) / 100;
+          else if (lc.includes('half') || lc.includes('ഹാഫ്') || lc.includes('പകുതി')) price = Math.round(base * 0.5 * 100) / 100;
+          else price = base;
+        }
+        return { label: labelPart, price };
+      }).filter(Boolean);
     }
-
-    if (!labelPart) return null;
-    if (!Number.isFinite(price) || price <= 0) {
-      const lc = labelPart.toLowerCase();
-      if (lc.includes('quarter') || lc.includes('ക്വാർട്ടർ') || lc.includes('കാൽ')) price = Math.round(base * 0.25 * 100) / 100;
-      else if (lc.includes('half') || lc.includes('ഹാഫ്') || lc.includes('പകുതി')) price = Math.round(base * 0.5 * 100) / 100;
-      else price = base;
-    }
-    return { label: labelPart, price };
-  }).filter(Boolean);
-}
-
 
     function formatVariantsText(variants) {
       if (!Array.isArray(variants) || !variants.length) return '';
@@ -1849,15 +1907,15 @@ function parseVariantsText(rawText, basePrice) {
         switchTab('billing');
       });
     })();
-    (function registerSmartPosSW() {
-  if (!('serviceWorker' in navigator)) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('SW registration failed:', err);
-    });
-  });
-})();
 
+    (function registerSmartPosSW() {
+      if (!('serviceWorker' in navigator)) return;
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch((err) => {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    })();
   </script>
 </body>
 </html>
