@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smartpos-v3';
+const CACHE_NAME = 'smartpos-v4';
 const STATIC_ASSETS = [
   './',
   './index.html',
