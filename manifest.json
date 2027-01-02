@@ -1,0 +1,25 @@
+{
+  "name": "സ്മാർട്ട് POS",
+  "short_name": "സ്മാർട്ട് POS",
+  "description": "കടകൾക്കും കാറ്ററിംഗിനുമുള്ള ഓഫ്‌ലൈൻ സൗകര്യമുള്ള സ്മാർട്ട് POS",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#064e2a",
+  "theme_color": "#0b6b3a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
