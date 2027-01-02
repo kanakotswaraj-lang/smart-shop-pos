@@ -115,6 +115,14 @@
   </style>
 </head>
 <body>
+  
+  <!-- Splash Overlay (മുറിയാത്ത പേരിനായി) -->
+  <div id="app-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#064e2a;color:#fff;z-index:2000;">
+    <img src="./icon-192.png" alt="" width="112" height="112" style="border-radius:24px;">
+    <div style="font-size:24px;font-weight:800;letter-spacing:0.3px;">സ്മാർട്ട് POS</div>
+    <div style="font-size:13px;opacity:0.9;">ബില്ലിംഗ് &amp; പ്രിന്റിംഗ്</div>
+  </div>
+
   <div id="authGate">
     <div class="auth-card">
       <h1>സ്മാർട്ട് POS ലോഗിൻ</h1>
@@ -1919,6 +1927,23 @@
         });
       });
     })();
+  
+    (function setupAppSplash() {
+      const splash = document.getElementById('app-splash');
+      if (!splash) return;
+      let done = false;
+      const hideSplash = () => {
+        if (done) return;
+        done = true;
+        splash.style.opacity = '0';
+        splash.style.transition = 'opacity 250ms ease';
+        setTimeout(() => splash.remove(), 260);
+      };
+      window.addEventListener('load', () => setTimeout(hideSplash, 800));
+      setTimeout(hideSplash, 2200);
+    })();
+  
+
   </script>
 </body>
 </html>
