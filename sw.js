@@ -1,7 +1,8 @@
-const CACHE_NAME = 'smartpos-v2';
+const CACHE_NAME = 'smartpos-v3';
 const STATIC_ASSETS = [
   './',
-  './index.html'
+  './index.html',
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
